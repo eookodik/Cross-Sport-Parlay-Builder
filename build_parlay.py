@@ -21,10 +21,10 @@ TEAM_NAMES = dict(zip(
 ))
 
 
-def api(sport, path, accept="application/vnd.github+json"):
+def api(sport, path, *, binary=False):
     request = Request(
         f"https://api.github.com/repos/eookodik/{sport}-Scoring-Model/{path}",
-        headers={"Accept": accept, "X-GitHub-Api-Version": "2022-11-28",
+        headers={"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
                  "User-Agent": "Cross-Sport-Parlay-Builder"},
     )
     # Do not forward the repository credential to signed artifact download URLs.
@@ -35,7 +35,7 @@ def api(sport, path, accept="application/vnd.github+json"):
     except HTTPError as error:
         endpoint = path.split("?", 1)[0]
         raise ValueError(f"GitHub API {endpoint} returned HTTP {error.code}") from None
-    return json.loads(data) if accept.endswith("+json") else data
+    return data if binary else json.loads(data)
 
 
 def contents(sport, path, raw=False):
@@ -90,7 +90,7 @@ def nba(day):
                 raise ValueError("today's NBA pick CSV is missing")
             if artifact["expired"]:
                 continue
-            archive = api("NBA", f"actions/artifacts/{artifact['id']}/zip", "application/zip")
+            archive = api("NBA", f"actions/artifacts/{artifact['id']}/zip", binary=True)
             with ZipFile(io.BytesIO(archive)) as zipped:
                 path = next(name for name in zipped.namelist() if name.split("/")[-1] == "daily_market_log.csv")
                 games = [row for row in rows(zipped.read(path))
