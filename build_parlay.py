@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 ET = ZoneInfo("America/New_York")
 BASELINE_PROBABILITY = {"PLAY": 0.68, "STRONG LEAN": 0.64}
 TIERS = BASELINE_PROBABILITY.keys()
+CBB_PRIORITY = {"TOP PRIORITY": 3, "PLAY": 2, "STRONG LEAN": 1}
 BASELINE_ODDS = -110
 TEAM_NAMES = dict(zip(
     "ATL BOS BKN CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SAC SA TOR UTAH WSH".split(),
@@ -116,6 +117,26 @@ def nba(day):
     return result
 
 
+def cbb_grade(row):
+    for field in ("priority", "grade", "rating", "decision"):
+        grade = (row.get(field) or "").strip().upper().replace("_", " ")
+        if grade in CBB_PRIORITY or grade in {"LEAN", "PASS"}:
+            return grade
+    return ""
+
+
+def cbb_edge(row):
+    for field in ("edge", "pts_edge", "model_edge"):
+        value = numeric(row.get(field))
+        if value is not None:
+            return value
+    projection = numeric(row.get("projected_total") or row.get("total"))
+    line = numeric(row.get("buy_down_total") or row.get("buydown_total"))
+    if projection is None or line is None:
+        return None
+    return line - projection if row["side"].strip().upper() == "UNDER" else projection - line
+
+
 def cbb(day):
     latest = contents("CBB", "results/README.md", raw=True).decode()
     pointer = re.search(r"\]\((" + re.escape(day) + r"/\d+)/README\.md\)", latest)
@@ -127,8 +148,9 @@ def cbb(day):
         directory = f"{day}/{run}"
     data = rows(contents("CBB", f"results/{directory}/v16-shadow-predictions/v16_today.csv", raw=True))
     return [leg("CBB", f"{r['team_a']} @ {r['team_b']}", instant(r["start"]), r["side"],
-                r["line"], r["decision"], r.get("prob"), edge=r.get("edge"))
-            for r in data if r["date"] == day and r["decision"] in TIERS]
+                r["line"], grade, r.get("prob"), edge=cbb_edge(r))
+            for r in data if r["date"] == day
+            if (grade := cbb_grade(r)) in CBB_PRIORITY]
 
 
 def nhl(day):
@@ -150,7 +172,7 @@ def percent(value, estimated=False, digits=1):
 
 
 def probability(row):
-    return row[6] if row[6] is not None else BASELINE_PROBABILITY[row[5]]
+    return row[6] if row[6] is not None else BASELINE_PROBABILITY.get(row[5], BASELINE_PROBABILITY["STRONG LEAN"])
 
 
 def odds(legs):
@@ -181,22 +203,28 @@ def hit_probability(legs, target):
 
 def ranking(row):
     edge = row[8]
-    return (row[5] == "PLAY", probability(row), row[6] is not None,
-            edge if edge is not None else -math.inf)
+    edge_value = edge if edge is not None else -math.inf
+    if row[0] == "CBB":
+        return (CBB_PRIORITY[row[5]], 3.0 <= edge_value <= 4.0, edge_value,
+                probability(row), row[2], row[1], row[3])
+    return (CBB_PRIORITY[row[5]], probability(row), row[6] is not None, edge_value)
 
 
 def ticket_table(legs):
     lines = ["| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |",
              "|---|---|---|---|---|---:|---:|"]
     for row in sorted(legs, key=lambda leg: leg[2]):
-        sport, matchup, start, side, line, tier, p, price, _ = row
+        sport, matchup, start, side, line, tier, p, price, edge = row
+        win_text = percent(probability(row), p is None)
+        if sport == "CBB" and p is None and edge is not None:
+            win_text += f" (edge {edge:+.2f})"
         price_text = f"{price:+.0f}" if price is not None else rf"{BASELINE_ODDS:+d}\*"
-        lines.append(f"| {start:%I:%M %p} | {sport} | {matchup} | {side} {line:g} | {tier} | {percent(probability(row), p is None)} | {price_text} |")
+        lines.append(f"| {start:%I:%M %p} | {sport} | {matchup} | {side} {line:g} | {tier} | {win_text} | {price_text} |")
     return lines
 
 
 def report(now, legs, missing):
-    active = sorted((row for row in legs if row[2] > now and row[5] in TIERS),
+    active = sorted((row for row in legs if row[2] > now and (row[5] in TIERS or (row[0] == "CBB" and row[5] == "TOP PRIORITY"))),
                     key=ranking, reverse=True)
     by_sport = {"NBA": {}, "CBB": {}, "NHL": {}}
     for row in active:
@@ -230,7 +258,7 @@ def report(now, legs, missing):
     else:
         lines.append("Requires at least four upcoming qualifying matchups, with up to two per sport.")
 
-    lines.extend(["", "An asterisk marks a fallback input or a calculation using one. The defaults are 68% for PLAY, 64% for STRONG LEAN, and -110 for a missing price. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
+    lines.extend(["", "An asterisk marks a fallback input or a calculation using one. The defaults are 68% for PLAY, 64% for STRONG LEAN or CBB TOP PRIORITY, and -110 for a missing price. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
     lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
     lines.extend(["", "</details>"])
