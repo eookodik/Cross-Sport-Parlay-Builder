@@ -29,8 +29,12 @@ def api(sport, path, accept="application/vnd.github+json"):
     )
     # Do not forward the repository credential to signed artifact download URLs.
     request.add_unredirected_header("Authorization", f"Bearer {os.environ['GH_PAT']}")
-    with urlopen(request, timeout=45) as response:
-        data = response.read()
+    try:
+        with urlopen(request, timeout=45) as response:
+            data = response.read()
+    except HTTPError as error:
+        endpoint = path.split("?", 1)[0]
+        raise ValueError(f"GitHub API {endpoint} returned HTTP {error.code}") from None
     return json.loads(data) if accept.endswith("+json") else data
 
 
@@ -211,7 +215,8 @@ def main():
         try:
             legs.extend(loader(day))
         except (HTTPError, OSError, ValueError, KeyError, IndexError, StopIteration) as error:
-            print(f"{sport} source unavailable ({type(error).__name__}).")
+            detail = str(error) if isinstance(error, ValueError) and str(error).startswith("GitHub API ") else type(error).__name__
+            print(f"{sport} source unavailable ({detail}).")
             missing.append(sport)
     if len(missing) == 3:
         raise SystemExit("No current source was readable. Check secret access and source publications.")
