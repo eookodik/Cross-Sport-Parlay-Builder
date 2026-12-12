@@ -143,10 +143,10 @@ def nhl(day):
             for side in ("over", "under") if r[f"{side}_tier"] in TIERS]
 
 
-def percent(value, estimated=False):
+def percent(value, estimated=False, digits=1):
     if value is None:
         return "Unavailable"
-    return f"{value:.1%}" + (r"\*" if estimated else "")
+    return f"{value:.{digits}%}" + (r"\*" if estimated else "")
 
 
 def probability(row):
@@ -176,44 +176,64 @@ def hit_probability(legs, target):
         return "Unavailable"
     if target > len(legs):
         return "0.0%"
-    return percent(sum(distribution(legs)[target:]), any(row[6] is None for row in legs))
+    return percent(sum(distribution(legs)[target:]), any(row[6] is None for row in legs), digits=4)
 
 
 def ranking(row):
     edge = row[8]
-    return (probability(row), row[6] is not None, edge if edge is not None else -math.inf)
+    return (row[5] == "PLAY", probability(row), row[6] is not None,
+            edge if edge is not None else -math.inf)
+
+
+def ticket_table(legs):
+    lines = ["| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |",
+             "|---|---|---|---|---|---:|---:|"]
+    for row in sorted(legs, key=lambda leg: leg[2]):
+        sport, matchup, start, side, line, tier, p, price, _ = row
+        price_text = f"{price:+.0f}" if price is not None else rf"{BASELINE_ODDS:+d}\*"
+        lines.append(f"| {start:%I:%M %p} | {sport} | {matchup} | {side} {line:g} | {tier} | {percent(probability(row), p is None)} | {price_text} |")
+    return lines
 
 
 def report(now, legs, missing):
-    legs = sorted((row for row in legs if row[2] > now), key=ranking, reverse=True)
-    core = legs[:3] if len(legs) >= 3 else []
+    active = sorted((row for row in legs if row[2] > now and row[5] in TIERS),
+                    key=ranking, reverse=True)
+    by_sport = {"NBA": {}, "CBB": {}, "NHL": {}}
+    for row in active:
+        by_sport[row[0]].setdefault((row[1], row[2]), row)
+    pools = [list(games.values())[:2] for games in by_sport.values()]
+    core = [pool[0] for pool in pools if pool]
+    card = [row for pool in pools for row in pool]
     lines = [f"# Cross-sport parlay · {now.date()}", "", f"Updated {now:%Y-%m-%d %I:%M %p %Z}", ""]
     if missing:
         lines.extend(["**INCOMPLETE BOARD** · Missing current source data for " + ", ".join(missing) + ".", ""])
-    if len(legs) < 2 and not missing:
+    if len(core) < 3 and len(card) < 4 and not missing:
         lines.extend(["**NO PARLAY TODAY**", ""])
-        if legs:
-            lines.extend(["### Single straight play", ""])
-    lines.extend(["## Full qualifying board", "",
-                  "| # | Sport | Start ET | Matchup | Selection | Tier | Win probability | FanDuel odds |",
-                  "|---:|---|---|---|---|---|---:|---:|"])
-    for i, (sport, matchup, start, side, line, tier, p, price, edge) in enumerate(legs, 1):
-        price_text = f"{price:+.0f}" if price is not None else rf"{BASELINE_ODDS:+d}\*"
-        lines.append(f"| {i} | {sport} | {start:%I:%M %p} | {matchup} | {side} {line:g} | {tier} | {percent(p if p is not None else BASELINE_PROBABILITY[tier], p is None)} | {price_text} |")
-    lines.extend(["", f"**Full-list combined odds** · {odds(legs) if len(legs) >= 2 else 'Unavailable'}",
-                  "", "## Hit Probability Breakdown", "",
-                  "Estimates assume independent outcomes. Asterisks mark fallback inputs or calculations using them: 68% for PLAY, 64% for STRONG LEAN, and -110 for a missing price. Combined odds are arithmetic estimates.", "",
-                  "| Outcome | Full list | Top-3 Core Anchor |", "|---|---:|---:|"])
-    for label, target in (("3+ legs hit", 3), ("4+ legs hit", 4)):
-        lines.append(f"| {label} | {hit_probability(legs, target)} | {hit_probability(core, target)} |")
-    lines.append(f"| All legs hit | {hit_probability(legs, len(legs))} | {hit_probability(core, len(core))} |")
-    lines.extend(["", "## Top-3 Core Anchor", ""])
-    if core:
-        for sport, matchup, start, side, line, *_ in core:
-            lines.append(f"- {sport} · {matchup} · {side} {line:g}")
-        lines.extend(["", f"**Combined odds** · {odds(core)}"])
+        if len(active) == 1:
+            lines.extend(["### Single straight play", "", *ticket_table(active), ""])
+
+    lines.extend(["## Ticket 1 · 3-Leg Cross-Sport Core", ""])
+    if len(core) == 3:
+        lines.extend([*ticket_table(core), "", f"**Combined Odds** · {odds(core)}", "",
+                      f"**All-3 Hit Probability** · {hit_probability(core, 3)}"])
     else:
-        lines.append("Fewer than three qualifying legs.")
+        lines.append("Requires one upcoming qualifying leg from each sport.")
+
+    lines.extend(["", "## Ticket 2 · 4-to-6 Leg Cross-Sport Card", ""])
+    if len(card) >= 4:
+        lines.extend([*ticket_table(card), "", f"**Combined Odds** · {odds(card)}",
+                      "", "### Hit Probability Breakdown", "",
+                      "| Outcome | Probability |", "|---|---:|"])
+        for target in (3, 4, 5):
+            lines.append(f"| {target}+ legs hit | {hit_probability(card, target)} |")
+        lines.append(f"| All {len(card)} legs hit | {hit_probability(card, len(card))} |")
+    else:
+        lines.append("Requires at least four upcoming qualifying matchups, with up to two per sport.")
+
+    lines.extend(["", "An asterisk marks a fallback input or a calculation using one. The defaults are 68% for PLAY, 64% for STRONG LEAN, and -110 for a missing price. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
+                  "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
+    lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
+    lines.extend(["", "</details>"])
     return "\n".join(lines) + "\n"
 
 
