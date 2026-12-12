@@ -1,0 +1,224 @@
+"""Publish a cross-sport report from the three model repositories."""
+import csv
+import io
+import json
+import math
+import os
+import re
+from datetime import datetime
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+from zipfile import ZipFile
+from zoneinfo import ZoneInfo
+
+ET = ZoneInfo("America/New_York")
+TIERS = {"PLAY", "STRONG LEAN"}
+TEAM_NAMES = dict(zip(
+    "ATL BOS BKN CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SAC SA TOR UTAH WSH".split(),
+    "Hawks|Celtics|Nets|Hornets|Bulls|Cavaliers|Mavericks|Nuggets|Pistons|Warriors|Rockets|Pacers|Clippers|Lakers|Grizzlies|Heat|Bucks|Timberwolves|Pelicans|Knicks|Thunder|Magic|76ers|Suns|Trail Blazers|Kings|Spurs|Raptors|Jazz|Wizards".split("|"),
+))
+
+
+def api(sport, path, accept="application/vnd.github+json"):
+    request = Request(
+        f"https://api.github.com/repos/eookodik/{sport}-Scoring-Model/{path}",
+        headers={"Accept": accept, "X-GitHub-Api-Version": "2022-11-28",
+                 "User-Agent": "Cross-Sport-Parlay-Builder"},
+    )
+    # Do not forward the repository credential to signed artifact download URLs.
+    request.add_unredirected_header("Authorization", f"Bearer {os.environ['GH_PAT']}")
+    with urlopen(request, timeout=45) as response:
+        data = response.read()
+    return json.loads(data) if accept.endswith("+json") else data
+
+
+def contents(sport, path, raw=False):
+    accept = "application/vnd.github.raw+json" if raw else "application/vnd.github+json"
+    path = f"contents/{quote(path)}?ref=main"
+    if raw:
+        request = Request(
+            f"https://api.github.com/repos/eookodik/{sport}-Scoring-Model/{path}",
+            headers={"Accept": accept, "User-Agent": "Cross-Sport-Parlay-Builder"},
+        )
+        request.add_unredirected_header("Authorization", f"Bearer {os.environ['GH_PAT']}")
+        with urlopen(request, timeout=45) as response:
+            return response.read()
+    return api(sport, path)
+
+
+def rows(data):
+    return list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
+
+
+def instant(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(ET)
+
+
+def numeric(value):
+    if value is None or str(value).strip() in {"", "—"}:
+        return None
+    result = float(str(value).replace("−", "-"))
+    return result if math.isfinite(result) else None
+
+
+def leg(sport, matchup, start, side, line, tier, prob, odds=None, edge=None):
+    probability = numeric(prob)
+    price = numeric(odds)
+    return (sport, matchup, start, side.title(), numeric(line), tier,
+            probability if probability is None or 0 <= probability <= 1 else None,
+            price if price is None or abs(price) >= 100 else None, numeric(edge))
+
+
+def nba(day):
+    report = contents("NBA", "results/README.md", raw=True).decode()
+    if f"# NBA daily picks · {day}" not in report:
+        raise ValueError("today's published NBA report is missing")
+    section = report.split("## PLAY and STRONG LEAN", 1)[1].split("\n## ", 1)[0]
+    pattern = r"^- \*\*(PLAY|STRONG LEAN)\*\* · (.+?) (Over|Under)(?: \(paper\))? ([\d.]+) · ([\d.]+)%"
+    picks = re.findall(pattern, section, re.M)
+    for page in range(1, 6):
+        payload = api("NBA", f"actions/artifacts?name=NBA-Model-Reports&per_page=30&page={page}")
+        artifacts = sorted(payload["artifacts"], key=lambda a: (a["created_at"], a["id"]), reverse=True)
+        for artifact in artifacts:
+            if instant(artifact["created_at"]).date().isoformat() < day:
+                raise ValueError("today's NBA pick CSV is missing")
+            if artifact["expired"]:
+                continue
+            archive = api("NBA", f"actions/artifacts/{artifact['id']}/zip", "application/zip")
+            with ZipFile(io.BytesIO(archive)) as zipped:
+                path = next(name for name in zipped.namelist() if name.split("/")[-1] == "daily_market_log.csv")
+                games = [row for row in rows(zipped.read(path))
+                         if instant(row["tip_et"]).date().isoformat() == day]
+            if games or (not picks and instant(artifact["created_at"]).date().isoformat() == day):
+                break
+        else:
+            continue
+        break
+    else:
+        raise ValueError("today's NBA pick CSV is missing")
+    index = {" @ ".join(TEAM_NAMES.get(row[key], row[key]) for key in ("away", "home")): row for row in games}
+    result = []
+    for tier, matchup, side, line, prob in picks:
+        if matchup not in index:
+            raise ValueError("NBA report and CSV do not cover the same qualifying matchups")
+        row = index[matchup]
+        key = side.lower()
+        odds = row.get(f"fd_api_alt_{key}_price") if numeric(row.get(f"fd_api_alt_{key}_line")) == float(line) else None
+        result.append(leg("NBA", matchup, instant(row["tip_et"]), side, line, tier, float(prob) / 100, odds))
+    return result
+
+
+def cbb(day):
+    latest = contents("CBB", "results/README.md", raw=True).decode()
+    pointer = re.search(r"\]\((" + re.escape(day) + r"/\d+)/README\.md\)", latest)
+    if pointer:
+        directory = pointer.group(1)
+    else:
+        runs = contents("CBB", f"results/{day}")
+        run = max(int(item["name"]) for item in runs if item["type"] == "dir" and item["name"].isdigit())
+        directory = f"{day}/{run}"
+    data = rows(contents("CBB", f"results/{directory}/v16-shadow-predictions/v16_today.csv", raw=True))
+    return [leg("CBB", f"{r['team_a']} @ {r['team_b']}", instant(r["start"]), r["side"],
+                r["line"], r["decision"], r.get("prob"), edge=r.get("edge"))
+            for r in data if r["date"] == day and r["decision"] in TIERS]
+
+
+def nhl(day):
+    files = contents("NHL", "archive")
+    pattern = re.compile(re.escape(day) + r"-(\d+)\.csv")
+    versions = [(int(match[1]), item["path"]) for item in files if (match := pattern.fullmatch(item["name"]))]
+    _, path = max(versions)
+    data = rows(contents("NHL", path, raw=True))
+    return [leg("NHL", f"{r['away']} @ {r['home']}", instant(r["start_et"]), side,
+                r["line"], r[f"{side}_tier"], r[f"{side}_three_way_win_probability"], r[f"{side}_american"])
+            for r in data if r["date"] == day and r["market"] == "fanduel_main"
+            for side in ("over", "under") if r[f"{side}_tier"] in TIERS]
+
+
+def percent(value):
+    return "Unavailable" if value is None else f"{value:.1%}"
+
+
+def odds(legs):
+    if not legs or any(row[7] is None for row in legs):
+        return "Unavailable"
+    decimal = math.prod(1 + (price / 100 if price > 0 else 100 / -price)
+                        for *_, price, edge in legs)
+    american = 100 * (decimal - 1) if decimal >= 2 else -100 / (decimal - 1)
+    return f"{american:+.0f} ({decimal:.2f} decimal)"
+
+
+def distribution(legs):
+    if not legs or any(row[6] is None for row in legs):
+        return None
+    counts = [1.0]
+    for row in legs:
+        p = row[6]
+        counts = [a * (1 - p) + b * p for a, b in zip(counts + [0], [0] + counts)]
+    return counts
+
+
+def ranking(row):
+    p, edge = row[6], row[8]
+    return (p is not None, p if p is not None else -1, edge if edge is not None else -math.inf)
+
+
+def report(now, legs, missing):
+    core = legs[:3] if len(legs) >= 3 else []
+    lines = [f"# Cross-sport parlay · {now.date()}", "", f"Updated {now:%Y-%m-%d %I:%M %p %Z}", ""]
+    if missing:
+        lines.extend(["**INCOMPLETE BOARD** · Missing current source data for " + ", ".join(missing) + ".", ""])
+    if len(legs) < 2 and not missing:
+        lines.extend(["**NO PARLAY TODAY**", ""])
+        if legs:
+            lines.extend(["### Single straight play", ""])
+    lines.extend(["## Full qualifying board", "",
+                  "| # | Sport | Start ET | Matchup | Selection | Tier | Win probability | FanDuel odds |",
+                  "|---:|---|---|---|---|---|---:|---:|"])
+    for i, (sport, matchup, start, side, line, tier, p, price, edge) in enumerate(legs, 1):
+        price_text = f"{price:+.0f}" if price is not None else "—"
+        status = " (started)" if start <= now else ""
+        lines.append(f"| {i} | {sport} | {start:%I:%M %p}{status} | {matchup} | {side} {line:g} | {tier} | {percent(p)} | {price_text} |")
+    lines.extend(["", f"**Full-list combined odds** · {odds(legs) if len(legs) >= 2 else 'Unavailable'}",
+                  "", "## Hit Probability Breakdown", "",
+                  "Estimates assume independent outcomes. Started legs remain visible but cannot be added as pregame legs. Combined odds are arithmetic estimates from published prices.", "",
+                  "| Outcome | Full list | Top-3 Core Anchor |", "|---|---:|---:|"])
+    full_dist, core_dist = distribution(legs), distribution(core)
+    for label, target in (("3+ legs hit", 3), ("4+ legs hit", 4)):
+        full = percent(sum(full_dist[target:])) if full_dist is not None else ("0.0%" if legs and len(legs) < target else "Unavailable")
+        anchor = percent(sum(core_dist[target:])) if core_dist is not None else ("0.0%" if core and len(core) < target else "Unavailable")
+        lines.append(f"| {label} | {full} | {anchor} |")
+    lines.append(f"| All legs hit | {percent(full_dist[-1] if full_dist else None)} | {percent(core_dist[-1] if core_dist else None)} |")
+    lines.extend(["", "## Top-3 Core Anchor", ""])
+    if core:
+        for sport, matchup, start, side, line, *_ in core:
+            lines.append(f"- {sport} · {matchup} · {side} {line:g}")
+        lines.extend(["", f"**Combined odds** · {odds(core)}"])
+    else:
+        lines.append("Fewer than three qualifying legs.")
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    if not os.environ.get("GH_PAT"):
+        raise SystemExit("Add the GH_PAT repository Actions secret before running.")
+    now = datetime.now(ET)
+    day = now.date().isoformat()
+    legs, missing = [], []
+    for sport, loader in (("NBA", nba), ("CBB", cbb), ("NHL", nhl)):
+        try:
+            legs.extend(loader(day))
+        except (HTTPError, OSError, ValueError, KeyError, IndexError, StopIteration) as error:
+            print(f"{sport} source unavailable ({type(error).__name__}).")
+            missing.append(sport)
+    if len(missing) == 3:
+        raise SystemExit("No current source was readable. Check secret access and source publications.")
+    output = Path("results/README.md")
+    output.parent.mkdir(exist_ok=True)
+    output.write_text(report(now, sorted(legs, key=ranking, reverse=True), missing), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
