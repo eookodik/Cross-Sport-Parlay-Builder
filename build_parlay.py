@@ -14,7 +14,9 @@ from zipfile import ZipFile
 from zoneinfo import ZoneInfo
 
 ET = ZoneInfo("America/New_York")
-TIERS = {"PLAY", "STRONG LEAN"}
+BASELINE_PROBABILITY = {"PLAY": 0.68, "STRONG LEAN": 0.64}
+TIERS = BASELINE_PROBABILITY.keys()
+BASELINE_ODDS = -110
 TEAM_NAMES = dict(zip(
     "ATL BOS BKN CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SAC SA TOR UTAH WSH".split(),
     "Hawks|Celtics|Nets|Hornets|Bulls|Cavaliers|Mavericks|Nuggets|Pistons|Warriors|Rockets|Pacers|Clippers|Lakers|Grizzlies|Heat|Bucks|Timberwolves|Pelicans|Knicks|Thunder|Magic|76ers|Suns|Trail Blazers|Kings|Spurs|Raptors|Jazz|Wizards".split("|"),
@@ -141,35 +143,49 @@ def nhl(day):
             for side in ("over", "under") if r[f"{side}_tier"] in TIERS]
 
 
-def percent(value):
-    return "Unavailable" if value is None else f"{value:.1%}"
+def percent(value, estimated=False):
+    if value is None:
+        return "Unavailable"
+    return f"{value:.1%}" + (r"\*" if estimated else "")
+
+
+def probability(row):
+    return row[6] if row[6] is not None else BASELINE_PROBABILITY[row[5]]
 
 
 def odds(legs):
-    if not legs or any(row[7] is None for row in legs):
+    if not legs:
         return "Unavailable"
-    decimal = math.prod(1 + (price / 100 if price > 0 else 100 / -price)
-                        for *_, price, edge in legs)
+    prices = [row[7] if row[7] is not None else BASELINE_ODDS for row in legs]
+    decimal = math.prod(1 + (price / 100 if price > 0 else 100 / -price) for price in prices)
     american = 100 * (decimal - 1) if decimal >= 2 else -100 / (decimal - 1)
-    return f"{american:+.0f} ({decimal:.2f} decimal)"
+    marker = r"\*" if any(row[7] is None for row in legs) else ""
+    return f"{american:+.0f} ({decimal:.2f} decimal){marker}"
 
 
 def distribution(legs):
-    if not legs or any(row[6] is None for row in legs):
-        return None
     counts = [1.0]
     for row in legs:
-        p = row[6]
+        p = probability(row)
         counts = [a * (1 - p) + b * p for a, b in zip(counts + [0], [0] + counts)]
     return counts
 
 
+def hit_probability(legs, target):
+    if not legs:
+        return "Unavailable"
+    if target > len(legs):
+        return "0.0%"
+    return percent(sum(distribution(legs)[target:]), any(row[6] is None for row in legs))
+
+
 def ranking(row):
-    p, edge = row[6], row[8]
-    return (p is not None, p if p is not None else -1, edge if edge is not None else -math.inf)
+    edge = row[8]
+    return (probability(row), row[6] is not None, edge if edge is not None else -math.inf)
 
 
 def report(now, legs, missing):
+    legs = sorted((row for row in legs if row[2] > now), key=ranking, reverse=True)
     core = legs[:3] if len(legs) >= 3 else []
     lines = [f"# Cross-sport parlay · {now.date()}", "", f"Updated {now:%Y-%m-%d %I:%M %p %Z}", ""]
     if missing:
@@ -182,19 +198,15 @@ def report(now, legs, missing):
                   "| # | Sport | Start ET | Matchup | Selection | Tier | Win probability | FanDuel odds |",
                   "|---:|---|---|---|---|---|---:|---:|"])
     for i, (sport, matchup, start, side, line, tier, p, price, edge) in enumerate(legs, 1):
-        price_text = f"{price:+.0f}" if price is not None else "—"
-        status = " (started)" if start <= now else ""
-        lines.append(f"| {i} | {sport} | {start:%I:%M %p}{status} | {matchup} | {side} {line:g} | {tier} | {percent(p)} | {price_text} |")
+        price_text = f"{price:+.0f}" if price is not None else rf"{BASELINE_ODDS:+d}\*"
+        lines.append(f"| {i} | {sport} | {start:%I:%M %p} | {matchup} | {side} {line:g} | {tier} | {percent(p if p is not None else BASELINE_PROBABILITY[tier], p is None)} | {price_text} |")
     lines.extend(["", f"**Full-list combined odds** · {odds(legs) if len(legs) >= 2 else 'Unavailable'}",
                   "", "## Hit Probability Breakdown", "",
-                  "Estimates assume independent outcomes. Started legs remain visible but cannot be added as pregame legs. Combined odds are arithmetic estimates from published prices.", "",
+                  "Estimates assume independent outcomes. Asterisks mark fallback inputs or calculations using them: 68% for PLAY, 64% for STRONG LEAN, and -110 for a missing price. Combined odds are arithmetic estimates.", "",
                   "| Outcome | Full list | Top-3 Core Anchor |", "|---|---:|---:|"])
-    full_dist, core_dist = distribution(legs), distribution(core)
     for label, target in (("3+ legs hit", 3), ("4+ legs hit", 4)):
-        full = percent(sum(full_dist[target:])) if full_dist is not None else ("0.0%" if legs and len(legs) < target else "Unavailable")
-        anchor = percent(sum(core_dist[target:])) if core_dist is not None else ("0.0%" if core and len(core) < target else "Unavailable")
-        lines.append(f"| {label} | {full} | {anchor} |")
-    lines.append(f"| All legs hit | {percent(full_dist[-1] if full_dist else None)} | {percent(core_dist[-1] if core_dist else None)} |")
+        lines.append(f"| {label} | {hit_probability(legs, target)} | {hit_probability(core, target)} |")
+    lines.append(f"| All legs hit | {hit_probability(legs, len(legs))} | {hit_probability(core, len(core))} |")
     lines.extend(["", "## Top-3 Core Anchor", ""])
     if core:
         for sport, matchup, start, side, line, *_ in core:
@@ -222,7 +234,7 @@ def main():
         raise SystemExit("No current source was readable. Check secret access and source publications.")
     output = Path("results/README.md")
     output.parent.mkdir(exist_ok=True)
-    output.write_text(report(now, sorted(legs, key=ranking, reverse=True), missing), encoding="utf-8")
+    output.write_text(report(datetime.now(ET), legs, missing), encoding="utf-8")
 
 
 if __name__ == "__main__":
