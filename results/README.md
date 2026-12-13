@@ -1,8 +1,8 @@
-# Cross-sport parlay · 2026-12-12
+# Cross-sport parlay · 2026-12-13
 
-Updated 2026-12-12 07:22 PM EST
+Updated 2026-12-13 11:30 AM EST
 
-**NO PARLAY TODAY**
+**INCOMPLETE BOARD** · Missing current source data for NHL.
 
 ## Ticket 1 · 3-Leg Cross-Sport Core
 
@@ -19,9 +19,7 @@ An asterisk marks a fallback input or a calculation using one. The defaults are 
 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
-| 07:30 PM | NBA | Magic @ 76ers | Under 217.5 | STRONG LEAN | 64.1% | -110\* |
-| 08:00 PM | CBB | UConn Huskies @ Kansas Jayhawks | Over 144.5 | STRONG LEAN | 64.0%\* (edge +3.79) | -110\* |
-| 08:00 PM | NBA | Warriors @ Cavaliers | Under 235.5 | STRONG LEAN | 65.1% | -110\* |
-| 10:00 PM | NBA | Hawks @ Trail Blazers | Under 229.5 | PLAY | 74.2% | -110\* |
+| 05:00 PM | CBB | Sacramento State Hornets @ Pepperdine Waves | Over 150.5 | STRONG LEAN | 64.0%\* (edge +3.64) | -110\* |
+| 07:00 PM | NBA | Clippers @ Spurs | Under 224.5 | PLAY | 60.3% | -110\* |
 
 </details>
