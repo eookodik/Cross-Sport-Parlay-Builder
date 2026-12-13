@@ -1,4 +1,4 @@
-"""Publish a cross-sport report from the three model repositories."""
+"""Publish a cross-sport report from the NFL, NBA, CBB, and NHL model repositories."""
 import csv
 import io
 import json
@@ -14,10 +14,11 @@ from zipfile import ZipFile
 from zoneinfo import ZoneInfo
 
 ET = ZoneInfo("America/New_York")
-BASELINE_PROBABILITY = {"PLAY": 0.68, "STRONG LEAN": 0.64}
+BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "PLAY": 0.68, "STRONG LEAN": 0.64}
 TIERS = BASELINE_PROBABILITY.keys()
 CBB_PRIORITY = {"TOP PRIORITY": 3, "PLAY": 2, "STRONG LEAN": 1}
 BASELINE_ODDS = -110
+NFL_RANK = {}
 TEAM_NAMES = dict(zip(
     "ATL BOS BKN CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SAC SA TOR UTAH WSH".split(),
     "Hawks|Celtics|Nets|Hornets|Bulls|Cavaliers|Mavericks|Nuggets|Pistons|Warriors|Rockets|Pacers|Clippers|Lakers|Grizzlies|Heat|Bucks|Timberwolves|Pelicans|Knicks|Thunder|Magic|76ers|Suns|Trail Blazers|Kings|Spurs|Raptors|Jazz|Wizards".split("|"),
@@ -76,6 +77,31 @@ def leg(sport, matchup, start, side, line, tier, prob, odds=None, edge=None):
     return (sport, matchup, start, side.title(), numeric(line), tier,
             probability if probability is None or 0 <= probability <= 1 else None,
             price if price is None or abs(price) >= 100 else None, numeric(edge))
+
+
+def nfl(day):
+    payload = contents("NFL", "results/nfl_slate.json", raw=True)
+    slate = json.loads(payload)
+    readme = contents("NFL", "results/README.md", raw=True).decode()
+    NFL_RANK.clear()
+    for rank, matchup in re.findall(r"\|\s*#(\d+)\s*\|\s*([^|]+?)\s*\|", readme):
+        NFL_RANK[matchup.strip()] = int(rank)
+    result = []
+    for row in slate["games"]:
+        kickoff = instant(row["kickoff"])
+        if kickoff.date().isoformat() != day:
+            continue
+        tier = (row.get("decision") or "").strip().upper()
+        if tier not in {"TOP PRIORITY", "PLAY", "STRONG LEAN"}:
+            continue
+        line = numeric(row.get("buy_down_over"))
+        if line is None:
+            line = numeric(row.get("fd_main"))
+        if line is None:
+            continue
+        result.append(leg("NFL", row["matchup"], kickoff, "Over", line, tier,
+                          None, edge=row.get("edge")))
+    return result
 
 
 def nba(day):
@@ -207,7 +233,11 @@ def ranking(row):
     if row[0] == "CBB":
         return (CBB_PRIORITY[row[5]], 3.0 <= edge_value <= 4.0, edge_value,
                 probability(row), row[2], row[1], row[3])
-    return (CBB_PRIORITY[row[5]], probability(row), row[6] is not None, edge_value)
+    if row[0] == "NFL":
+        rank = NFL_RANK.get(row[1], 999)
+        return (-rank, edge_value, probability(row), row[2], row[1], row[3])
+    tier_priority = {"PLAY": 2, "STRONG LEAN": 1}[row[5]]
+    return (tier_priority, probability(row), row[6] is not None, edge_value)
 
 
 def ticket_table(legs):
@@ -226,37 +256,50 @@ def ticket_table(legs):
 def report(now, legs, missing):
     active = sorted((row for row in legs if row[2] > now and (row[5] in TIERS or (row[0] == "CBB" and row[5] == "TOP PRIORITY"))),
                     key=ranking, reverse=True)
-    by_sport = {"NBA": {}, "CBB": {}, "NHL": {}}
-    for row in active:
-        by_sport[row[0]].setdefault((row[1], row[2]), row)
-    pools = [list(games.values())[:2] for games in by_sport.values()]
-    core = [pool[0] for pool in pools if pool]
-    card = [row for pool in pools for row in pool]
+    by_sport = {"NFL": [], "NBA": [], "CBB": [], "NHL": []}
+    for sport in by_sport:
+        seen_games = set()
+        for row in active:
+            if row[0] != sport or row[1] in seen_games:
+                continue
+            seen_games.add(row[1])
+            by_sport[sport].append(row)
+    core = [pool[0] for pool in by_sport.values() if pool]
+    core_games = {row[1] for row in core}
+    secondary = []
+    for pool in by_sport.values():
+        if len(pool) >= 2:
+            choice = next((row for row in pool[1:] if row[1] not in core_games), None)
+            if choice is not None:
+                secondary.append(choice)
+    card = secondary
+    combined = core + card
     lines = [f"# Cross-sport parlay · {now.date()}", "", f"Updated {now:%Y-%m-%d %I:%M %p %Z}", ""]
     if missing:
         lines.extend(["**INCOMPLETE BOARD** · Missing current source data for " + ", ".join(missing) + ".", ""])
-    if len(core) < 3 and len(card) < 4 and not missing:
+    if not core and not card and not missing:
         lines.extend(["**NO PARLAY TODAY**", ""])
-        if len(active) == 1:
-            lines.extend(["### Single straight play", "", *ticket_table(active), ""])
-
-    lines.extend(["## Ticket 1 · 3-Leg Cross-Sport Core", ""])
-    if len(core) == 3:
+    lines.extend([f"## Ticket 1 · Primary Cross-Sport Core ({len(core)} leg{'s' if len(core) != 1 else ''})", ""])
+    if core:
         lines.extend([*ticket_table(core), "", f"**Combined Odds** · {odds(core)}", "",
-                      f"**All-3 Hit Probability** · {hit_probability(core, 3)}"])
+                      f"**All-Legs Hit Probability** · {hit_probability(core, len(core))}"])
     else:
-        lines.append("Requires one upcoming qualifying leg from each sport.")
-
-    lines.extend(["", "## Ticket 2 · 4-to-6 Leg Cross-Sport Card", ""])
-    if len(card) >= 4:
+        lines.append("No upcoming qualifying legs.")
+    lines.extend(["", f"## Ticket 2 · Zero-Overlap Secondary Card ({len(card)} leg{'s' if len(card) != 1 else ''})", ""])
+    if card:
         lines.extend([*ticket_table(card), "", f"**Combined Odds** · {odds(card)}",
-                      "", "### Hit Probability Breakdown", "",
+                      "", f"**All-Legs Hit Probability** · {hit_probability(card, len(card))}"])
+    else:
+        lines.append("No zero-overlap secondary leg available.")
+    if len(combined) >= 3:
+        lines.extend(["", "## Combined Ladder Reference", "",
+                      f"**Combined Odds** · {odds(combined)}", "",
+                      "### Hit Probability Breakdown", "",
                       "| Outcome | Probability |", "|---|---:|"])
         for target in (3, 4, 5):
-            lines.append(f"| {target}+ legs hit | {hit_probability(card, target)} |")
-        lines.append(f"| All {len(card)} legs hit | {hit_probability(card, len(card))} |")
-    else:
-        lines.append("Requires at least four upcoming qualifying matchups, with up to two per sport.")
+            if len(combined) >= target:
+                lines.append(f"| {target}+ legs hit | {hit_probability(combined, target)} |")
+        lines.append(f"| All legs hit ({len(combined)} legs) | {hit_probability(combined, len(combined))} |")
 
     lines.extend(["", "An asterisk marks a fallback input or a calculation using one. The defaults are 68% for PLAY, 64% for STRONG LEAN or CBB TOP PRIORITY, and -110 for a missing price. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
@@ -271,7 +314,7 @@ def main():
     now = datetime.now(ET)
     day = now.date().isoformat()
     legs, missing = [], []
-    for sport, loader in (("NBA", nba), ("CBB", cbb), ("NHL", nhl)):
+    for sport, loader in (("NFL", nfl), ("NBA", nba), ("CBB", cbb), ("NHL", nhl)):
         try:
             legs.extend(loader(day))
         except (HTTPError, OSError, ValueError, KeyError, IndexError, StopIteration) as error:
