@@ -272,9 +272,42 @@ def parlay_stake(legs, tier):
     return tier["parlay"]
 
 
-def report(now, legs, missing, bankroll):
+def started_entries(now, previous_report):
+    report_date = re.search(r"^\*\*Report date\*\* · (\d{4}-\d{2}-\d{2})", previous_report, re.M)
+    if not report_date or report_date[1] != now.date().isoformat():
+        return []
+    section = previous_report.split("## Play Table", 1)
+    if len(section) < 2:
+        return []
+    table = section[1].split("\n**Total Daily Risk**", 1)[0]
+    started = []
+    for line in table.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 7 or not re.fullmatch(r"\d{2}:\d{2} [AP]M ET", cells[0]):
+            continue
+        start = datetime.strptime(
+            f"{report_date[1]} {cells[0][:-3]}", "%Y-%m-%d %I:%M %p"
+        ).replace(tzinfo=ET)
+        if start > now:
+            continue
+        stake = re.search(r"\$([\d,]+(?:\.\d{2})?)", cells[6])
+        started.append({
+            "start": start,
+            "sport": cells[1],
+            "matchup": cells[2],
+            "selection": cells[3],
+            "decision": cells[4].removesuffix(" · STARTED"),
+            "odds": cells[5],
+            "stake_text": cells[6],
+            "stake": float(stake[1].replace(",", "")) if stake else 0,
+        })
+    return started
+
+
+def report(now, legs, missing, bankroll, previous_report=""):
     active = sorted((row for row in legs if row[2] > now and row[5] in TIERS),
                     key=ranking, reverse=True)
+    started = started_entries(now, previous_report)
     tier_name, stake_tier = bankroll_tier(bankroll["challenge_balance"])
     stakes = straight_stakes(active, stake_tier)
     by_sport = {"NFL": [], "NBA": [], "NHL": []}
@@ -297,7 +330,8 @@ def report(now, legs, missing, bankroll):
     combined = core + card
     core_stake = parlay_stake(core, stake_tier)
     card_stake = parlay_stake(card, stake_tier)
-    total_risk = sum(stake for stake, _ in stakes.values()) + core_stake + card_stake
+    total_risk = (sum(stake for stake, _ in stakes.values()) + core_stake + card_stake
+                  + sum(row["stake"] for row in started))
     lines = ["# Daily Challenge Bet Slip", "",
              f"**Report date** · {now.date()} · Updated {now:%Y-%m-%d %I:%M %p %Z}",
              f"**Total account** · ${bankroll['total_account']:.2f}",
@@ -309,15 +343,27 @@ def report(now, legs, missing, bankroll):
              "## Play Table", "",
              "| Tip-off (America/New_York) | Sport | Matchup | Selection | Decision | Odds | Dollar Stake |",
              "|---|---|---|---|---|---:|---:|"]
-    for row in sorted(active, key=lambda item: item[2]):
+    play_rows = []
+    for row in active:
         amount, note = stakes[id(row)]
         price = f"{row[7]:+.0f}" if row[7] is not None else f"{BASELINE_ODDS:+d}*"
         line = f" {row[4]:g}" if row[4] is not None else ""
         stake_text = f"${amount:.2f}" if amount else "$0.00"
         if note.startswith("SKIP") or note == "No straight stake tier":
             stake_text += f" ({note})"
-        lines.append(f"| {row[2]:%I:%M %p ET} | {row[0]} | {row[1]} | {row[3]}{line} | {row[5]} | {price} | {stake_text} |")
-    if not active:
+        play_rows.append((
+            row[2],
+            f"| {row[2]:%I:%M %p ET} | {row[0]} | {row[1]} | "
+            f"{row[3]}{line} | {row[5]} | {price} | {stake_text} |",
+        ))
+    play_rows.extend(
+        (row["start"], f"| {row['start']:%I:%M %p ET} | {row['sport']} | {row['matchup']} | "
+         f"{row['selection']} | {row['decision']} · STARTED | {row['odds']} | {row['stake_text']} |")
+        for row in started
+    )
+    for _, line in sorted(play_rows):
+        lines.append(line)
+    if not play_rows:
         lines.append("| — | — | No upcoming qualifying picks | — | — | — | $0.00 |")
     lines.extend(["", f"**Total Daily Risk** · ${total_risk:.2f}", "",
                   "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
@@ -379,7 +425,8 @@ def main():
         raise SystemExit("No current source was readable. Check secret access and source publications.")
     output = Path("results/README.md")
     output.parent.mkdir(exist_ok=True)
-    output.write_text(report(datetime.now(ET), legs, missing, bankroll), encoding="utf-8")
+    previous_report = output.read_text(encoding="utf-8") if output.exists() else ""
+    output.write_text(report(datetime.now(ET), legs, missing, bankroll, previous_report), encoding="utf-8")
 
 
 if __name__ == "__main__":
