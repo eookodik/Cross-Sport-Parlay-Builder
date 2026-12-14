@@ -1,6 +1,6 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-14 · Updated 2026-12-14 05:01 PM EST
+**Report date** · 2026-12-14 · Updated 2026-12-14 05:04 PM EST
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -15,18 +15,18 @@
 | 02:00 PM ET | NHL | BUF @ OTT | Under 6.5 | PLAY · STARTED | -124 | $0.00 (No straight stake tier) |
 | 07:00 PM ET | NBA | 76ers @ Magic | Under 213.5 | PLAY | -110* | $0.00 (No straight stake tier) |
 | 07:00 PM ET | NBA | Raptors @ Hornets | Over 207.5 | PLAY | -110* | $0.00 (No straight stake tier) |
-| 07:30 PM ET | NHL | EDM @ MTL | Under 6.5 | PLAY | -128 | $0.00 (No straight stake tier) |
+| 07:30 PM ET | NHL | EDM @ MTL | Under 6.5 | PLAY | -128 | $15.00 |
 | 08:00 PM ET | NBA | Heat @ Bulls | Under 236.5 | STRONG LEAN | -110* | $15.00 |
 | 08:00 PM ET | NBA | Warriors @ Grizzlies | Under 226.5 | PLAY | -110* | $0.00 (No straight stake tier) |
 | 08:15 PM ET | NFL | PIT @ JAX | Over 34.5 | STRONG LEAN | -110* | $15.00 |
 | 08:30 PM ET | NBA | Knicks @ Rockets | Over 209.5 | PLAY | -110* | $0.00 (No straight stake tier) |
 | 10:00 PM ET | NBA | Pelicans @ Lakers | Under 230.5 | STRONG LEAN | -110* | $15.00 |
 
-**Total Daily Risk** · $48.00
+**Total Daily Risk** · $63.00
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
 
-Straight stakes apply only to TOP PRIORITY and STRONG LEAN plays; PLAY selections are shown with no straight stake. Daily risk includes straight stakes and any multi-leg parlay stakes.
+NHL PLAY straight bets are $15 in the under-$400 tier; other PLAY selections have no straight stake. Daily risk includes straight stakes and any multi-leg parlay stakes.
 
 ## Cross-sport tickets · 2026-12-14
 
