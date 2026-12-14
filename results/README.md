@@ -1,6 +1,6 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-14 · Updated 2026-12-14 05:04 PM EST
+**Report date** · 2026-12-14 · Updated 2026-12-14 05:16 PM EST
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -8,7 +8,7 @@
 **Stretch Goal** · $1500.00 ($1300.00 to go)
 **Active Tier** · < $400
 
-## Play Table
+## Straight Bets & Exact Stake Sizing
 
 | Tip-off (America/New_York) | Sport | Matchup | Selection | Decision | Odds | Dollar Stake |
 |---|---|---|---|---|---:|---:|
@@ -42,29 +42,6 @@ NHL PLAY straight bets are $15 in the under-$400 tier; other PLAY selections hav
 **Parlay Stake** · $3.00
 
 **All-Legs Hit Probability** · 24.4006%\*
-
-## Ticket 2 · Zero-Overlap Secondary Card (1 leg)
-
-| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
-|---|---|---|---|---|---:|---:|
-| 08:00 PM | NBA | Warriors @ Grizzlies | Under 226.5 | PLAY | 67.3% | -110\* |
-
-**Combined Odds** · -110 (1.91 decimal)\*
-**Parlay Stake** · $0.00
-
-**All-Legs Hit Probability** · 67.3000%
-
-## Combined Ladder Reference
-
-**Combined Odds** · +1139 (12.39 decimal)\*
-
-### Hit Probability Breakdown
-
-| Outcome | Probability |
-|---|---:|
-| 3+ legs hit | 54.3223%\* |
-| 4+ legs hit | 16.4216%\* |
-| All legs hit (4 legs) | 16.4216%\* |
 
 An asterisk marks a fallback input or a calculation using one. The defaults are 68% for TOP PRIORITY or PLAY, 64% for STRONG LEAN, and -110 for a missing price. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.
 
