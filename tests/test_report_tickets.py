@@ -55,7 +55,7 @@ class ReportTicketsTest(unittest.TestCase):
         stakes = straight_stakes(top + [strong, self.nba1, self.nhl1, lean])
         self.assertEqual([stakes[id(row)][0] for row in top], [25, 25, 25])
         self.assertEqual(stakes[id(strong)][0], 15)
-        self.assertEqual(stakes[id(self.nba1)][0], 25)
+        self.assertEqual(stakes[id(self.nba1)][0], 15)
         self.assertEqual(stakes[id(self.nhl1)][0], 15)
         self.assertEqual(stakes[id(lean)][0], 0)
 
@@ -65,10 +65,10 @@ class ReportTicketsTest(unittest.TestCase):
         future = leg("NBA", "M @ N", datetime(2026, 12, 14, 21, tzinfo=ET),
                      "Over", 210.5, "PLAY", .7, -110)
         text = report(later, [future], [], self.bankroll, previous)
-        table = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
-        self.assertIn("| NBA | M @ N | Over 210.5 | PLAY | 70.0% | -110 | $25.00 |", table)
+        table = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
+        self.assertIn("| NBA | M @ N | Over 210.5 | PLAY | 70.0% | -110 | $15.00 |", table)
         self.assertNotIn("E @ F", table)
-        self.assertIn("**Wave 1 initial risk** · $25.00", text)
+        self.assertIn("**Wave 1 initial risk** · $0.00", text)
         self.assertIn("PLAY · STARTED", text)
 
     def test_waves_are_ranked_and_cap_includes_parlays(self):
@@ -79,19 +79,20 @@ class ReportTicketsTest(unittest.TestCase):
                       [], self.bankroll)
         wave1 = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
         wave2 = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
-        self.assertIn("| #1 | 07:00 PM | NBA | A @ B", wave1)
-        self.assertIn("| #2 | 07:00 PM | NBA | M @ N", wave1)
-        self.assertIn("| #3 | 07:00 PM | NBA | C @ D", wave1)
-        self.assertIn("**Wave 1 initial risk** · $81.00 ($75.00 straights + $6.00 parlays", wave1)
-        self.assertIn("| #4 | 07:00 PM | NFL | K @ L", wave2)
-        self.assertIn("| #5 | 07:00 PM | NFL | I @ J", wave2)
-        self.assertIn("| #6 | 07:00 PM | NHL | E @ F", wave2)
+        self.assertIn("| #1 | 07:00 PM | NFL | K @ L", wave1)
+        self.assertIn("| #2 | 07:00 PM | NBA | A @ B", wave1)
+        self.assertIn("| #3 | 07:00 PM | NBA | M @ N", wave1)
+        self.assertIn("| #4 | 07:00 PM | NBA | C @ D", wave1)
+        self.assertIn("| #5 | 07:00 PM | NHL | E @ F", wave1)
+        self.assertIn("| #6 | 07:00 PM | NFL | I @ J", wave1)
+        self.assertIn("**Wave 1 initial risk** · $91.00 ($85.00 straights + $6.00 parlays", wave1)
+        self.assertNotIn("I @ J", wave2)
         self.assertIn("**Parlay Stake** · $3.00", text)
 
     def test_one_sport_cannot_fund_a_cross_sport_parlay(self):
         text = report(self.now, [self.nba1, self.nba2], [], self.bankroll)
         self.assertIn("Requires qualifying legs from at least two sports.", text)
-        self.assertIn("**Wave 1 initial risk** · $50.00 ($50.00 straights + $0.00 parlays", text)
+        self.assertIn("**Wave 1 initial risk** · $30.00 ($30.00 straights + $0.00 parlays", text)
         self.assertNotIn("**Parlay Stake**", text)
 
     def test_partial_parlay_funding_respects_balance(self):
@@ -101,6 +102,25 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("**Parlays not funded: the challenge balance is insufficient.**", text)
         self.assertIn("**Parlay Stake** · $3.00", text)
         self.assertIn("**Parlay Stake** · $0.00", text)
+
+    def test_wave_boundaries_and_cap_overflow(self):
+        early = [leg("NBA", f"Early{i} @ B", datetime(2026, 12, 14, 20, 59, tzinfo=ET),
+                     "Over", 210.5, "TOP PRIORITY", .9 - i * .01, -110)
+                 for i in range(5)]
+        at_cutoff = leg("NBA", "At @ Nine", datetime(2026, 12, 14, 21, tzinfo=ET),
+                        "Over", 210.5, "TOP PRIORITY", .95, -110)
+        after = leg("NHL", "Late @ Game", datetime(2026, 12, 14, 22, tzinfo=ET),
+                    "Under", 6.5, "STRONG LEAN", .6, -120)
+        text = report(self.now, [after, at_cutoff, *early], [], self.bankroll)
+        wave1 = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        wave2 = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
+        self.assertIn("| #5 | 08:59 PM | NBA | Early4 @ B", wave1)
+        self.assertIn("$0.00 (Cap Overflow)", wave1)
+        self.assertIn("**Wave 1 initial risk** · $78.00", wave1)
+        self.assertNotIn("At @ Nine", wave1)
+        self.assertIn("| #6 | 09:00 PM | NBA | At @ Nine", wave2)
+        self.assertIn("| TOP PRIORITY | 95.0% | -110 | $15.00 |", wave2)
+        self.assertIn("| #7 | 10:00 PM | NHL | Late @ Game", wave2)
 
 
 if __name__ == "__main__":

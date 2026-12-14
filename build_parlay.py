@@ -5,7 +5,7 @@ import json
 import math
 import os
 import re
-from datetime import datetime
+from datetime import datetime, time
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -161,7 +161,7 @@ def nhl(day):
         for side in ("over", "under"):
             tier = row[f"{side}_tier"].strip().upper().replace("_", " ")
             if tier == "TOP PLAY":
-                tier = "TOP PRIORITY"
+                print(f"NHL {row['away']} @ {row['home']} {side}: TOP PLAY is not a qualifying exact tier.")
             if tier in TIERS:
                 result.append(leg("NHL", f"{row['away']} @ {row['home']}", instant(row["start_et"]), side,
                                   row["line"], tier, row[f"{side}_three_way_win_probability"],
@@ -206,8 +206,8 @@ def hit_probability(legs, target):
 
 
 def ranking(row):
-    high_tier = row[5] == "TOP PRIORITY" or (row[5] == "PLAY" and row[0] != "NHL")
-    return (-int(high_tier), -probability(row), row[2], row[0], row[1], row[3])
+    tier_order = {"TOP PRIORITY": 0, "PLAY": 1, "STRONG LEAN": 2}
+    return (tier_order[row[5]], -probability(row), row[2], row[0], row[1], row[3])
 
 
 def ticket_table(legs):
@@ -244,9 +244,9 @@ def load_bankroll(path="bankroll.json"):
 def straight_stakes(active):
     result = {}
     for row in active:
-        if row[5] == "TOP PRIORITY" or (row[5] == "PLAY" and row[0] != "NHL"):
+        if row[5] == "TOP PRIORITY":
             result[id(row)] = (25, row[5])
-        elif row[5] == "STRONG LEAN" or (row[0] == "NHL" and row[5] == "PLAY"):
+        elif row[5] in {"PLAY", "STRONG LEAN"}:
             result[id(row)] = (15, row[5])
         elif row[5] == "LEAN":
             result[id(row)] = (0, "LEAN")
@@ -320,15 +320,19 @@ def report(now, legs, missing, bankroll, previous_report=""):
     core_stake = parlay_stake(core) if parlay_stake(core) <= initial_cap else 0
     card_stake = parlay_stake(card) if core_stake + parlay_stake(card) <= initial_cap else 0
     parlay_total = core_stake + card_stake
-    wave1 = []
+    wave1 = [row for row in active if row[2].astimezone(ET).time() < time(21)]
+    wave2 = [row for row in active if row[2].astimezone(ET).time() >= time(21)]
+    allocated = {}
     initial_risk = parlay_total
-    for row in active:
+    for row in wave1:
         amount = stakes[id(row)][0]
         if initial_risk + amount > initial_cap:
-            break
-        wave1.append(row)
-        initial_risk += amount
-    wave2 = active[len(wave1):]
+            allocated[id(row)] = 0
+        else:
+            allocated[id(row)] = amount
+            initial_risk += amount
+    for row in wave2:
+        allocated[id(row)] = 15
     lines = ["# Daily Challenge Bet Slip", "",
              f"**Report date** · {now.date()} · Updated {now:%Y-%m-%d %I:%M %p %Z}",
              f"**Total account** · ${bankroll['total_account']:.2f}",
@@ -337,7 +341,7 @@ def report(now, legs, missing, bankroll, previous_report=""):
              f"**First Goal** · ${bankroll['first_goal']:.2f} (${max(0, bankroll['first_goal'] - bankroll['challenge_balance']):.2f} to go)",
              f"**Stretch Goal** · ${bankroll['stretch_goal']:.2f} (${max(0, bankroll['stretch_goal'] - bankroll['challenge_balance']):.2f} to go)",
              f"**Active Tier** · {tier_name}", "",
-             "## Wave 1 — Core Bet Slip (Up to $100 Initial Risk Cap)", "",
+             "## Wave 1 — Main Slate (Before 9:00 PM ET; Up to $100 Initial Risk Cap)", "",
              "| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Odds | Stake |",
              "|---:|---|---|---|---|---|---:|---:|---:|"]
 
@@ -345,19 +349,21 @@ def report(now, legs, missing, bankroll, previous_report=""):
         for rank, row in enumerate(rows, start_rank):
             price = f"{row[7]:+.0f}" if row[7] is not None else rf"{BASELINE_ODDS:+d}\*"
             line = f" {row[4]:g}" if row[4] is not None else ""
-            yield (f"| #{rank} | {row[2]:%I:%M %p} | {row[0]} | {row[1]} | {row[3]}{line} | "
+            amount = allocated[id(row)]
+            stake_text = f"${amount:.2f}" if amount else "$0.00 (Cap Overflow)"
+            yield (f"| #{rank} | {row[2].astimezone(ET):%I:%M %p} | {row[0]} | {row[1]} | {row[3]}{line} | "
                    f"{row[5]} | {percent(probability(row), row[6] is None)} | {price} | "
-                   f"${stakes[id(row)][0]:.2f} |")
+                   f"{stake_text} |")
 
     lines.extend(wave_rows(wave1, 1))
     lines.extend(["", f"**Wave 1 initial risk** · ${initial_risk:.2f} "
                   f"(${initial_risk - parlay_total:.2f} straights + ${parlay_total:.2f} parlays; cap ${initial_cap:.2f})", "",
-                  "## Wave 2 — Late Slate & Overflow Queue (Play Only If Early Bets Hit)", "",
+                  "## Wave 2 — True Late Window (9:00 PM ET or Later; Play Only If Wave 1 Hits)", "",
                   "| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Odds | Stake |",
                   "|---:|---|---|---|---|---|---:|---:|---:|"])
     lines.extend(wave_rows(wave2, len(wave1) + 1))
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
-                  "Wave 2 stakes are suggestions, not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.", ""])
+                  "Wave 2 stakes are conditional $15 suggestions, not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.", ""])
     if parlay_stake(core) + parlay_stake(card) > parlay_total:
         lines.extend(["**Parlays not funded: the challenge balance is insufficient.**", ""])
     lines.extend(["## Straight Bets & Exact Stake Sizing", "",
@@ -365,12 +371,12 @@ def report(now, legs, missing, bankroll, previous_report=""):
              "|---|---|---|---|---|---:|---:|"])
     play_rows = []
     for row in active:
-        amount, note = stakes[id(row)]
+        amount = allocated[id(row)]
         price = f"{row[7]:+.0f}" if row[7] is not None else f"{BASELINE_ODDS:+d}*"
         line = f" {row[4]:g}" if row[4] is not None else ""
         stake_text = f"${amount:.2f}" if amount else "$0.00"
-        if note.startswith("SKIP") or note == "No straight stake tier":
-            stake_text += f" ({note})"
+        if not amount:
+            stake_text += " (Cap Overflow)"
         play_rows.append((
             row[2],
             f"| {row[2]:%I:%M %p ET} | {row[0]} | {row[1]} | "
