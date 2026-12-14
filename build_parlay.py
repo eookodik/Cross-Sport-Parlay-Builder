@@ -278,7 +278,8 @@ def started_entries(now, previous_report):
     report_date = re.search(r"^\*\*Report date\*\* · (\d{4}-\d{2}-\d{2})", previous_report, re.M)
     if not report_date or report_date[1] != now.date().isoformat():
         return []
-    section = previous_report.split("## Play Table", 1)
+    section = re.split(r"^## (?:Play Table|Straight Bets & Exact Stake Sizing)\s*$",
+                       previous_report, maxsplit=1, flags=re.M)
     if len(section) < 2:
         return []
     table = section[1].split("\n**Total Daily Risk**", 1)[0]
@@ -328,7 +329,7 @@ def report(now, legs, missing, bankroll, previous_report=""):
             choice = next((row for row in pool[1:] if row[1] not in core_games), None)
             if choice is not None:
                 secondary.append(choice)
-    card = secondary
+    card = secondary if len(secondary) >= 2 else []
     combined = core + card
     core_stake = parlay_stake(core, stake_tier)
     card_stake = parlay_stake(card, stake_tier)
@@ -342,7 +343,7 @@ def report(now, legs, missing, bankroll, previous_report=""):
              f"**First Goal** · ${bankroll['first_goal']:.2f} (${max(0, bankroll['first_goal'] - bankroll['challenge_balance']):.2f} to go)",
              f"**Stretch Goal** · ${bankroll['stretch_goal']:.2f} (${max(0, bankroll['stretch_goal'] - bankroll['challenge_balance']):.2f} to go)",
              f"**Active Tier** · {tier_name}", "",
-             "## Play Table", "",
+             "## Straight Bets & Exact Stake Sizing", "",
              "| Tip-off (America/New_York) | Sport | Matchup | Selection | Decision | Odds | Dollar Stake |",
              "|---|---|---|---|---|---:|---:|"]
     play_rows = []
@@ -382,14 +383,12 @@ def report(now, legs, missing, bankroll, previous_report=""):
                       f"**All-Legs Hit Probability** · {hit_probability(core, len(core))}"])
     else:
         lines.append("No upcoming qualifying legs.")
-    lines.extend(["", f"## Ticket 2 · Zero-Overlap Secondary Card ({len(card)} leg{'s' if len(card) != 1 else ''})", ""])
     if card:
-        lines.extend([*ticket_table(card), "", f"**Combined Odds** · {odds(card)}",
+        lines.extend(["", f"## Ticket 2 · Zero-Overlap Secondary Card ({len(card)} legs)", "",
+                      *ticket_table(card), "", f"**Combined Odds** · {odds(card)}",
                       f"**Parlay Stake** · ${card_stake:.2f}",
                       "", f"**All-Legs Hit Probability** · {hit_probability(card, len(card))}"])
-    else:
-        lines.append("No zero-overlap secondary leg available.")
-    if len(combined) >= 3:
+    if card and len(combined) >= 3:
         lines.extend(["", "## Combined Ladder Reference", "",
                       f"**Combined Odds** · {odds(combined)}", "",
                       "### Hit Probability Breakdown", "",
