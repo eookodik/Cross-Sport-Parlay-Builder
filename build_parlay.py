@@ -19,7 +19,7 @@ TIERS = BASELINE_PROBABILITY.keys()
 BASELINE_ODDS = -110
 NFL_RANK = {}
 STAKE_TIERS = (
-    (400, {"top_first": 30, "top_other": 25, "strong_lean": 15, "parlay": 3, "top_parlay": 5}),
+    (400, {"top_first": 30, "top_other": 25, "strong_lean": 15, "nhl_play": 15, "parlay": 3, "top_parlay": 5}),
     (600, {"top_first": 45, "top_other": 35, "strong_lean": 20, "parlay": 5, "top_parlay": 10}),
     (900, {"top_first": 60, "top_other": 50, "strong_lean": 25, "parlay": 7.5, "top_parlay": 15}),
     (math.inf, {"top_first": 80, "top_other": 65, "strong_lean": 30, "parlay": 10, "top_parlay": 20}),
@@ -255,6 +255,8 @@ def straight_stakes(active, tier):
         if row[5] == "TOP PRIORITY":
             result[id(row)] = (tier["top_first"] if positions[id(row)] == 0 else tier["top_other"],
                               f"TOP PRIORITY #{positions[id(row)] + 1}")
+        elif row[0] == "NHL" and row[5] == "PLAY" and "nhl_play" in tier:
+            result[id(row)] = (tier["nhl_play"], "NHL PLAY")
         elif row[5] == "STRONG LEAN" and strong_lean_skipped:
             result[id(row)] = (0, "SKIP · 3+ TOP PRIORITY plays")
         elif row[5] == "STRONG LEAN":
@@ -367,7 +369,7 @@ def report(now, legs, missing, bankroll, previous_report=""):
         lines.append("| — | — | No upcoming qualifying picks | — | — | — | $0.00 |")
     lines.extend(["", f"**Total Daily Risk** · ${total_risk:.2f}", "",
                   "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
-                  "Straight stakes apply only to TOP PRIORITY and STRONG LEAN plays; PLAY selections are shown with no straight stake. Daily risk includes straight stakes and any multi-leg parlay stakes.", ""])
+                  "NHL PLAY straight bets are $15 in the under-$400 tier; other PLAY selections have no straight stake. Daily risk includes straight stakes and any multi-leg parlay stakes.", ""])
     if missing:
         lines.extend(["**INCOMPLETE BOARD** · Missing current source data for " + ", ".join(missing) + ".", ""])
     if not core and not card and not missing:

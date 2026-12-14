@@ -3,6 +3,9 @@ name: Daily cross-sport parlay
 on:
   schedule:
     - cron: '15 15-23,0-1 * * *'
+    - cron: '25 18 * * *'
+    - cron: '30 22 * * *'
+    - cron: '45 23 * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [model-updated]
@@ -87,4 +90,5 @@ jobs:
             exit 0
           fi
           git commit -m "Publish cross-sport parlay report"
+          git pull --rebase origin main
           git push origin HEAD:main
