@@ -1,6 +1,6 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-14 · Updated 2026-12-14 05:16 PM EST
+**Report date** · 2026-12-14 · Updated 2026-12-14 05:43 PM EST
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -8,25 +8,38 @@
 **Stretch Goal** · $1500.00 ($1300.00 to go)
 **Active Tier** · < $400
 
+## Actionable Bet Slip (Wagers Only)
+
+| Start ET | Sport | Matchup | Selection | Rating | Win % | Odds | Stake |
+|---|---|---|---|---|---:|---:|---:|
+| 07:00 PM | NBA | Raptors @ Hornets | Over 207.5 | PLAY | 67.0% | -110\* | $25.00 |
+| 07:00 PM | NBA | 76ers @ Magic | Under 213.5 | PLAY | 61.4% | -110\* | $25.00 |
+| 07:30 PM | NHL | EDM @ MTL | Under 6.5 | PLAY | 55.2% | -128 | $15.00 |
+| 08:00 PM | NBA | Warriors @ Grizzlies | Under 226.5 | PLAY | 67.3% | -110\* | $25.00 |
+| 08:00 PM | NBA | Heat @ Bulls | Under 236.5 | STRONG LEAN | 69.2% | -110\* | $15.00 |
+| 08:15 PM | NFL | PIT @ JAX | Over 34.5 | STRONG LEAN | 64.0%\* | -110\* | $15.00 |
+| 08:30 PM | NBA | Knicks @ Rockets | Over 209.5 | PLAY | 69.1% | -110\* | $25.00 |
+| 10:00 PM | NBA | Pelicans @ Lakers | Under 230.5 | STRONG LEAN | 62.8% | -110\* | $15.00 |
+
+**Total Daily Risk** · $163.00
+
+**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
+
+Total daily risk includes the listed straight bets, prior started straight bets, and current parlay stakes. TOP PRIORITY and non-NHL PLAY straight bets are $25; STRONG LEAN and NHL PLAY straight bets are $15.
+
 ## Straight Bets & Exact Stake Sizing
 
 | Tip-off (America/New_York) | Sport | Matchup | Selection | Decision | Odds | Dollar Stake |
 |---|---|---|---|---|---:|---:|
 | 02:00 PM ET | NHL | BUF @ OTT | Under 6.5 | PLAY · STARTED | -124 | $0.00 (No straight stake tier) |
-| 07:00 PM ET | NBA | 76ers @ Magic | Under 213.5 | PLAY | -110* | $0.00 (No straight stake tier) |
-| 07:00 PM ET | NBA | Raptors @ Hornets | Over 207.5 | PLAY | -110* | $0.00 (No straight stake tier) |
+| 07:00 PM ET | NBA | 76ers @ Magic | Under 213.5 | PLAY | -110* | $25.00 |
+| 07:00 PM ET | NBA | Raptors @ Hornets | Over 207.5 | PLAY | -110* | $25.00 |
 | 07:30 PM ET | NHL | EDM @ MTL | Under 6.5 | PLAY | -128 | $15.00 |
 | 08:00 PM ET | NBA | Heat @ Bulls | Under 236.5 | STRONG LEAN | -110* | $15.00 |
-| 08:00 PM ET | NBA | Warriors @ Grizzlies | Under 226.5 | PLAY | -110* | $0.00 (No straight stake tier) |
+| 08:00 PM ET | NBA | Warriors @ Grizzlies | Under 226.5 | PLAY | -110* | $25.00 |
 | 08:15 PM ET | NFL | PIT @ JAX | Over 34.5 | STRONG LEAN | -110* | $15.00 |
-| 08:30 PM ET | NBA | Knicks @ Rockets | Over 209.5 | PLAY | -110* | $0.00 (No straight stake tier) |
+| 08:30 PM ET | NBA | Knicks @ Rockets | Over 209.5 | PLAY | -110* | $25.00 |
 | 10:00 PM ET | NBA | Pelicans @ Lakers | Under 230.5 | STRONG LEAN | -110* | $15.00 |
-
-**Total Daily Risk** · $63.00
-
-**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
-
-NHL PLAY straight bets are $15 in the under-$400 tier; other PLAY selections have no straight stake. Daily risk includes straight stakes and any multi-leg parlay stakes.
 
 ## Cross-sport tickets · 2026-12-14
 
