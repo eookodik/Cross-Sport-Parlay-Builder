@@ -1,61 +1,51 @@
-# Cross-sport parlay · 2026-12-13
+# Daily Challenge Bet Slip
 
-Updated 2026-12-13 12:51 PM EST
+**Report date** · 2026-12-14 · Updated 2026-12-14 07:16 AM EST
+**Total account** · $540.00
+**Safe Reserve** · $340.00
+**Challenge Balance** · $200.00
+**First Goal** · $1000.00 ($800.00 to go)
+**Stretch Goal** · $1500.00 ($1300.00 to go)
+**Active Tier** · < $400
 
-## Ticket 1 · Primary Cross-Sport Core (4 legs)
+## Play Table
+
+| Tip-off (America/New_York) | Sport | Matchup | Selection | Decision | Odds | Dollar Stake |
+|---|---|---|---|---|---:|---:|
+| 08:15 PM ET | NFL | PIT @ JAX | Over 34.5 | STRONG LEAN | -110* | $15.00 |
+
+**Total Daily Risk** · $15.00
+
+**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
+
+Straight stakes apply only to TOP PRIORITY and STRONG LEAN plays; PLAY selections are shown with no straight stake. Daily risk includes straight stakes and any multi-leg parlay stakes.
+
+**INCOMPLETE BOARD** · Missing current source data for NBA, NHL.
+
+## Cross-sport tickets · 2026-12-14
+
+## Ticket 1 · Primary Cross-Sport Core (1 leg)
 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
-| 01:00 PM | NFL | ATL @ CLE | Over 34.5 | TOP PRIORITY | 68.0%\* | -110\* |
-| 05:00 PM | CBB | Sacramento State Hornets @ Pepperdine Waves | Over 150.5 | STRONG LEAN | 64.0%\* (edge +3.64) | -110\* |
-| 06:00 PM | NHL | CBJ @ NYR | Under 6.5 | PLAY | 54.5% | -134 |
-| 07:00 PM | NBA | Clippers @ Spurs | Under 224.5 | PLAY | 60.3% | -110\* |
-
-**Combined Odds** · +1115 (12.15 decimal)\*
-
-**All-Legs Hit Probability** · 14.2968%\*
-
-## Ticket 2 · Zero-Overlap Secondary Card (1 leg)
-
-| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
-|---|---|---|---|---|---:|---:|
-| 01:00 PM | NFL | DEN @ NYJ | Over 40.5 | TOP PRIORITY | 68.0%\* | -110\* |
+| 08:15 PM | NFL | PIT @ JAX | Over 34.5 | STRONG LEAN | 64.0%\* | -110\* |
 
 **Combined Odds** · -110 (1.91 decimal)\*
+**Parlay Stake** · $0.00
 
-**All-Legs Hit Probability** · 68.0000%\*
+**All-Legs Hit Probability** · 64.0000%\*
 
-## Combined Ladder Reference
+## Ticket 2 · Zero-Overlap Secondary Card (0 legs)
 
-**Combined Odds** · +2220 (23.20 decimal)\*
+No zero-overlap secondary leg available.
 
-### Hit Probability Breakdown
-
-| Outcome | Probability |
-|---|---:|
-| 3+ legs hit | 73.3509%\* |
-| 4+ legs hit | 38.8641%\* |
-| 5+ legs hit | 9.7218%\* |
-| All legs hit (5 legs) | 9.7218%\* |
-
-An asterisk marks a fallback input or a calculation using one. The defaults are 68% for PLAY, 64% for STRONG LEAN or CBB TOP PRIORITY, and -110 for a missing price. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.
+An asterisk marks a fallback input or a calculation using one. The defaults are 68% for TOP PRIORITY or PLAY, 64% for STRONG LEAN, and -110 for a missing price. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.
 
 <details>
 <summary>Full qualifying board (reference only)</summary>
 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
-| 01:00 PM | NFL | ATL @ CLE | Over 34.5 | TOP PRIORITY | 68.0%\* | -110\* |
-| 01:00 PM | NFL | DEN @ NYJ | Over 40.5 | TOP PRIORITY | 68.0%\* | -110\* |
-| 01:00 PM | NFL | IND @ PHI | Over 38.5 | TOP PRIORITY | 68.0%\* | -110\* |
-| 01:00 PM | NFL | NO @ CAR | Over 42.5 | TOP PRIORITY | 68.0%\* | -110\* |
-| 01:00 PM | NFL | TB @ BAL | Over 40.5 | TOP PRIORITY | 68.0%\* | -110\* |
-| 01:00 PM | NFL | HOU @ WAS | Over 41.5 | TOP PRIORITY | 68.0%\* | -110\* |
-| 01:00 PM | NFL | TEN @ DET | Over 50.5 | STRONG LEAN | 64.0%\* | -110\* |
-| 04:05 PM | NFL | LAC @ LV | Over 40.5 | STRONG LEAN | 64.0%\* | -110\* |
-| 04:25 PM | NFL | NYG @ SEA | Over 37.5 | TOP PRIORITY | 68.0%\* | -110\* |
-| 05:00 PM | CBB | Sacramento State Hornets @ Pepperdine Waves | Over 150.5 | STRONG LEAN | 64.0%\* (edge +3.64) | -110\* |
-| 06:00 PM | NHL | CBJ @ NYR | Under 6.5 | PLAY | 54.5% | -134 |
-| 07:00 PM | NBA | Clippers @ Spurs | Under 224.5 | PLAY | 60.3% | -110\* |
+| 08:15 PM | NFL | PIT @ JAX | Over 34.5 | STRONG LEAN | 64.0%\* | -110\* |
 
 </details>

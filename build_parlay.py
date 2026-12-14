@@ -1,4 +1,4 @@
-"""Publish a cross-sport report from the NFL, NBA, CBB, and NHL model repositories."""
+"""Publish a bankroll-aware report from the NFL, NBA, and NHL model repositories."""
 import csv
 import io
 import json
@@ -16,9 +16,14 @@ from zoneinfo import ZoneInfo
 ET = ZoneInfo("America/New_York")
 BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "PLAY": 0.68, "STRONG LEAN": 0.64}
 TIERS = BASELINE_PROBABILITY.keys()
-CBB_PRIORITY = {"TOP PRIORITY": 3, "PLAY": 2, "STRONG LEAN": 1}
 BASELINE_ODDS = -110
 NFL_RANK = {}
+STAKE_TIERS = (
+    (400, {"top_first": 30, "top_other": 25, "strong_lean": 15, "parlay": 3, "top_parlay": 5}),
+    (600, {"top_first": 45, "top_other": 35, "strong_lean": 20, "parlay": 5, "top_parlay": 10}),
+    (900, {"top_first": 60, "top_other": 50, "strong_lean": 25, "parlay": 7.5, "top_parlay": 15}),
+    (math.inf, {"top_first": 80, "top_other": 65, "strong_lean": 30, "parlay": 10, "top_parlay": 20}),
+)
 TEAM_NAMES = dict(zip(
     "ATL BOS BKN CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SAC SA TOR UTAH WSH".split(),
     "Hawks|Celtics|Nets|Hornets|Bulls|Cavaliers|Mavericks|Nuggets|Pistons|Warriors|Rockets|Pacers|Clippers|Lakers|Grizzlies|Heat|Bucks|Timberwolves|Pelicans|Knicks|Thunder|Magic|76ers|Suns|Trail Blazers|Kings|Spurs|Raptors|Jazz|Wizards".split("|"),
@@ -109,7 +114,7 @@ def nba(day):
     if f"# NBA daily picks · {day}" not in report:
         raise ValueError("today's published NBA report is missing")
     section = report.split("## PLAY and STRONG LEAN", 1)[1].split("\n## ", 1)[0]
-    pattern = r"^- \*\*(PLAY|STRONG LEAN)\*\* · (.+?) (Over|Under)(?: \(paper\))? ([\d.]+) · ([\d.]+)%"
+    pattern = r"^- \*\*(TOP PRIORITY|PLAY|STRONG LEAN)\*\* · (.+?) (Over|Under)(?: \(paper\))? ([\d.]+) · ([\d.]+)%"
     picks = re.findall(pattern, section, re.M)
     for page in range(1, 6):
         payload = api("NBA", f"actions/artifacts?name=NBA-Model-Reports&per_page=30&page={page}")
@@ -143,52 +148,25 @@ def nba(day):
     return result
 
 
-def cbb_grade(row):
-    for field in ("priority", "grade", "rating", "decision"):
-        grade = (row.get(field) or "").strip().upper().replace("_", " ")
-        if grade in CBB_PRIORITY or grade in {"LEAN", "PASS"}:
-            return grade
-    return ""
-
-
-def cbb_edge(row):
-    for field in ("edge", "pts_edge", "model_edge"):
-        value = numeric(row.get(field))
-        if value is not None:
-            return value
-    projection = numeric(row.get("projected_total") or row.get("total"))
-    line = numeric(row.get("buy_down_total") or row.get("buydown_total"))
-    if projection is None or line is None:
-        return None
-    return line - projection if row["side"].strip().upper() == "UNDER" else projection - line
-
-
-def cbb(day):
-    latest = contents("CBB", "results/README.md", raw=True).decode()
-    pointer = re.search(r"\]\((" + re.escape(day) + r"/\d+)/README\.md\)", latest)
-    if pointer:
-        directory = pointer.group(1)
-    else:
-        runs = contents("CBB", f"results/{day}")
-        run = max(int(item["name"]) for item in runs if item["type"] == "dir" and item["name"].isdigit())
-        directory = f"{day}/{run}"
-    data = rows(contents("CBB", f"results/{directory}/v16-shadow-predictions/v16_today.csv", raw=True))
-    return [leg("CBB", f"{r['team_a']} @ {r['team_b']}", instant(r["start"]), r["side"],
-                r["line"], grade, r.get("prob"), edge=cbb_edge(r))
-            for r in data if r["date"] == day
-            if (grade := cbb_grade(r)) in CBB_PRIORITY]
-
-
 def nhl(day):
     files = contents("NHL", "archive")
     pattern = re.compile(re.escape(day) + r"-(\d+)\.csv")
     versions = [(int(match[1]), item["path"]) for item in files if (match := pattern.fullmatch(item["name"]))]
     _, path = max(versions)
     data = rows(contents("NHL", path, raw=True))
-    return [leg("NHL", f"{r['away']} @ {r['home']}", instant(r["start_et"]), side,
-                r["line"], r[f"{side}_tier"], r[f"{side}_three_way_win_probability"], r[f"{side}_american"])
-            for r in data if r["date"] == day and r["market"] == "fanduel_main"
-            for side in ("over", "under") if r[f"{side}_tier"] in TIERS]
+    result = []
+    for row in data:
+        if row["date"] != day or row["market"] != "fanduel_main":
+            continue
+        for side in ("over", "under"):
+            tier = row[f"{side}_tier"].strip().upper().replace("_", " ")
+            if tier == "TOP PLAY":
+                tier = "TOP PRIORITY"
+            if tier in TIERS:
+                result.append(leg("NHL", f"{row['away']} @ {row['home']}", instant(row["start_et"]), side,
+                                  row["line"], tier, row[f"{side}_three_way_win_probability"],
+                                  row[f"{side}_american"]))
+    return result
 
 
 def percent(value, estimated=False, digits=1):
@@ -230,14 +208,11 @@ def hit_probability(legs, target):
 def ranking(row):
     edge = row[8]
     edge_value = edge if edge is not None else -math.inf
-    if row[0] == "CBB":
-        return (CBB_PRIORITY[row[5]], 3.0 <= edge_value <= 4.0, edge_value,
-                probability(row), row[2], row[1], row[3])
+    tier_priority = {"TOP PRIORITY": 3, "PLAY": 2, "STRONG LEAN": 1}[row[5]]
     if row[0] == "NFL":
         rank = NFL_RANK.get(row[1], 999)
-        return (-rank, edge_value, probability(row), row[2], row[1], row[3])
-    tier_priority = {"PLAY": 2, "STRONG LEAN": 1}[row[5]]
-    return (tier_priority, probability(row), row[6] is not None, edge_value)
+        return (tier_priority, -rank, edge_value, probability(row), row[2], row[1], row[3])
+    return (tier_priority, probability(row), row[6] is not None, edge_value, row[2], row[1], row[3])
 
 
 def ticket_table(legs):
@@ -246,17 +221,63 @@ def ticket_table(legs):
     for row in sorted(legs, key=lambda leg: leg[2]):
         sport, matchup, start, side, line, tier, p, price, edge = row
         win_text = percent(probability(row), p is None)
-        if sport == "CBB" and p is None and edge is not None:
-            win_text += f" (edge {edge:+.2f})"
         price_text = f"{price:+.0f}" if price is not None else rf"{BASELINE_ODDS:+d}\*"
         lines.append(f"| {start:%I:%M %p} | {sport} | {matchup} | {side} {line:g} | {tier} | {win_text} | {price_text} |")
     return lines
 
 
-def report(now, legs, missing):
-    active = sorted((row for row in legs if row[2] > now and (row[5] in TIERS or (row[0] == "CBB" and row[5] == "TOP PRIORITY"))),
+def bankroll_tier(balance):
+    if balance < 400:
+        return "< $400", STAKE_TIERS[0][1]
+    if balance < 600:
+        return "$400–$599", STAKE_TIERS[1][1]
+    if balance < 900:
+        return "$600–$899", STAKE_TIERS[2][1]
+    return "≥ $900", STAKE_TIERS[3][1]
+
+
+def load_bankroll(path="bankroll.json"):
+    with open(path, encoding="utf-8") as source:
+        data = json.load(source)
+    required = ("total_account", "safe_reserve", "challenge_balance", "first_goal", "stretch_goal")
+    if any(not isinstance(data.get(key), (int, float)) or isinstance(data.get(key), bool)
+           or not math.isfinite(data[key]) or data[key] < 0 for key in required):
+        raise ValueError("bankroll.json must contain non-negative numeric account, reserve, balance, and goal values.")
+    return data
+
+
+def straight_stakes(active, tier):
+    top = sorted((row for row in active if row[5] == "TOP PRIORITY"), key=ranking, reverse=True)
+    positions = {id(row): index for index, row in enumerate(top)}
+    strong_lean_skipped = len(top) >= 3
+    result = {}
+    for row in active:
+        if row[5] == "TOP PRIORITY":
+            result[id(row)] = (tier["top_first"] if positions[id(row)] == 0 else tier["top_other"],
+                              f"TOP PRIORITY #{positions[id(row)] + 1}")
+        elif row[5] == "STRONG LEAN" and strong_lean_skipped:
+            result[id(row)] = (0, "SKIP · 3+ TOP PRIORITY plays")
+        elif row[5] == "STRONG LEAN":
+            result[id(row)] = (tier["strong_lean"], "STRONG LEAN")
+        else:
+            result[id(row)] = (0, "No straight stake tier")
+    return result
+
+
+def parlay_stake(legs, tier):
+    if len(legs) < 2:
+        return 0
+    if len(legs) == 3 and all(row[5] == "TOP PRIORITY" for row in legs):
+        return tier["top_parlay"]
+    return tier["parlay"]
+
+
+def report(now, legs, missing, bankroll):
+    active = sorted((row for row in legs if row[2] > now and row[5] in TIERS),
                     key=ranking, reverse=True)
-    by_sport = {"NFL": [], "NBA": [], "CBB": [], "NHL": []}
+    tier_name, stake_tier = bankroll_tier(bankroll["challenge_balance"])
+    stakes = straight_stakes(active, stake_tier)
+    by_sport = {"NFL": [], "NBA": [], "NHL": []}
     for sport in by_sport:
         seen_games = set()
         for row in active:
@@ -274,20 +295,49 @@ def report(now, legs, missing):
                 secondary.append(choice)
     card = secondary
     combined = core + card
-    lines = [f"# Cross-sport parlay · {now.date()}", "", f"Updated {now:%Y-%m-%d %I:%M %p %Z}", ""]
+    core_stake = parlay_stake(core, stake_tier)
+    card_stake = parlay_stake(card, stake_tier)
+    total_risk = sum(stake for stake, _ in stakes.values()) + core_stake + card_stake
+    lines = ["# Daily Challenge Bet Slip", "",
+             f"**Report date** · {now.date()} · Updated {now:%Y-%m-%d %I:%M %p %Z}",
+             f"**Total account** · ${bankroll['total_account']:.2f}",
+             f"**Safe Reserve** · ${bankroll['safe_reserve']:.2f}",
+             f"**Challenge Balance** · ${bankroll['challenge_balance']:.2f}",
+             f"**First Goal** · ${bankroll['first_goal']:.2f} (${max(0, bankroll['first_goal'] - bankroll['challenge_balance']):.2f} to go)",
+             f"**Stretch Goal** · ${bankroll['stretch_goal']:.2f} (${max(0, bankroll['stretch_goal'] - bankroll['challenge_balance']):.2f} to go)",
+             f"**Active Tier** · {tier_name}", "",
+             "## Play Table", "",
+             "| Tip-off (America/New_York) | Sport | Matchup | Selection | Decision | Odds | Dollar Stake |",
+             "|---|---|---|---|---|---:|---:|"]
+    for row in sorted(active, key=lambda item: item[2]):
+        amount, note = stakes[id(row)]
+        price = f"{row[7]:+.0f}" if row[7] is not None else f"{BASELINE_ODDS:+d}*"
+        line = f" {row[4]:g}" if row[4] is not None else ""
+        stake_text = f"${amount:.2f}" if amount else "$0.00"
+        if note.startswith("SKIP") or note == "No straight stake tier":
+            stake_text += f" ({note})"
+        lines.append(f"| {row[2]:%I:%M %p ET} | {row[0]} | {row[1]} | {row[3]}{line} | {row[5]} | {price} | {stake_text} |")
+    if not active:
+        lines.append("| — | — | No upcoming qualifying picks | — | — | — | $0.00 |")
+    lines.extend(["", f"**Total Daily Risk** · ${total_risk:.2f}", "",
+                  "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
+                  "Straight stakes apply only to TOP PRIORITY and STRONG LEAN plays; PLAY selections are shown with no straight stake. Daily risk includes straight stakes and any multi-leg parlay stakes.", ""])
     if missing:
         lines.extend(["**INCOMPLETE BOARD** · Missing current source data for " + ", ".join(missing) + ".", ""])
     if not core and not card and not missing:
         lines.extend(["**NO PARLAY TODAY**", ""])
+    lines.extend([f"## Cross-sport tickets · {now.date()}", ""])
     lines.extend([f"## Ticket 1 · Primary Cross-Sport Core ({len(core)} leg{'s' if len(core) != 1 else ''})", ""])
     if core:
-        lines.extend([*ticket_table(core), "", f"**Combined Odds** · {odds(core)}", "",
+        lines.extend([*ticket_table(core), "", f"**Combined Odds** · {odds(core)}",
+                      f"**Parlay Stake** · ${core_stake:.2f}", "",
                       f"**All-Legs Hit Probability** · {hit_probability(core, len(core))}"])
     else:
         lines.append("No upcoming qualifying legs.")
     lines.extend(["", f"## Ticket 2 · Zero-Overlap Secondary Card ({len(card)} leg{'s' if len(card) != 1 else ''})", ""])
     if card:
         lines.extend([*ticket_table(card), "", f"**Combined Odds** · {odds(card)}",
+                      f"**Parlay Stake** · ${card_stake:.2f}",
                       "", f"**All-Legs Hit Probability** · {hit_probability(card, len(card))}"])
     else:
         lines.append("No zero-overlap secondary leg available.")
@@ -301,7 +351,7 @@ def report(now, legs, missing):
                 lines.append(f"| {target}+ legs hit | {hit_probability(combined, target)} |")
         lines.append(f"| All legs hit ({len(combined)} legs) | {hit_probability(combined, len(combined))} |")
 
-    lines.extend(["", "An asterisk marks a fallback input or a calculation using one. The defaults are 68% for PLAY, 64% for STRONG LEAN or CBB TOP PRIORITY, and -110 for a missing price. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
+    lines.extend(["", "An asterisk marks a fallback input or a calculation using one. The defaults are 68% for TOP PRIORITY or PLAY, 64% for STRONG LEAN, and -110 for a missing price. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
     lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
     lines.extend(["", "</details>"])
@@ -311,10 +361,14 @@ def report(now, legs, missing):
 def main():
     if not os.environ.get("GH_PAT"):
         raise SystemExit("Add the GH_PAT repository Actions secret before running.")
+    try:
+        bankroll = load_bankroll()
+    except (OSError, json.JSONDecodeError, ValueError) as error:
+        raise SystemExit(f"Could not load bankroll.json: {error}") from None
     now = datetime.now(ET)
     day = now.date().isoformat()
     legs, missing = [], []
-    for sport, loader in (("NFL", nfl), ("NBA", nba), ("CBB", cbb), ("NHL", nhl)):
+    for sport, loader in (("NFL", nfl), ("NBA", nba), ("NHL", nhl)):
         try:
             legs.extend(loader(day))
         except (HTTPError, OSError, ValueError, KeyError, IndexError, StopIteration) as error:
@@ -325,7 +379,7 @@ def main():
         raise SystemExit("No current source was readable. Check secret access and source publications.")
     output = Path("results/README.md")
     output.parent.mkdir(exist_ok=True)
-    output.write_text(report(datetime.now(ET), legs, missing), encoding="utf-8")
+    output.write_text(report(datetime.now(ET), legs, missing, bankroll), encoding="utf-8")
 
 
 if __name__ == "__main__":
