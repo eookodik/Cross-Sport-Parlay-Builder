@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime
 
-from build_parlay import ET, leg, report
+from build_parlay import ET, leg, report, straight_stakes
 
 
 class ReportTicketsTest(unittest.TestCase):
@@ -46,6 +46,32 @@ class ReportTicketsTest(unittest.TestCase):
                 self.assertIn("| NHL | E @ F | Under 6.5 | PLAY · STARTED | -120 | $15.00 |",
                               refreshed)
                 self.assertIn("**Total Daily Risk** · $15.00", refreshed)
+
+    def test_stake_ratings_do_not_skip_strong_leans(self):
+        top = [leg(sport, f"{sport} @ team", self.start, "Over", 40, "TOP PRIORITY", .7)
+               for sport in ("NBA", "NFL", "CBB")]
+        strong = leg("NFL", "I @ J", self.start, "Over", 40, "STRONG LEAN", .6)
+        lean = leg("NBA", "K @ L", self.start, "Over", 210, "LEAN", .55)
+        stakes = straight_stakes(top + [strong, self.nba1, self.nhl1, lean])
+        self.assertEqual([stakes[id(row)][0] for row in top], [25, 25, 25])
+        self.assertEqual(stakes[id(strong)][0], 15)
+        self.assertEqual(stakes[id(self.nba1)][0], 25)
+        self.assertEqual(stakes[id(self.nhl1)][0], 15)
+        self.assertEqual(stakes[id(lean)][0], 0)
+
+    def test_actionable_table_excludes_started_and_zero_stakes(self):
+        previous = report(self.now, [self.nhl1], [], self.bankroll)
+        later = datetime(2026, 12, 14, 20, tzinfo=ET)
+        future = leg("NBA", "M @ N", datetime(2026, 12, 14, 21, tzinfo=ET),
+                     "Over", 210.5, "PLAY", .7, -110)
+        text = report(later, [future], [], self.bankroll, previous)
+        table = text.split("## Actionable Bet Slip (Wagers Only)", 1)[1].split(
+            "**Total Daily Risk**", 1)[0]
+        self.assertIn("| NBA | M @ N | Over 210.5 | PLAY | 70.0% | -110 | $25.00 |", table)
+        self.assertNotIn("E @ F", table)
+        self.assertNotIn("$0.00", table)
+        self.assertIn("**Total Daily Risk** · $40.00", text)
+        self.assertIn("PLAY · STARTED", text)
 
 
 if __name__ == "__main__":

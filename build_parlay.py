@@ -246,23 +246,17 @@ def load_bankroll(path="bankroll.json"):
     return data
 
 
-def straight_stakes(active, tier):
-    top = sorted((row for row in active if row[5] == "TOP PRIORITY"), key=ranking, reverse=True)
-    positions = {id(row): index for index, row in enumerate(top)}
-    strong_lean_skipped = len(top) >= 3
+def straight_stakes(active):
     result = {}
     for row in active:
-        if row[5] == "TOP PRIORITY":
-            result[id(row)] = (tier["top_first"] if positions[id(row)] == 0 else tier["top_other"],
-                              f"TOP PRIORITY #{positions[id(row)] + 1}")
-        elif row[0] == "NHL" and row[5] == "PLAY" and "nhl_play" in tier:
-            result[id(row)] = (tier["nhl_play"], "NHL PLAY")
-        elif row[5] == "STRONG LEAN" and strong_lean_skipped:
-            result[id(row)] = (0, "SKIP · 3+ TOP PRIORITY plays")
-        elif row[5] == "STRONG LEAN":
-            result[id(row)] = (tier["strong_lean"], "STRONG LEAN")
+        if row[5] == "TOP PRIORITY" or (row[5] == "PLAY" and row[0] != "NHL"):
+            result[id(row)] = (25, row[5])
+        elif row[5] == "STRONG LEAN" or (row[0] == "NHL" and row[5] == "PLAY"):
+            result[id(row)] = (15, row[5])
+        elif row[5] == "LEAN":
+            result[id(row)] = (0, "LEAN")
         else:
-            result[id(row)] = (0, "No straight stake tier")
+            raise ValueError(f"Unrecognized straight-bet rating: {row[5]}")
     return result
 
 
@@ -282,7 +276,7 @@ def started_entries(now, previous_report):
                        previous_report, maxsplit=1, flags=re.M)
     if len(section) < 2:
         return []
-    table = section[1].split("\n**Total Daily Risk**", 1)[0]
+    table = re.split(r"\n(?:\*\*Total Daily Risk\*\*|## )", section[1], maxsplit=1)[0]
     started = []
     for line in table.splitlines():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
@@ -312,7 +306,7 @@ def report(now, legs, missing, bankroll, previous_report=""):
                     key=ranking, reverse=True)
     started = started_entries(now, previous_report)
     tier_name, stake_tier = bankroll_tier(bankroll["challenge_balance"])
-    stakes = straight_stakes(active, stake_tier)
+    stakes = straight_stakes(active)
     by_sport = {"NFL": [], "NBA": [], "NHL": []}
     for sport in by_sport:
         seen_games = set()
@@ -343,9 +337,27 @@ def report(now, legs, missing, bankroll, previous_report=""):
              f"**First Goal** · ${bankroll['first_goal']:.2f} (${max(0, bankroll['first_goal'] - bankroll['challenge_balance']):.2f} to go)",
              f"**Stretch Goal** · ${bankroll['stretch_goal']:.2f} (${max(0, bankroll['stretch_goal'] - bankroll['challenge_balance']):.2f} to go)",
              f"**Active Tier** · {tier_name}", "",
-             "## Straight Bets & Exact Stake Sizing", "",
+             "## Actionable Bet Slip (Wagers Only)", "",
+             "| Start ET | Sport | Matchup | Selection | Rating | Win % | Odds | Stake |",
+             "|---|---|---|---|---|---:|---:|---:|"]
+    for row in sorted(active, key=lambda item: item[2]):
+        amount, _ = stakes[id(row)]
+        if amount <= 0:
+            continue
+        price = f"{row[7]:+.0f}" if row[7] is not None else rf"{BASELINE_ODDS:+d}\*"
+        line = f" {row[4]:g}" if row[4] is not None else ""
+        lines.append(
+            f"| {row[2]:%I:%M %p} | {row[0]} | {row[1]} | {row[3]}{line} | "
+            f"{row[5]} | {percent(probability(row), row[6] is None)} | {price} | ${amount:.2f} |"
+        )
+    lines.extend(["", f"**Total Daily Risk** · ${total_risk:.2f}", "",
+                  "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
+                  "Total daily risk includes the listed straight bets, prior started straight bets, and current parlay stakes. TOP PRIORITY and non-NHL PLAY straight bets are $25; STRONG LEAN and NHL PLAY straight bets are $15.", ""])
+    if total_risk > bankroll["challenge_balance"]:
+        lines.extend(["**WARNING: Total daily risk exceeds the challenge balance; do not place the full slip as shown.**", ""])
+    lines.extend(["## Straight Bets & Exact Stake Sizing", "",
              "| Tip-off (America/New_York) | Sport | Matchup | Selection | Decision | Odds | Dollar Stake |",
-             "|---|---|---|---|---|---:|---:|"]
+             "|---|---|---|---|---|---:|---:|"])
     play_rows = []
     for row in active:
         amount, note = stakes[id(row)]
@@ -368,9 +380,7 @@ def report(now, legs, missing, bankroll, previous_report=""):
         lines.append(line)
     if not play_rows:
         lines.append("| — | — | No upcoming qualifying picks | — | — | — | $0.00 |")
-    lines.extend(["", f"**Total Daily Risk** · ${total_risk:.2f}", "",
-                  "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
-                  "NHL PLAY straight bets are $15 in the under-$400 tier; other PLAY selections have no straight stake. Daily risk includes straight stakes and any multi-leg parlay stakes.", ""])
+    lines.append("")
     if missing:
         lines.extend(["**INCOMPLETE BOARD** · Missing current source data for " + ", ".join(missing) + ".", ""])
     if not core and not card and not missing:
