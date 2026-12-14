@@ -1,6 +1,6 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-14 · Updated 2026-12-14 05:43 PM EST
+**Report date** · 2026-12-14 · Updated 2026-12-14 06:29 PM EST
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -8,24 +8,29 @@
 **Stretch Goal** · $1500.00 ($1300.00 to go)
 **Active Tier** · < $400
 
-## Actionable Bet Slip (Wagers Only)
+## Wave 1 — Core Bet Slip (Up to $100 Initial Risk Cap)
 
-| Start ET | Sport | Matchup | Selection | Rating | Win % | Odds | Stake |
-|---|---|---|---|---|---:|---:|---:|
-| 07:00 PM | NBA | Raptors @ Hornets | Over 207.5 | PLAY | 67.0% | -110\* | $25.00 |
-| 07:00 PM | NBA | 76ers @ Magic | Under 213.5 | PLAY | 61.4% | -110\* | $25.00 |
-| 07:30 PM | NHL | EDM @ MTL | Under 6.5 | PLAY | 55.2% | -128 | $15.00 |
-| 08:00 PM | NBA | Warriors @ Grizzlies | Under 226.5 | PLAY | 67.3% | -110\* | $25.00 |
-| 08:00 PM | NBA | Heat @ Bulls | Under 236.5 | STRONG LEAN | 69.2% | -110\* | $15.00 |
-| 08:15 PM | NFL | PIT @ JAX | Over 34.5 | STRONG LEAN | 64.0%\* | -110\* | $15.00 |
-| 08:30 PM | NBA | Knicks @ Rockets | Over 209.5 | PLAY | 69.1% | -110\* | $25.00 |
-| 10:00 PM | NBA | Pelicans @ Lakers | Under 230.5 | STRONG LEAN | 62.8% | -110\* | $15.00 |
+| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Odds | Stake |
+|---:|---|---|---|---|---|---:|---:|---:|
+| #1 | 08:30 PM | NBA | Knicks @ Rockets | Over 209.5 | PLAY | 69.1% | -110\* | $25.00 |
+| #2 | 08:00 PM | NBA | Warriors @ Grizzlies | Under 226.5 | PLAY | 67.3% | -110\* | $25.00 |
+| #3 | 07:00 PM | NBA | Raptors @ Hornets | Over 207.5 | PLAY | 67.0% | -110\* | $25.00 |
 
-**Total Daily Risk** · $163.00
+**Wave 1 initial risk** · $78.00 ($75.00 straights + $3.00 parlays; cap $100.00)
+
+## Wave 2 — Late Slate & Overflow Queue (Play Only If Early Bets Hit)
+
+| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Odds | Stake |
+|---:|---|---|---|---|---|---:|---:|---:|
+| #4 | 07:00 PM | NBA | 76ers @ Magic | Under 213.5 | PLAY | 61.4% | -110\* | $25.00 |
+| #5 | 08:00 PM | NBA | Heat @ Bulls | Under 236.5 | STRONG LEAN | 69.2% | -110\* | $15.00 |
+| #6 | 08:15 PM | NFL | PIT @ JAX | Over 34.5 | STRONG LEAN | 64.0%\* | -110\* | $15.00 |
+| #7 | 10:00 PM | NBA | Pelicans @ Lakers | Under 230.5 | STRONG LEAN | 62.8% | -110\* | $15.00 |
+| #8 | 07:30 PM | NHL | EDM @ MTL | Under 6.5 | PLAY | 55.2% | -128 | $15.00 |
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
 
-Total daily risk includes the listed straight bets, prior started straight bets, and current parlay stakes. TOP PRIORITY and non-NHL PLAY straight bets are $25; STRONG LEAN and NHL PLAY straight bets are $15.
+Wave 2 stakes are suggestions, not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.
 
 ## Straight Bets & Exact Stake Sizing
 
