@@ -206,13 +206,8 @@ def hit_probability(legs, target):
 
 
 def ranking(row):
-    edge = row[8]
-    edge_value = edge if edge is not None else -math.inf
-    tier_priority = {"TOP PRIORITY": 3, "PLAY": 2, "STRONG LEAN": 1}[row[5]]
-    if row[0] == "NFL":
-        rank = NFL_RANK.get(row[1], 999)
-        return (tier_priority, -rank, edge_value, probability(row), row[2], row[1], row[3])
-    return (tier_priority, probability(row), row[6] is not None, edge_value, row[2], row[1], row[3])
+    high_tier = row[5] == "TOP PRIORITY" or (row[5] == "PLAY" and row[0] != "NHL")
+    return (-int(high_tier), -probability(row), row[2], row[0], row[1], row[3])
 
 
 def ticket_table(legs):
@@ -260,12 +255,8 @@ def straight_stakes(active):
     return result
 
 
-def parlay_stake(legs, tier):
-    if len(legs) < 2:
-        return 0
-    if len(legs) == 3 and all(row[5] == "TOP PRIORITY" for row in legs):
-        return tier["top_parlay"]
-    return tier["parlay"]
+def parlay_stake(legs):
+    return 3 if len(legs) >= 2 and len({row[0] for row in legs}) >= 2 else 0
 
 
 def started_entries(now, previous_report):
@@ -303,9 +294,9 @@ def started_entries(now, previous_report):
 
 def report(now, legs, missing, bankroll, previous_report=""):
     active = sorted((row for row in legs if row[2] > now and row[5] in TIERS),
-                    key=ranking, reverse=True)
+                    key=ranking)
     started = started_entries(now, previous_report)
-    tier_name, stake_tier = bankroll_tier(bankroll["challenge_balance"])
+    tier_name, _ = bankroll_tier(bankroll["challenge_balance"])
     stakes = straight_stakes(active)
     by_sport = {"NFL": [], "NBA": [], "NHL": []}
     for sport in by_sport:
@@ -325,10 +316,19 @@ def report(now, legs, missing, bankroll, previous_report=""):
                 secondary.append(choice)
     card = secondary if len(secondary) >= 2 else []
     combined = core + card
-    core_stake = parlay_stake(core, stake_tier)
-    card_stake = parlay_stake(card, stake_tier)
-    total_risk = (sum(stake for stake, _ in stakes.values()) + core_stake + card_stake
-                  + sum(row["stake"] for row in started))
+    initial_cap = min(100, bankroll["challenge_balance"])
+    core_stake = parlay_stake(core) if parlay_stake(core) <= initial_cap else 0
+    card_stake = parlay_stake(card) if core_stake + parlay_stake(card) <= initial_cap else 0
+    parlay_total = core_stake + card_stake
+    wave1 = []
+    initial_risk = parlay_total
+    for row in active:
+        amount = stakes[id(row)][0]
+        if initial_risk + amount > initial_cap:
+            break
+        wave1.append(row)
+        initial_risk += amount
+    wave2 = active[len(wave1):]
     lines = ["# Daily Challenge Bet Slip", "",
              f"**Report date** · {now.date()} · Updated {now:%Y-%m-%d %I:%M %p %Z}",
              f"**Total account** · ${bankroll['total_account']:.2f}",
@@ -337,24 +337,29 @@ def report(now, legs, missing, bankroll, previous_report=""):
              f"**First Goal** · ${bankroll['first_goal']:.2f} (${max(0, bankroll['first_goal'] - bankroll['challenge_balance']):.2f} to go)",
              f"**Stretch Goal** · ${bankroll['stretch_goal']:.2f} (${max(0, bankroll['stretch_goal'] - bankroll['challenge_balance']):.2f} to go)",
              f"**Active Tier** · {tier_name}", "",
-             "## Actionable Bet Slip (Wagers Only)", "",
-             "| Start ET | Sport | Matchup | Selection | Rating | Win % | Odds | Stake |",
-             "|---|---|---|---|---|---:|---:|---:|"]
-    for row in sorted(active, key=lambda item: item[2]):
-        amount, _ = stakes[id(row)]
-        if amount <= 0:
-            continue
-        price = f"{row[7]:+.0f}" if row[7] is not None else rf"{BASELINE_ODDS:+d}\*"
-        line = f" {row[4]:g}" if row[4] is not None else ""
-        lines.append(
-            f"| {row[2]:%I:%M %p} | {row[0]} | {row[1]} | {row[3]}{line} | "
-            f"{row[5]} | {percent(probability(row), row[6] is None)} | {price} | ${amount:.2f} |"
-        )
-    lines.extend(["", f"**Total Daily Risk** · ${total_risk:.2f}", "",
-                  "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
-                  "Total daily risk includes the listed straight bets, prior started straight bets, and current parlay stakes. TOP PRIORITY and non-NHL PLAY straight bets are $25; STRONG LEAN and NHL PLAY straight bets are $15.", ""])
-    if total_risk > bankroll["challenge_balance"]:
-        lines.extend(["**WARNING: Total daily risk exceeds the challenge balance; do not place the full slip as shown.**", ""])
+             "## Wave 1 — Core Bet Slip (Up to $100 Initial Risk Cap)", "",
+             "| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Odds | Stake |",
+             "|---:|---|---|---|---|---|---:|---:|---:|"]
+
+    def wave_rows(rows, start_rank):
+        for rank, row in enumerate(rows, start_rank):
+            price = f"{row[7]:+.0f}" if row[7] is not None else rf"{BASELINE_ODDS:+d}\*"
+            line = f" {row[4]:g}" if row[4] is not None else ""
+            yield (f"| #{rank} | {row[2]:%I:%M %p} | {row[0]} | {row[1]} | {row[3]}{line} | "
+                   f"{row[5]} | {percent(probability(row), row[6] is None)} | {price} | "
+                   f"${stakes[id(row)][0]:.2f} |")
+
+    lines.extend(wave_rows(wave1, 1))
+    lines.extend(["", f"**Wave 1 initial risk** · ${initial_risk:.2f} "
+                  f"(${initial_risk - parlay_total:.2f} straights + ${parlay_total:.2f} parlays; cap ${initial_cap:.2f})", "",
+                  "## Wave 2 — Late Slate & Overflow Queue (Play Only If Early Bets Hit)", "",
+                  "| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Odds | Stake |",
+                  "|---:|---|---|---|---|---|---:|---:|---:|"])
+    lines.extend(wave_rows(wave2, len(wave1) + 1))
+    lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
+                  "Wave 2 stakes are suggestions, not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.", ""])
+    if parlay_stake(core) + parlay_stake(card) > parlay_total:
+        lines.extend(["**Parlays not funded: the challenge balance is insufficient.**", ""])
     lines.extend(["## Straight Bets & Exact Stake Sizing", "",
              "| Tip-off (America/New_York) | Sport | Matchup | Selection | Decision | Odds | Dollar Stake |",
              "|---|---|---|---|---|---:|---:|"])
@@ -387,12 +392,12 @@ def report(now, legs, missing, bankroll, previous_report=""):
         lines.extend(["**NO PARLAY TODAY**", ""])
     lines.extend([f"## Cross-sport tickets · {now.date()}", ""])
     lines.extend([f"## Ticket 1 · Primary Cross-Sport Core ({len(core)} leg{'s' if len(core) != 1 else ''})", ""])
-    if core:
+    if len(core) >= 2:
         lines.extend([*ticket_table(core), "", f"**Combined Odds** · {odds(core)}",
                       f"**Parlay Stake** · ${core_stake:.2f}", "",
                       f"**All-Legs Hit Probability** · {hit_probability(core, len(core))}"])
     else:
-        lines.append("No upcoming qualifying legs.")
+        lines.append("Requires qualifying legs from at least two sports.")
     if card:
         lines.extend(["", f"## Ticket 2 · Zero-Overlap Secondary Card ({len(card)} legs)", "",
                       *ticket_table(card), "", f"**Combined Odds** · {odds(card)}",

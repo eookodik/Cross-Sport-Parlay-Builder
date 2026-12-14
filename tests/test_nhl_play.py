@@ -21,7 +21,7 @@ class NHLPlayStakesTest(unittest.TestCase):
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), [nhl], [], bankroll)
         self.assertIn("| NHL | EDM @ MTL | Under 6.5 | PLAY | -128 | $15.00 |", rendered)
         self.assertIn("| NHL | EDM @ MTL | Under 6.5 | PLAY | 55.2% | -128 | $15.00 |", rendered)
-        self.assertIn("**Total Daily Risk** · $15.00", rendered)
+        self.assertIn("**Wave 1 initial risk** · $15.00", rendered)
 
 
 if __name__ == "__main__":
