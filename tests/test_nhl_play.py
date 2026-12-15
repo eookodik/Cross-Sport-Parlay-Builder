@@ -20,8 +20,8 @@ class NHLPlayStakesTest(unittest.TestCase):
             "first_goal": 1000, "stretch_goal": 1500,
         }
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), [nhl], [], bankroll)
-        self.assertIn("| NHL | EDM @ MTL | Under 6.5 | PLAY | -128 | $15.00 |", rendered)
-        self.assertIn("| NHL | EDM @ MTL | Under 6.5 | PLAY | 55.2% | -128 | $15.00 |", rendered)
+        self.assertIn("| NHL | EDM @ MTL | Under 6.5 (main total unavailable) | PLAY | -128 | $15.00 |", rendered)
+        self.assertIn("| NHL | EDM @ MTL | Under 6.5 (main total unavailable) | PLAY | 55.2% | -128 | $15.00 |", rendered)
         self.assertIn("**Wave 1 initial risk** · $15.00", rendered)
 
     def test_nhl_top_play_is_not_promoted_to_top_priority(self):

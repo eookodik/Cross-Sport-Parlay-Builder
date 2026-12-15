@@ -6,6 +6,7 @@ import math
 import os
 import re
 from datetime import datetime, time
+from decimal import Decimal
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -76,12 +77,33 @@ def numeric(value):
     return result if math.isfinite(result) else None
 
 
-def leg(sport, matchup, start, side, line, tier, prob, odds=None, edge=None):
+def leg(sport, matchup, start, side, line, tier, prob, odds=None, edge=None, main_total=None):
     probability = numeric(prob)
     price = numeric(odds)
     return (sport, matchup, start, side.title(), numeric(line), tier,
             probability if probability is None or 0 <= probability <= 1 else None,
-            price if price is None or abs(price) >= 100 else None, numeric(edge))
+            price if price is None or abs(price) >= 100 else None, numeric(edge), numeric(main_total))
+
+
+def selection(row):
+    line, main_total = row[4], row[9]
+    if line is None:
+        return f"{row[3]} (total unavailable)"
+    if main_total is None:
+        return f"{row[3]} {line:g} (main total unavailable)"
+    delta = Decimal(str(line)) - Decimal(str(main_total))
+    if delta == 0:
+        adjustment = "Main"
+    else:
+        delta_text = f"{delta:+f}"
+        if "." not in delta_text:
+            delta_text += ".0"
+        else:
+            delta_text = delta_text.rstrip("0").rstrip(".")
+            if "." not in delta_text:
+                delta_text += ".0"
+        adjustment = f"{delta_text} buy"
+    return f"{row[3]} {line:g} ({adjustment})"
 
 
 def nfl(day):
@@ -105,7 +127,7 @@ def nfl(day):
         if line is None:
             continue
         result.append(leg("NFL", row["matchup"], kickoff, "Over", line, tier,
-                          None, edge=row.get("edge")))
+                          None, edge=row.get("edge"), main_total=row.get("fd_main")))
     return result
 
 
@@ -116,6 +138,12 @@ def nba(day):
     section = report.split("## PLAY and STRONG LEAN", 1)[1].split("\n## ", 1)[0]
     pattern = r"^- \*\*(TOP PRIORITY|PLAY|STRONG LEAN)\*\* · (.+?) (Over|Under)(?: \(paper\))? ([\d.]+) · ([\d.]+)%"
     picks = re.findall(pattern, section, re.M)
+    full_slate = report.split("## Full slate", 1)[1].split("\n## ", 1)[0]
+    market_totals = {}
+    for line in full_slate.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) >= 4 and cells[2] not in {"Market Total", "---:", "—", "N/A", ""}:
+            market_totals[cells[1]] = numeric(cells[2])
     for page in range(1, 6):
         payload = api("NBA", f"actions/artifacts?name=NBA-Model-Reports&per_page=30&page={page}")
         artifacts = sorted(payload["artifacts"], key=lambda a: (a["created_at"], a["id"]), reverse=True)
@@ -144,7 +172,8 @@ def nba(day):
         row = index[matchup]
         key = side.lower()
         odds = row.get(f"fd_api_alt_{key}_price") if numeric(row.get(f"fd_api_alt_{key}_line")) == float(line) else None
-        result.append(leg("NBA", matchup, instant(row["tip_et"]), side, line, tier, float(prob) / 100, odds))
+        result.append(leg("NBA", matchup, instant(row["tip_et"]), side, line, tier, float(prob) / 100,
+                          odds, main_total=market_totals.get(matchup)))
     return result
 
 
@@ -165,7 +194,7 @@ def nhl(day):
             if tier in TIERS:
                 result.append(leg("NHL", f"{row['away']} @ {row['home']}", instant(row["start_et"]), side,
                                   row["line"], tier, row[f"{side}_three_way_win_probability"],
-                                  row[f"{side}_american"]))
+                                  row[f"{side}_american"], main_total=row["line"]))
     return result
 
 
@@ -214,10 +243,10 @@ def ticket_table(legs):
     lines = ["| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |",
              "|---|---|---|---|---|---:|---:|"]
     for row in sorted(legs, key=lambda leg: leg[2]):
-        sport, matchup, start, side, line, tier, p, price, edge = row
+        sport, matchup, start, side, line, tier, p, price, edge, main_total = row
         win_text = percent(probability(row), p is None)
         price_text = f"{price:+.0f}" if price is not None else rf"{BASELINE_ODDS:+d}\*"
-        lines.append(f"| {start:%I:%M %p} | {sport} | {matchup} | {side} {line:g} | {tier} | {win_text} | {price_text} |")
+        lines.append(f"| {start:%I:%M %p} | {sport} | {matchup} | {selection(row)} | {tier} | {win_text} | {price_text} |")
     return lines
 
 
@@ -283,7 +312,8 @@ def started_entries(now, previous_report):
             "start": start,
             "sport": cells[1],
             "matchup": cells[2],
-            "selection": cells[3],
+            "selection": (cells[3] if re.search(r"\((?:Main|main total unavailable|[+-][\d.]+ buy)\)$", cells[3])
+                          else f"{cells[3]} (main total unavailable)"),
             "decision": cells[4].removesuffix(" · STARTED"),
             "odds": cells[5],
             "stake_text": cells[6],
@@ -348,14 +378,15 @@ def report(now, legs, missing, bankroll, previous_report=""):
     def wave_rows(rows, start_rank):
         for rank, row in enumerate(rows, start_rank):
             price = f"{row[7]:+.0f}" if row[7] is not None else rf"{BASELINE_ODDS:+d}\*"
-            line = f" {row[4]:g}" if row[4] is not None else ""
             amount = allocated[id(row)]
             stake_text = f"${amount:.2f}" if amount else "$0.00 (Cap Overflow)"
-            yield (f"| #{rank} | {row[2].astimezone(ET):%I:%M %p} | {row[0]} | {row[1]} | {row[3]}{line} | "
+            yield (f"| #{rank} | {row[2].astimezone(ET):%I:%M %p} | {row[0]} | {row[1]} | {selection(row)} | "
                    f"{row[5]} | {percent(probability(row), row[6] is None)} | {price} | "
                    f"{stake_text} |")
 
-    lines.extend(wave_rows(wave1, 1))
+    funded_wave1 = [row for row in wave1 if allocated[id(row)] > 0]
+    overflow = [row for row in wave1 if allocated[id(row)] == 0]
+    lines.extend(wave_rows(funded_wave1, 1))
     lines.extend(["", f"**Wave 1 initial risk** · ${initial_risk:.2f} "
                   f"(${initial_risk - parlay_total:.2f} straights + ${parlay_total:.2f} parlays; cap ${initial_cap:.2f})", "",
                   "## Wave 2 — True Late Window (9:00 PM ET or Later; Play Only If Wave 1 Hits)", "",
@@ -373,14 +404,13 @@ def report(now, legs, missing, bankroll, previous_report=""):
     for row in active:
         amount = allocated[id(row)]
         price = f"{row[7]:+.0f}" if row[7] is not None else f"{BASELINE_ODDS:+d}*"
-        line = f" {row[4]:g}" if row[4] is not None else ""
         stake_text = f"${amount:.2f}" if amount else "$0.00"
         if not amount:
             stake_text += " (Cap Overflow)"
         play_rows.append((
             row[2],
             f"| {row[2]:%I:%M %p ET} | {row[0]} | {row[1]} | "
-            f"{row[3]}{line} | {row[5]} | {price} | {stake_text} |",
+            f"{selection(row)} | {row[5]} | {price} | {stake_text} |",
         ))
     play_rows.extend(
         (row["start"], f"| {row['start']:%I:%M %p ET} | {row['sport']} | {row['matchup']} | "
@@ -419,10 +449,14 @@ def report(now, legs, missing, bankroll, previous_report=""):
                 lines.append(f"| {target}+ legs hit | {hit_probability(combined, target)} |")
         lines.append(f"| All legs hit ({len(combined)} legs) | {hit_probability(combined, len(combined))} |")
 
-    lines.extend(["", "An asterisk marks a fallback input or a calculation using one. The defaults are 68% for TOP PRIORITY or PLAY, 64% for STRONG LEAN, and -110 for a missing price. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
+    lines.extend(["", "An asterisk marks a fallback input or a calculation using one. The defaults are 68% for TOP PRIORITY or PLAY, 64% for STRONG LEAN, and -110 for a missing price. NFL buy-downs may be hypothetical; verify the line and price. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
     lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
     lines.extend(["", "</details>"])
+    if overflow:
+        lines.extend(["", "## Not Recommended (Cap Reached)", ""])
+        for row in overflow:
+            lines.append(f"- {row[2].astimezone(ET):%I:%M %p} ET · {row[0]} · {row[1]} · {selection(row)}")
     return "\n".join(lines) + "\n"
 
 

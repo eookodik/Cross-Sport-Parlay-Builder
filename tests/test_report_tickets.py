@@ -43,7 +43,7 @@ class ReportTicketsTest(unittest.TestCase):
             with self.subTest(legacy="## Play Table" in previous):
                 refreshed = report(datetime(2026, 12, 14, 20, tzinfo=ET), [],
                                    [], self.bankroll, previous)
-                self.assertIn("| NHL | E @ F | Under 6.5 | PLAY · STARTED | -120 | $15.00 |",
+                self.assertIn("| NHL | E @ F | Under 6.5 (main total unavailable) | PLAY · STARTED | -120 | $15.00 |",
                               refreshed)
                 self.assertIn("**Wave 1 initial risk** · $0.00", refreshed)
 
@@ -66,7 +66,7 @@ class ReportTicketsTest(unittest.TestCase):
                      "Over", 210.5, "PLAY", .7, -110)
         text = report(later, [future], [], self.bankroll, previous)
         table = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
-        self.assertIn("| NBA | M @ N | Over 210.5 | PLAY | 70.0% | -110 | $15.00 |", table)
+        self.assertIn("| NBA | M @ N | Over 210.5 (main total unavailable) | PLAY | 70.0% | -110 | $15.00 |", table)
         self.assertNotIn("E @ F", table)
         self.assertIn("**Wave 1 initial risk** · $0.00", text)
         self.assertIn("PLAY · STARTED", text)
@@ -84,7 +84,8 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("| #3 | 07:00 PM | NBA | M @ N", wave1)
         self.assertIn("| #4 | 07:00 PM | NBA | C @ D", wave1)
         self.assertIn("| #5 | 07:00 PM | NHL | E @ F", wave1)
-        self.assertIn("| #6 | 07:00 PM | NFL | I @ J", wave1)
+        self.assertNotIn("I @ J", wave1)
+        self.assertIn("I @ J", text.split("## Not Recommended (Cap Reached)", 1)[1])
         self.assertIn("**Wave 1 initial risk** · $91.00 ($85.00 straights + $6.00 parlays", wave1)
         self.assertNotIn("I @ J", wave2)
         self.assertIn("**Parlay Stake** · $3.00", text)
@@ -114,8 +115,10 @@ class ReportTicketsTest(unittest.TestCase):
         text = report(self.now, [after, at_cutoff, *early], [], self.bankroll)
         wave1 = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
         wave2 = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
-        self.assertIn("| #5 | 08:59 PM | NBA | Early4 @ B", wave1)
-        self.assertIn("$0.00 (Cap Overflow)", wave1)
+        self.assertNotIn("Early4 @ B", wave1)
+        self.assertNotIn("$0.00 (Cap Overflow)", wave1)
+        self.assertIn("## Not Recommended (Cap Reached)", text)
+        self.assertIn("Early4 @ B", text.split("## Not Recommended (Cap Reached)", 1)[1])
         self.assertIn("**Wave 1 initial risk** · $78.00", wave1)
         self.assertNotIn("At @ Nine", wave1)
         self.assertIn("| #6 | 09:00 PM | NBA | At @ Nine", wave2)
