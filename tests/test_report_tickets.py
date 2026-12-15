@@ -57,7 +57,7 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertEqual(stakes[id(strong)][0], 15)
         self.assertEqual(stakes[id(self.nba1)][0], 15)
         self.assertEqual(stakes[id(self.nhl1)][0], 15)
-        self.assertEqual(stakes[id(lean)][0], 0)
+        self.assertEqual(stakes[id(lean)][0], 15)
 
     def test_wave_table_excludes_started(self):
         previous = report(self.now, [self.nhl1], [], self.bankroll)
@@ -72,8 +72,8 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("PLAY · STARTED", text)
 
     def test_waves_are_ranked_and_cap_includes_parlays(self):
-        strong = leg("NFL", "I @ J", self.start, "Over", 40, "STRONG LEAN", .95)
-        top = leg("NFL", "K @ L", self.start, "Over", 40, "TOP PRIORITY", .5)
+        strong = leg("NFL", "I @ J", self.start, "Over", 40, "STRONG LEAN", .95, -110)
+        top = leg("NFL", "K @ L", self.start, "Over", 40, "TOP PRIORITY", .5, -110)
         nba3 = leg("NBA", "M @ N", self.start, "Over", 210.5, "PLAY", .65, -110)
         text = report(self.now, [strong, self.nhl1, self.nba2, top, self.nba1, nba3],
                       [], self.bankroll)
@@ -124,6 +124,51 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("| #6 | 09:00 PM | NBA | At @ Nine", wave2)
         self.assertIn("| TOP PRIORITY | 95.0% | -110 | $15.00 |", wave2)
         self.assertIn("| #7 | 10:00 PM | NHL | Late @ Game", wave2)
+
+    def test_juice_cap_and_unpriced_picks_are_not_on_any_ticket(self):
+        picks = [
+            leg("NBA", "Boundary", self.start, "Under", 220, "PLAY", .7, -145),
+            leg("NBA", "Expensive", self.start, "Under", 220, "PLAY", .7, -152),
+            leg("NHL", "Late", datetime(2026, 12, 14, 21, tzinfo=ET), "Under", 6.5, "PLAY", .7, -190),
+            leg("CBB", "Unpriced", self.start, "Over", 140, "PLAY", .7),
+        ]
+        text = report(self.now, picks, [], self.bankroll)
+        actionable = text.split("## Passed selections", 1)[0]
+        self.assertIn("Boundary", actionable)
+        for name in ("Expensive", "Late", "Unpriced"):
+            self.assertNotIn(f"| {name} |", actionable)
+        self.assertIn("| NBA | Expensive | Under 220 (main total unavailable) | PLAY | — | -152 | Pass (Juice > -145) |", text)
+        self.assertIn("| NHL | Late | Under 6.5 (main total unavailable) | PLAY | — | -190 | Pass (Juice > -145) |", text)
+        self.assertIn("Pass (Price unavailable)", text)
+
+    def test_under_direction_lock_persists_when_market_flips(self):
+        under = leg("NBA", "A @ B", self.start, "Under", 220, "PLAY", .7, -152)
+        over = leg("NBA", "A @ B", self.start, "Over", 214, "PLAY", .7, -110)
+        first = report(self.now, [under], [], self.bankroll)
+        self.assertIn("Pass (Juice > -145)", first)
+        second = report(self.now, [over], [], self.bankroll, first)
+        self.assertIn("Pass (Direction locked to Under)", second)
+        self.assertNotIn("| #1 |", second)
+        third = report(self.now, [over], [], self.bankroll, second)
+        self.assertIn("Pass (Direction locked to Under)", third)
+        next_day = report(datetime(2026, 12, 15, 17, tzinfo=ET),
+                          [leg("NBA", "A @ B", datetime(2026, 12, 15, 19, tzinfo=ET),
+                               "Over", 214, "PLAY", .7, -110)], [], self.bankroll, third)
+        self.assertNotIn("Pass (Direction locked to Under)", next_day)
+
+    def test_cbb_leans_rank_by_edge_below_strong_lean(self):
+        picks = [
+            leg("CBB", "Small", self.start, "Over", 140, "LEAN", .9, -110, 2.5),
+            leg("CBB", "Large", self.start, "Over", 140, "LEAN", .5, -110, 4),
+            leg("CBB", "Below", self.start, "Over", 140, "LEAN", .9, -110, 2.49),
+            leg("NBA", "Strong", self.start, "Over", 220, "STRONG LEAN", .5, -110),
+        ]
+        text = report(self.now, picks, [], self.bankroll)
+        wave = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        self.assertLess(wave.index("Strong"), wave.index("Large"))
+        self.assertLess(wave.index("Large"), wave.index("Small"))
+        self.assertNotIn("Below", text)
+        self.assertIn("Ticket 1 · Primary Cross-Sport Core (2 legs)", text)
 
 
 if __name__ == "__main__":

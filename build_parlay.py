@@ -1,4 +1,4 @@
-"""Publish a bankroll-aware report from the NFL, NBA, and NHL model repositories."""
+"""Publish a bankroll-aware report from the NFL, NBA, CBB, and NHL model repositories."""
 import csv
 import io
 import json
@@ -18,6 +18,7 @@ ET = ZoneInfo("America/New_York")
 BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "PLAY": 0.68, "STRONG LEAN": 0.64}
 TIERS = BASELINE_PROBABILITY.keys()
 BASELINE_ODDS = -110
+MAX_JUICE = -145
 NFL_RANK = {}
 STAKE_TIERS = (
     (400, {"top_first": 30, "top_other": 25, "strong_lean": 15, "nhl_play": 15, "parlay": 3, "top_parlay": 5}),
@@ -177,6 +178,31 @@ def nba(day):
     return result
 
 
+def cbb(day):
+    latest = contents("CBB", "results/README.md", raw=True).decode()
+    pointer = re.search(r"\]\((" + re.escape(day) + r"/\d+)/README\.md\)", latest)
+    if not pointer:
+        raise ValueError("today's published CBB report is missing")
+    data = rows(contents("CBB", f"results/{pointer[1]}/v16-shadow-predictions/v16_today.csv", raw=True))
+    result = []
+    for row in data:
+        if row["date"] != day:
+            continue
+        tier = next((grade for field in ("priority", "grade", "rating", "decision")
+                     if (grade := (row.get(field) or "").strip().upper().replace("_", " "))
+                     in {"TOP PRIORITY", "PLAY", "STRONG LEAN", "LEAN", "PASS"}), "")
+        edge = numeric(row.get("edge"))
+        if tier not in TIERS and not (tier == "LEAN" and edge is not None and edge >= 2.5):
+            continue
+        side = (row.get("side") or "").strip().upper()
+        if side not in {"OVER", "UNDER"} or numeric(row.get("line")) is None:
+            raise ValueError("qualifying CBB pick has no valid side or line")
+        result.append(leg("CBB", f"{row['team_a']} vs {row['team_b']}", instant(row["start"]),
+                          side, row["line"], tier, row.get("prob"), row.get("price"),
+                          edge, row.get("main_total")))
+    return result
+
+
 def nhl(day):
     files = contents("NHL", "archive")
     pattern = re.compile(re.escape(day) + r"-(\d+)\.csv")
@@ -235,8 +261,9 @@ def hit_probability(legs, target):
 
 
 def ranking(row):
-    tier_order = {"TOP PRIORITY": 0, "PLAY": 1, "STRONG LEAN": 2}
-    return (tier_order[row[5]], -probability(row), row[2], row[0], row[1], row[3])
+    tier_order = {"TOP PRIORITY": 0, "PLAY": 1, "STRONG LEAN": 2, "LEAN": 3}
+    edge_rank = -(row[8] if row[8] is not None else -math.inf) if row[5] == "LEAN" else 0
+    return (tier_order[row[5]], edge_rank, -probability(row), row[2], row[0], row[1], row[3])
 
 
 def ticket_table(legs):
@@ -275,10 +302,8 @@ def straight_stakes(active):
     for row in active:
         if row[5] == "TOP PRIORITY":
             result[id(row)] = (25, row[5])
-        elif row[5] in {"PLAY", "STRONG LEAN"}:
+        elif row[5] in {"PLAY", "STRONG LEAN", "LEAN"}:
             result[id(row)] = (15, row[5])
-        elif row[5] == "LEAN":
-            result[id(row)] = (0, "LEAN")
         else:
             raise ValueError(f"Unrecognized straight-bet rating: {row[5]}")
     return result
@@ -322,13 +347,40 @@ def started_entries(now, previous_report):
     return started
 
 
+def under_locks(now, previous_report):
+    date = re.search(r"^\*\*Report date\*\* · (\d{4}-\d{2}-\d{2})", previous_report, re.M)
+    if not date or date[1] != now.date().isoformat():
+        return {}
+    locks = {}
+    for line in previous_report.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for i, cell in enumerate(cells):
+            if cell in {"NFL", "NBA", "CBB", "NHL"} and i + 2 < len(cells):
+                if cells[i + 2].startswith("Under "):
+                    locks[(cell, cells[i + 1])] = cells[i + 2]
+                break
+    return locks
+
+
 def report(now, legs, missing, bankroll, previous_report=""):
-    active = sorted((row for row in legs if row[2] > now and row[5] in TIERS),
+    candidates = [row for row in legs if row[2] > now and
+                  (row[5] in TIERS or (row[0] == "CBB" and row[5] == "LEAN"
+                                       and row[8] is not None and row[8] >= 2.5))]
+    locks = under_locks(now, previous_report)
+    for row in candidates:
+        if row[3] == "Under":
+            locks.setdefault((row[0], row[1]), selection(row))
+    blocked_direction = [row for row in candidates if row[3] == "Over" and
+                         (row[0], row[1]) in locks]
+    candidates = [row for row in candidates if row not in blocked_direction]
+    expensive = [row for row in candidates if row[7] is not None and row[7] < MAX_JUICE]
+    unpriced = [row for row in candidates if row[7] is None]
+    active = sorted((row for row in candidates if row[7] is not None and row[7] >= MAX_JUICE),
                     key=ranking)
     started = started_entries(now, previous_report)
     tier_name, _ = bankroll_tier(bankroll["challenge_balance"])
     stakes = straight_stakes(active)
-    by_sport = {"NFL": [], "NBA": [], "NHL": []}
+    by_sport = {"NFL": [], "NBA": [], "CBB": [], "NHL": []}
     for sport in by_sport:
         seen_games = set()
         for row in active:
@@ -449,10 +501,27 @@ def report(now, legs, missing, bankroll, previous_report=""):
                 lines.append(f"| {target}+ legs hit | {hit_probability(combined, target)} |")
         lines.append(f"| All legs hit ({len(combined)} legs) | {hit_probability(combined, len(combined))} |")
 
-    lines.extend(["", "An asterisk marks a fallback input or a calculation using one. The defaults are 68% for TOP PRIORITY or PLAY, 64% for STRONG LEAN, and -110 for a missing price. NFL buy-downs may be hypothetical; verify the line and price. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
+    lines.extend(["", "Only selections with a verified price of -145 or better are eligible; unpriced or hypothetical alternate totals are not bets. Verify the available line and price before wagering. The asterisk marks a fallback probability: 68% for TOP PRIORITY or PLAY and 64% for STRONG LEAN or LEAN. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
     lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
     lines.extend(["", "</details>"])
+    if expensive or unpriced or blocked_direction:
+        lines.extend(["", "## Passed selections", "",
+                      "| Sport | Matchup | Selection | Rating | Edge | Odds | Decision |",
+                      "|---|---|---|---|---:|---:|---|"])
+        for rows, reason in ((expensive, "Pass (Juice > -145)"),
+                             (unpriced, "Pass (Price unavailable)"),
+                             (blocked_direction, "Pass (Direction locked to Under)")):
+            for row in sorted(rows, key=ranking):
+                price = f"{row[7]:+.0f}" if row[7] is not None else "Unavailable"
+                edge = f"{row[8]:+.2f}" if row[8] is not None else "—"
+                lines.append(f"| {row[0]} | {row[1]} | {selection(row)} | {row[5]} | {edge} | {price} | {reason} |")
+    if locks:
+        lines.extend(["", "<details>", "<summary>Under direction locks for this report date</summary>", "",
+                      "| Sport | Matchup | Original Under |", "|---|---|---|"])
+        for (sport, matchup), selected in sorted(locks.items()):
+            lines.append(f"| {sport} | {matchup} | {selected} |")
+        lines.extend(["", "</details>"])
     if overflow:
         lines.extend(["", "## Not Recommended (Cap Reached)", ""])
         for row in overflow:
@@ -470,14 +539,14 @@ def main():
     now = datetime.now(ET)
     day = now.date().isoformat()
     legs, missing = [], []
-    for sport, loader in (("NFL", nfl), ("NBA", nba), ("NHL", nhl)):
+    for sport, loader in (("NFL", nfl), ("NBA", nba), ("CBB", cbb), ("NHL", nhl)):
         try:
             legs.extend(loader(day))
         except (HTTPError, OSError, ValueError, KeyError, IndexError, StopIteration) as error:
             detail = str(error) if isinstance(error, ValueError) and str(error).startswith("GitHub API ") else type(error).__name__
             print(f"{sport} source unavailable ({detail}).")
             missing.append(sport)
-    if len(missing) == 3:
+    if len(missing) == 4:
         raise SystemExit("No current source was readable. Check secret access and source publications.")
     output = Path("results/README.md")
     output.parent.mkdir(exist_ok=True)

@@ -5,7 +5,7 @@ from datetime import datetime
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from build_parlay import ET, leg, nba, nfl, nhl, selection
+from build_parlay import ET, cbb, leg, nba, nfl, nhl, selection
 
 
 class MarketTotalTest(unittest.TestCase):
@@ -64,6 +64,27 @@ class MarketTotalTest(unittest.TestCase):
                 [{"name": "2026-12-14-1.csv", "path": "archive/slate.csv"}], csv_data]):
             picks = nhl("2026-12-14")
         self.assertEqual(selection(picks[0]), "Under 6.5 (Main)")
+
+    def test_cbb_loads_today_v16_and_filters_lean_edge(self):
+        source = (
+            "date,start,team_a,team_b,side,line,main_total,decision,edge,prob,price\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,A,B,OVER,140,143,TOP PRIORITY,4,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,C,D,UNDER,150,147,LEAN,2.5,,-145\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,E,F,OVER,140,143,LEAN,2.49,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,G,H,OVER,140,143,PASS,5,,\n"
+            "2026-12-13,2026-12-13T20:00:00-05:00,I,J,OVER,140,143,PLAY,5,,\n"
+        ).encode()
+        with patch("build_parlay.contents", side_effect=[
+                b"[today](2026-12-14/123/README.md)", source]) as get:
+            picks = cbb("2026-12-14")
+        self.assertEqual([row[5] for row in picks], ["TOP PRIORITY", "LEAN"])
+        self.assertEqual((picks[1][3], picks[1][7], picks[1][8]), ("Under", -145, 2.5))
+        get.assert_any_call("CBB", "results/2026-12-14/123/v16-shadow-predictions/v16_today.csv", raw=True)
+
+    def test_cbb_rejects_stale_pointer(self):
+        with patch("build_parlay.contents", return_value=b"[old](2026-12-13/123/README.md)"):
+            with self.assertRaises(ValueError):
+                cbb("2026-12-14")
 
 
 if __name__ == "__main__":

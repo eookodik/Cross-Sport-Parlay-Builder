@@ -56,7 +56,7 @@ jobs:
               os.environ["GH_TOKEN"],
           )["workflow_runs"]
           last_build = timestamp(workflow[0]["run_started_at"]) if workflow else None
-          sources = ("NBA", "NFL", "NHL")
+          sources = ("NBA", "NFL", "CBB", "NHL")
           newest = None
           for sport in sources:
               commits = get_json(
