@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 ET = ZoneInfo("America/New_York")
 BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "PLAY": 0.68, "STRONG LEAN": 0.64}
 TIERS = BASELINE_PROBABILITY.keys()
-BASELINE_ODDS = -110
+CBB_ESTIMATED_ODDS = -140
 MAX_JUICE = -145
 NFL_RANK = {}
 STAKE_TIERS = (
@@ -234,10 +234,24 @@ def probability(row):
     return row[6] if row[6] is not None else BASELINE_PROBABILITY.get(row[5], BASELINE_PROBABILITY["STRONG LEAN"])
 
 
+def price(row):
+    if row[7] is not None:
+        return row[7]
+    if row[0] == "CBB":
+        return CBB_ESTIMATED_ODDS
+    raise ValueError(f"{row[0]} selection has no verified price")
+
+
+def price_text(row):
+    if row[7] is None:
+        return rf"{price(row):+d}\* (Verify FanDuel <= -145)"
+    return f"{row[7]:+.0f}"
+
+
 def odds(legs):
     if not legs:
         return "Unavailable"
-    prices = [row[7] if row[7] is not None else BASELINE_ODDS for row in legs]
+    prices = [price(row) for row in legs]
     decimal = math.prod(1 + (price / 100 if price > 0 else 100 / -price) for price in prices)
     american = 100 * (decimal - 1) if decimal >= 2 else -100 / (decimal - 1)
     marker = r"\*" if any(row[7] is None for row in legs) else ""
@@ -272,8 +286,7 @@ def ticket_table(legs):
     for row in sorted(legs, key=lambda leg: leg[2]):
         sport, matchup, start, side, line, tier, p, price, edge, main_total = row
         win_text = percent(probability(row), p is None)
-        price_text = f"{price:+.0f}" if price is not None else rf"{BASELINE_ODDS:+d}\*"
-        lines.append(f"| {start:%I:%M %p} | {sport} | {matchup} | {selection(row)} | {tier} | {win_text} | {price_text} |")
+        lines.append(f"| {start:%I:%M %p} | {sport} | {matchup} | {selection(row)} | {tier} | {win_text} | {price_text(row)} |")
     return lines
 
 
@@ -374,8 +387,9 @@ def report(now, legs, missing, bankroll, previous_report=""):
                          (row[0], row[1]) in locks]
     candidates = [row for row in candidates if row not in blocked_direction]
     expensive = [row for row in candidates if row[7] is not None and row[7] < MAX_JUICE]
-    unpriced = [row for row in candidates if row[7] is None]
-    active = sorted((row for row in candidates if row[7] is not None and row[7] >= MAX_JUICE),
+    unpriced = [row for row in candidates if row[7] is None and row[0] != "CBB"]
+    active = sorted((row for row in candidates if (row[7] is None and row[0] == "CBB")
+                     or (row[7] is not None and row[7] >= MAX_JUICE)),
                     key=ranking)
     started = started_entries(now, previous_report)
     tier_name, _ = bankroll_tier(bankroll["challenge_balance"])
@@ -429,11 +443,11 @@ def report(now, legs, missing, bankroll, previous_report=""):
 
     def wave_rows(rows, start_rank):
         for rank, row in enumerate(rows, start_rank):
-            price = f"{row[7]:+.0f}" if row[7] is not None else rf"{BASELINE_ODDS:+d}\*"
+            displayed_price = price_text(row)
             amount = allocated[id(row)]
             stake_text = f"${amount:.2f}" if amount else "$0.00 (Cap Overflow)"
             yield (f"| #{rank} | {row[2].astimezone(ET):%I:%M %p} | {row[0]} | {row[1]} | {selection(row)} | "
-                   f"{row[5]} | {percent(probability(row), row[6] is None)} | {price} | "
+                   f"{row[5]} | {percent(probability(row), row[6] is None)} | {displayed_price} | "
                    f"{stake_text} |")
 
     funded_wave1 = [row for row in wave1 if allocated[id(row)] > 0]
@@ -455,14 +469,14 @@ def report(now, legs, missing, bankroll, previous_report=""):
     play_rows = []
     for row in active:
         amount = allocated[id(row)]
-        price = f"{row[7]:+.0f}" if row[7] is not None else f"{BASELINE_ODDS:+d}*"
+        displayed_price = price_text(row)
         stake_text = f"${amount:.2f}" if amount else "$0.00"
         if not amount:
             stake_text += " (Cap Overflow)"
         play_rows.append((
             row[2],
             f"| {row[2]:%I:%M %p ET} | {row[0]} | {row[1]} | "
-            f"{selection(row)} | {row[5]} | {price} | {stake_text} |",
+            f"{selection(row)} | {row[5]} | {displayed_price} | {stake_text} |",
         ))
     play_rows.extend(
         (row["start"], f"| {row['start']:%I:%M %p ET} | {row['sport']} | {row['matchup']} | "
@@ -501,7 +515,7 @@ def report(now, legs, missing, bankroll, previous_report=""):
                 lines.append(f"| {target}+ legs hit | {hit_probability(combined, target)} |")
         lines.append(f"| All legs hit ({len(combined)} legs) | {hit_probability(combined, len(combined))} |")
 
-    lines.extend(["", "Only selections with a verified price of -145 or better are eligible; unpriced or hypothetical alternate totals are not bets. Verify the available line and price before wagering. The asterisk marks a fallback probability: 68% for TOP PRIORITY or PLAY and 64% for STRONG LEAN or LEAN. Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
+    lines.extend(["", "NBA, NHL, and NFL selections require a verified price of -145 or better. Unpriced CBB V16 selections use an estimated -140 and are conditional: verify the exact FanDuel line is available at -145 or better (e.g. -140, not -150) before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
     lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
     lines.extend(["", "</details>"])

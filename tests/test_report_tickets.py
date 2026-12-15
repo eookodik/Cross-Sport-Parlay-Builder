@@ -130,7 +130,7 @@ class ReportTicketsTest(unittest.TestCase):
             leg("NBA", "Boundary", self.start, "Under", 220, "PLAY", .7, -145),
             leg("NBA", "Expensive", self.start, "Under", 220, "PLAY", .7, -152),
             leg("NHL", "Late", datetime(2026, 12, 14, 21, tzinfo=ET), "Under", 6.5, "PLAY", .7, -190),
-            leg("CBB", "Unpriced", self.start, "Over", 140, "PLAY", .7),
+            leg("NFL", "Unpriced", self.start, "Over", 40, "PLAY", .7),
         ]
         text = report(self.now, picks, [], self.bankroll)
         actionable = text.split("## Passed selections", 1)[0]
@@ -140,6 +140,25 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("| NBA | Expensive | Under 220 (main total unavailable) | PLAY | — | -152 | Pass (Juice > -145) |", text)
         self.assertIn("| NHL | Late | Under 6.5 (main total unavailable) | PLAY | — | -190 | Pass (Juice > -145) |", text)
         self.assertIn("Pass (Price unavailable)", text)
+
+    def test_unpriced_cbb_is_conditional_on_card_and_parlay(self):
+        cbb = leg("CBB", "CBB @ Team", self.start, "Over", 140, "LEAN", .6, edge=2.5)
+        text = report(self.now, [cbb, self.nhl1], [], self.bankroll)
+        flag = r"-140\* (Verify FanDuel <= -145)"
+        wave = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        straight = text.split("## Straight Bets", 1)[1].split("## Cross-sport tickets", 1)[0]
+        ticket = text.split("## Ticket 1", 1)[1].split("<details>", 1)[0]
+        for section in (wave, straight, ticket):
+            self.assertIn("CBB @ Team", section)
+            self.assertIn(flag, section)
+        self.assertIn(r"**Combined Odds** · +214 (3.14 decimal)\*", ticket)
+        self.assertNotIn("Pass (Price unavailable)", text)
+
+    def test_cbb_known_expensive_price_is_not_replaced_by_estimate(self):
+        cbb = leg("CBB", "Expensive", self.start, "Under", 140, "PLAY", .7, -152)
+        text = report(self.now, [cbb, self.nhl1], [], self.bankroll)
+        self.assertNotIn("| CBB | Expensive |", text.split("## Passed selections", 1)[0])
+        self.assertIn("| CBB | Expensive | Under 140 (main total unavailable) | PLAY | — | -152 | Pass (Juice > -145) |", text)
 
     def test_under_direction_lock_persists_when_market_flips(self):
         under = leg("NBA", "A @ B", self.start, "Under", 220, "PLAY", .7, -152)
