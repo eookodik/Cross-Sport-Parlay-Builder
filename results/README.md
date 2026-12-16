@@ -1,6 +1,6 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-16 · Updated 2026-12-16 12:49 PM EST
+**Report date** · 2026-12-16 · Updated 2026-12-16 01:29 PM EST
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -12,11 +12,13 @@
 
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
-| #1 | 07:30 PM | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | 55.1% | -2.757371505893036 pp | -134 | $15.00 |
-| #2 | 06:00 PM | CBB | Columbia Lions vs Norfolk State Spartans | Over 140.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.2692634873233715 pts | -140\* (Verify FanDuel <= -145) | $15.00 |
-| #3 | 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 129.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.773626652122431 pts | -140\* (Verify FanDuel <= -145) | $15.00 |
+| #1 | 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 129.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | +3.773626652122431 pts | -140\* (Verify FanDuel <= -145) | $25.00 |
+| #2 | 07:30 PM | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | 55.1% | -2.757371505893036 pp | -134 | $15.00 |
+| #3 | 06:00 PM | CBB | Columbia Lions vs Norfolk State Spartans | Over 140.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.2692634873233715 pts | -140\* (Verify FanDuel <= -145) | $15.00 |
+| #4 | 07:00 PM | NBA | Cavaliers @ Magic | Over 214.5 (-3.0 buy) | STRONG LEAN | 60.5% | +7.556 pts | -140\* (Verify FanDuel <= -145) | $15.00 |
+| #5 | 07:00 PM | NBA | Clippers @ Hornets | Over 209.5 (-3.0 buy) | STRONG LEAN | 58.5% | +6.372 pts | -140\* (Verify FanDuel <= -145) | $15.00 |
 
-**Wave 1 initial risk** · $48.00 ($45.00 straights + $3.00 parlays; cap $100.00)
+**Wave 1 initial risk** · $91.00 ($85.00 straights + $6.00 parlays; cap $100.00)
 
 ## Wave 2 — True Late Window (9:00 PM ET or Later; Play Only If Wave 1 Hits)
 
@@ -26,7 +28,7 @@
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
 
 Wave 2 stakes are conditional $15 suggestions, not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.
-NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $15 straight stake. NHL edge is the model's published gap versus break-even in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
+NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $15 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
 ## Straight Bets & Exact Stake Sizing
 
@@ -38,25 +40,53 @@ NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its ex
 | 07:00 PM ET | CBB | Bowling Green Falcons vs Miami (OH) RedHawks | Over 153.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
 | 07:00 PM ET | CBB | James Madison Dukes vs Georgia State Panthers | Over 145.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
 | 07:00 PM ET | CBB | Queens University Royals vs UNC Asheville Bulldogs | Over 162.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
+| 07:00 PM ET | NBA | Cavaliers @ Magic | Over 214.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel <= -145) | $15.00 |
+| 07:00 PM ET | NBA | Clippers @ Hornets | Over 209.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel <= -145) | $15.00 |
 | 07:30 PM ET | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | -134 | $15.00 |
 | 08:00 PM ET | CBB | Arkansas State Red Wolves vs South Alabama Jaguars | Over 155.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
-| 08:30 PM ET | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 129.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel <= -145) | $15.00 |
+| 08:30 PM ET | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 129.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify FanDuel <= -145) | $25.00 |
 
 ## Cross-sport tickets · 2026-12-16
 
-## Ticket 1 · Primary Cross-Sport Core (2 legs)
+## Ticket 1 · Primary Cross-Sport Core (3 legs)
+
+| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
+|---|---|---|---|---|---:|---:|
+| 07:00 PM | NBA | Cavaliers @ Magic | Over 214.5 (-3.0 buy) | STRONG LEAN | 60.5% | -140\* (Verify FanDuel <= -145) |
+| 07:30 PM | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | 55.1% | -134 |
+| 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 129.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | -140\* (Verify FanDuel <= -145) |
+
+**Combined Odds** · +413 (5.13 decimal)\*
+**Parlay Stake** · $3.00
+
+**All-Legs Hit Probability** · 22.6848%\*
+
+## Ticket 2 · Zero-Overlap Secondary Card (2 legs)
 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
 | 06:00 PM | CBB | Columbia Lions vs Norfolk State Spartans | Over 140.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
-| 07:30 PM | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | 55.1% | -134 |
+| 07:00 PM | NBA | Clippers @ Hornets | Over 209.5 (-3.0 buy) | STRONG LEAN | 58.5% | -140\* (Verify FanDuel <= -145) |
 
-**Combined Odds** · +199 (2.99 decimal)\*
+**Combined Odds** · +194 (2.94 decimal)\*
 **Parlay Stake** · $3.00
 
-**All-Legs Hit Probability** · 35.2900%\*
+**All-Legs Hit Probability** · 37.4400%\*
 
-NBA, NHL, and NFL selections require a verified price of -145 or better. Unpriced CBB V16 selections use an estimated -140 and are conditional: verify the exact FanDuel line is available at -145 or better (e.g. -140, not -150) before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.
+## Combined Ladder Reference
+
+**Combined Odds** · +1408 (15.08 decimal)\*
+
+### Hit Probability Breakdown
+
+| Outcome | Probability |
+|---|---:|
+| 3+ legs hit | 70.4335%\* |
+| 4+ legs hit | 35.7473%\* |
+| 5+ legs hit | 8.4932%\* |
+| All legs hit (5 legs) | 8.4932%\* |
+
+NHL and NFL selections require a verified price of -145 or better. Unpriced NBA and CBB selections use an assumed -140, not an actual quote, and are conditional: verify the exact FanDuel line is available at -145 or better (e.g. -140, not -150) before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.
 
 <details>
 <summary>Full qualifying board (reference only)</summary>
@@ -66,21 +96,16 @@ NBA, NHL, and NFL selections require a verified price of -145 or better. Unprice
 | 06:00 PM | CBB | Columbia Lions vs Norfolk State Spartans | Over 140.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
 | 06:00 PM | CBB | West Florida Argonauts vs Alabama State Hornets | Over 135.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
 | 06:30 PM | CBB | Temple Owls vs Dartmouth Big Green | Over 146.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
+| 07:00 PM | NBA | Cavaliers @ Magic | Over 214.5 (-3.0 buy) | STRONG LEAN | 60.5% | -140\* (Verify FanDuel <= -145) |
+| 07:00 PM | NBA | Clippers @ Hornets | Over 209.5 (-3.0 buy) | STRONG LEAN | 58.5% | -140\* (Verify FanDuel <= -145) |
 | 07:00 PM | CBB | Bowling Green Falcons vs Miami (OH) RedHawks | Over 153.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
 | 07:00 PM | CBB | Queens University Royals vs UNC Asheville Bulldogs | Over 162.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
 | 07:00 PM | CBB | James Madison Dukes vs Georgia State Panthers | Over 145.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
 | 07:30 PM | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | 55.1% | -134 |
 | 08:00 PM | CBB | Arkansas State Red Wolves vs South Alabama Jaguars | Over 155.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
-| 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 129.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
+| 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 129.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | -140\* (Verify FanDuel <= -145) |
 
 </details>
-
-## Passed selections
-
-| Sport | Matchup | Selection | Rating | Edge | Odds | Decision |
-|---|---|---|---|---:|---:|---|
-| NBA | Cavaliers @ Magic | Over 214.5 (-3.0 buy) | STRONG LEAN | +7.56 | Unavailable | Pass (Price unavailable) |
-| NBA | Clippers @ Hornets | Over 209.5 (-3.0 buy) | STRONG LEAN | +6.37 | Unavailable | Pass (Price unavailable) |
 
 ## 3. CBB High-Edge Watchlist (4.01–5.00 pts — Manual Review)
 
