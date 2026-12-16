@@ -1,6 +1,6 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-16 · Updated 2026-12-16 10:27 AM EST
+**Report date** · 2026-12-16 · Updated 2026-12-16 10:54 AM EST
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -12,8 +12,10 @@
 
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
+| #1 | 06:00 PM | CBB | Columbia Lions vs Norfolk State Spartans | Over 140.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.2692634873233715 pts | -140\* (Verify FanDuel <= -145) | $15.00 |
+| #2 | 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 129.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.773626652122431 pts | -140\* (Verify FanDuel <= -145) | $15.00 |
 
-**Wave 1 initial risk** · $0.00 ($0.00 straights + $0.00 parlays; cap $100.00)
+**Wave 1 initial risk** · $30.00 ($30.00 straights + $0.00 parlays; cap $100.00)
 
 ## Wave 2 — True Late Window (9:00 PM ET or Later; Play Only If Wave 1 Hits)
 
@@ -29,13 +31,20 @@ NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its ex
 
 | Tip-off (America/New_York) | Sport | Matchup | Selection | Decision | Odds | Dollar Stake |
 |---|---|---|---|---|---:|---:|
-| — | — | No upcoming qualifying picks | — | — | — | $0.00 |
+| 06:00 PM ET | CBB | Columbia Lions vs Norfolk State Spartans | Over 140.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel <= -145) | $15.00 |
+| 06:00 PM ET | CBB | West Florida Argonauts vs Alabama State Hornets | Over 135.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
+| 06:30 PM ET | CBB | Temple Owls vs Dartmouth Big Green | Over 146.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
+| 07:00 PM ET | CBB | Bowling Green Falcons vs Miami (OH) RedHawks | Over 153.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
+| 07:00 PM ET | CBB | James Madison Dukes vs Georgia State Panthers | Over 145.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
+| 07:00 PM ET | CBB | Queens University Royals vs UNC Asheville Bulldogs | Over 162.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
+| 08:00 PM ET | CBB | Arkansas State Red Wolves vs South Alabama Jaguars | Over 155.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
+| 08:30 PM ET | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 129.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel <= -145) | $15.00 |
 
-**INCOMPLETE BOARD** · Missing current source data for NBA, CBB, NHL.
+**INCOMPLETE BOARD** · Missing current source data for NBA, NHL.
 
 ## Cross-sport tickets · 2026-12-16
 
-## Ticket 1 · Primary Cross-Sport Core (0 legs)
+## Ticket 1 · Primary Cross-Sport Core (1 leg)
 
 Requires qualifying legs from at least two sports.
 
@@ -44,7 +53,16 @@ NBA, NHL, and NFL selections require a verified price of -145 or better. Unprice
 <details>
 <summary>Full qualifying board (reference only)</summary>
 
-No upcoming qualifying legs.
+| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
+|---|---|---|---|---|---:|---:|
+| 06:00 PM | CBB | Columbia Lions vs Norfolk State Spartans | Over 140.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
+| 06:00 PM | CBB | West Florida Argonauts vs Alabama State Hornets | Over 135.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
+| 06:30 PM | CBB | Temple Owls vs Dartmouth Big Green | Over 146.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
+| 07:00 PM | CBB | Bowling Green Falcons vs Miami (OH) RedHawks | Over 153.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
+| 07:00 PM | CBB | Queens University Royals vs UNC Asheville Bulldogs | Over 162.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
+| 07:00 PM | CBB | James Madison Dukes vs Georgia State Panthers | Over 145.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
+| 08:00 PM | CBB | Arkansas State Red Wolves vs South Alabama Jaguars | Over 155.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
+| 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 129.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
 
 </details>
 
@@ -52,4 +70,6 @@ No upcoming qualifying legs.
 
 | Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |
 |---|---|---|---:|---:|---|
-| — | Today's CBB feed unavailable | — | — | — | $0.00 (Watchlist Only) |
+| 06:30 PM | Penn State Nittany Lions vs UT Martin Skyhawks | Over 144.5 | 148.95 | +4.44772874854 pts | $0.00 (Watchlist Only) — capped > 4.0 pts; review pace/defense before betting |
+| 07:00 PM | Elon Phoenix vs Longwood Lancers | Over 151.5 | 155.63 | +4.13053364882 pts | $0.00 (Watchlist Only) — capped > 4.0 pts; review pace/defense before betting |
+| 07:00 PM | South Florida Bulls vs Alabama Crimson Tide | Over 172.5 | 176.75 | +4.25195410733 pts | $0.00 (Watchlist Only) — capped > 4.0 pts; review pace/defense before betting |
