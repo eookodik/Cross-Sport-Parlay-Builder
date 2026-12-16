@@ -15,7 +15,7 @@ from zipfile import ZipFile
 from zoneinfo import ZoneInfo
 
 ET = ZoneInfo("America/New_York")
-BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "PLAY": 0.68, "STRONG LEAN": 0.64}
+BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "TOP PLAY": 0.68, "PLAY": 0.68, "STRONG LEAN": 0.64}
 TIERS = BASELINE_PROBABILITY.keys()
 CBB_ESTIMATED_ODDS = -140
 MAX_JUICE = -145
@@ -141,10 +141,12 @@ def nba(day):
     picks = re.findall(pattern, section, re.M)
     full_slate = report.split("## Full slate", 1)[1].split("\n## ", 1)[0]
     market_totals = {}
+    model_totals = {}
     for line in full_slate.splitlines():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         if len(cells) >= 4 and cells[2] not in {"Market Total", "---:", "—", "N/A", ""}:
             market_totals[cells[1]] = numeric(cells[2])
+            model_totals[cells[1]] = numeric(cells[3]) if cells[3] != "N/A" else None
     for page in range(1, 6):
         payload = api("NBA", f"actions/artifacts?name=NBA-Model-Reports&per_page=30&page={page}")
         artifacts = sorted(payload["artifacts"], key=lambda a: (a["created_at"], a["id"]), reverse=True)
@@ -173,8 +175,17 @@ def nba(day):
         row = index[matchup]
         key = side.lower()
         odds = row.get(f"fd_api_alt_{key}_price") if numeric(row.get(f"fd_api_alt_{key}_line")) == float(line) else None
+        projection = numeric(row.get("four_factors"))
+        csv_main = numeric(row.get("fd_total"))
+        report_model = model_totals.get(matchup)
+        edge = None
+        if (projection is not None and csv_main is not None and report_model is not None
+                and csv_main == market_totals.get(matchup)
+                and float(f"{projection:.1f}") == report_model):
+            delta = Decimal(str(projection)) - Decimal(line)
+            edge = delta if side == "Over" else -delta
         result.append(leg("NBA", matchup, instant(row["tip_et"]), side, line, tier, float(prob) / 100,
-                          odds, main_total=market_totals.get(matchup)))
+                          odds, edge=edge, main_total=market_totals.get(matchup)))
     return result
 
 
@@ -215,12 +226,11 @@ def nhl(day):
             continue
         for side in ("over", "under"):
             tier = row[f"{side}_tier"].strip().upper().replace("_", " ")
-            if tier == "TOP PLAY":
-                print(f"NHL {row['away']} @ {row['home']} {side}: TOP PLAY is not a qualifying exact tier.")
             if tier in TIERS:
                 result.append(leg("NHL", f"{row['away']} @ {row['home']}", instant(row["start_et"]), side,
                                   row["line"], tier, row[f"{side}_three_way_win_probability"],
-                                  row[f"{side}_american"], main_total=row["line"]))
+                                  row[f"{side}_american"], edge=row.get(f"{side}_model_gap_pp"),
+                                  main_total=row["line"]))
     return result
 
 
@@ -275,9 +285,16 @@ def hit_probability(legs, target):
 
 
 def ranking(row):
-    tier_order = {"TOP PRIORITY": 0, "PLAY": 1, "STRONG LEAN": 2, "LEAN": 3}
+    tier_order = {"TOP PRIORITY": 0, "TOP PLAY": 0, "PLAY": 1, "STRONG LEAN": 2, "LEAN": 3}
     edge_rank = -(row[8] if row[8] is not None else -math.inf) if row[5] == "LEAN" else 0
     return (tier_order[row[5]], edge_rank, -probability(row), row[2], row[0], row[1], row[3])
+
+
+def edge_text(row):
+    if row[8] is None:
+        return "Unavailable"
+    unit = "pp" if row[0] == "NHL" else "pts"
+    return f"{row[8]:+} {unit}"
 
 
 def ticket_table(legs):
@@ -315,7 +332,7 @@ def straight_stakes(active):
     for row in active:
         if row[5] == "TOP PRIORITY":
             result[id(row)] = (25, row[5])
-        elif row[5] in {"PLAY", "STRONG LEAN", "LEAN"}:
+        elif row[5] in {"TOP PLAY", "PLAY", "STRONG LEAN", "LEAN"}:
             result[id(row)] = (15, row[5])
         else:
             raise ValueError(f"Unrecognized straight-bet rating: {row[5]}")
@@ -416,7 +433,7 @@ def report(now, legs, missing, bankroll, previous_report=""):
     core_stake = parlay_stake(core) if parlay_stake(core) <= initial_cap else 0
     card_stake = parlay_stake(card) if core_stake + parlay_stake(card) <= initial_cap else 0
     parlay_total = core_stake + card_stake
-    wave1 = [row for row in active if row[2].astimezone(ET).time() < time(21)]
+    wave1 = [row for row in active if row[5] in TIERS and row[2].astimezone(ET).time() < time(21)]
     wave2 = [row for row in active if row[2].astimezone(ET).time() >= time(21)]
     allocated = {}
     initial_risk = parlay_total
@@ -438,8 +455,8 @@ def report(now, legs, missing, bankroll, previous_report=""):
              f"**Stretch Goal** · ${bankroll['stretch_goal']:.2f} (${max(0, bankroll['stretch_goal'] - bankroll['challenge_balance']):.2f} to go)",
              f"**Active Tier** · {tier_name}", "",
              "## Wave 1 — Main Slate (Before 9:00 PM ET; Up to $100 Initial Risk Cap)", "",
-             "| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Odds | Stake |",
-             "|---:|---|---|---|---|---|---:|---:|---:|"]
+             "| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |",
+             "|---:|---|---|---|---|---|---:|---:|---:|---:|"]
 
     def wave_rows(rows, start_rank):
         for rank, row in enumerate(rows, start_rank):
@@ -447,7 +464,7 @@ def report(now, legs, missing, bankroll, previous_report=""):
             amount = allocated[id(row)]
             stake_text = f"${amount:.2f}" if amount else "$0.00 (Cap Overflow)"
             yield (f"| #{rank} | {row[2].astimezone(ET):%I:%M %p} | {row[0]} | {row[1]} | {selection(row)} | "
-                   f"{row[5]} | {percent(probability(row), row[6] is None)} | {displayed_price} | "
+                   f"{row[5]} | {percent(probability(row), row[6] is None)} | {edge_text(row)} | {displayed_price} | "
                    f"{stake_text} |")
 
     funded_wave1 = [row for row in wave1 if allocated[id(row)] > 0]
@@ -456,11 +473,12 @@ def report(now, legs, missing, bankroll, previous_report=""):
     lines.extend(["", f"**Wave 1 initial risk** · ${initial_risk:.2f} "
                   f"(${initial_risk - parlay_total:.2f} straights + ${parlay_total:.2f} parlays; cap ${initial_cap:.2f})", "",
                   "## Wave 2 — True Late Window (9:00 PM ET or Later; Play Only If Wave 1 Hits)", "",
-                  "| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Odds | Stake |",
-                  "|---:|---|---|---|---|---|---:|---:|---:|"])
+                  "| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |",
+                  "|---:|---|---|---|---|---|---:|---:|---:|---:|"])
     lines.extend(wave_rows(wave2, len(wave1) + 1))
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
-                  "Wave 2 stakes are conditional $15 suggestions, not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.", ""])
+                  "Wave 2 stakes are conditional $15 suggestions, not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
+                  "NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $15 straight stake. NHL edge is the model's published gap versus break-even in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
     if parlay_stake(core) + parlay_stake(card) > parlay_total:
         lines.extend(["**Parlays not funded: the challenge balance is insufficient.**", ""])
     lines.extend(["## Straight Bets & Exact Stake Sizing", "",
@@ -468,10 +486,12 @@ def report(now, legs, missing, bankroll, previous_report=""):
              "|---|---|---|---|---|---:|---:|"])
     play_rows = []
     for row in active:
-        amount = allocated[id(row)]
+        amount = allocated.get(id(row), 0)
         displayed_price = price_text(row)
         stake_text = f"${amount:.2f}" if amount else "$0.00"
-        if not amount:
+        if not amount and row[5] == "LEAN" and row[2].astimezone(ET).time() < time(21):
+            stake_text += " (LEAN: no Wave 1 straight)"
+        elif not amount:
             stake_text += " (Cap Overflow)"
         play_rows.append((
             row[2],
@@ -515,7 +535,7 @@ def report(now, legs, missing, bankroll, previous_report=""):
                 lines.append(f"| {target}+ legs hit | {hit_probability(combined, target)} |")
         lines.append(f"| All legs hit ({len(combined)} legs) | {hit_probability(combined, len(combined))} |")
 
-    lines.extend(["", "NBA, NHL, and NFL selections require a verified price of -145 or better. Unpriced CBB V16 selections use an estimated -140 and are conditional: verify the exact FanDuel line is available at -145 or better (e.g. -140, not -150) before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
+    lines.extend(["", "NBA, NHL, and NFL selections require a verified price of -145 or better. Unpriced CBB V16 selections use an estimated -140 and are conditional: verify the exact FanDuel line is available at -145 or better (e.g. -140, not -150) before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
     lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
     lines.extend(["", "</details>"])

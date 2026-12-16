@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime
 from unittest.mock import patch
 
-from build_parlay import ET, leg, nhl, report, straight_stakes
+from build_parlay import ET, leg, nhl, ranking, report, straight_stakes
 
 
 class NHLPlayStakesTest(unittest.TestCase):
@@ -21,21 +21,42 @@ class NHLPlayStakesTest(unittest.TestCase):
         }
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), [nhl], [], bankroll)
         self.assertIn("| NHL | EDM @ MTL | Under 6.5 (main total unavailable) | PLAY | -128 | $15.00 |", rendered)
-        self.assertIn("| NHL | EDM @ MTL | Under 6.5 (main total unavailable) | PLAY | 55.2% | -128 | $15.00 |", rendered)
+        self.assertIn("| NHL | EDM @ MTL | Under 6.5 (main total unavailable) | PLAY | 55.2% | Unavailable | -128 | $15.00 |", rendered)
         self.assertIn("**Wave 1 initial risk** · $15.00", rendered)
 
-    def test_nhl_top_play_is_not_promoted_to_top_priority(self):
+    def test_nhl_top_play_and_literal_top_priority_rank_before_play(self):
         csv_data = (
             "date,market,away,home,start_et,line,over_tier,under_tier,"
-            "over_three_way_win_probability,under_three_way_win_probability,over_american,under_american\n"
+            "over_three_way_win_probability,under_three_way_win_probability,over_american,under_american,"
+            "over_model_gap_pp,under_model_gap_pp\n"
             "2026-12-14,fanduel_main,A,B,2026-12-14T19:00:00-05:00,6.5,"
-            "TOP PLAY,PLAY,0.6,0.55,-110,-120\n"
+            "TOP PLAY,PLAY,0.6,0.65,-110,-120,3.797,-1.23\n"
+            "2026-12-14,fanduel_main,C,D,2026-12-14T19:30:00-05:00,5.5,"
+            "PASS,TOP PRIORITY,0.4,0.57,110,-115,,2.14\n"
         ).encode()
         with patch("build_parlay.contents", side_effect=[
                 [{"name": "2026-12-14-1.csv", "path": "archive/slate.csv"}], csv_data]):
             picks = nhl("2026-12-14")
-        self.assertEqual(len(picks), 1)
-        self.assertEqual((picks[0][3], picks[0][5]), ("Under", "PLAY"))
+        self.assertEqual([(p[3], p[5], p[8]) for p in picks],
+                         [("Over", "TOP PLAY", 3.797), ("Under", "PLAY", -1.23),
+                          ("Under", "TOP PRIORITY", 2.14)])
+        self.assertEqual([p[5] for p in sorted(picks, key=ranking)],
+                         ["TOP PLAY", "TOP PRIORITY", "PLAY"])
+        stakes = straight_stakes(picks)
+        self.assertEqual([stakes[id(p)][0] for p in picks], [15, 15, 25])
+        nba = leg("NBA", "X @ Y", datetime(2026, 12, 14, 20, tzinfo=ET),
+                  "Over", 210, "PLAY", .7, -110)
+        bankroll = {
+            "total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
+            "first_goal": 1000, "stretch_goal": 1500,
+        }
+        rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET),
+                          [picks[0], picks[2], nba], [], bankroll)
+        wave1 = rendered.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        self.assertIn("| NHL | A @ B | Over 6.5 (Main) | TOP PLAY | 60.0% | +3.797 pp | -110 | $15.00 |", wave1)
+        self.assertLess(wave1.index("A @ B"), wave1.index("X @ Y"))
+        ticket = rendered.split("## Ticket 1", 1)[1]
+        self.assertIn("| NHL | A @ B |", ticket)
 
 
 if __name__ == "__main__":

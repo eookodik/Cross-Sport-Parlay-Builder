@@ -66,7 +66,7 @@ class ReportTicketsTest(unittest.TestCase):
                      "Over", 210.5, "PLAY", .7, -110)
         text = report(later, [future], [], self.bankroll, previous)
         table = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
-        self.assertIn("| NBA | M @ N | Over 210.5 (main total unavailable) | PLAY | 70.0% | -110 | $15.00 |", table)
+        self.assertIn("| NBA | M @ N | Over 210.5 (main total unavailable) | PLAY | 70.0% | Unavailable | -110 | $15.00 |", table)
         self.assertNotIn("E @ F", table)
         self.assertIn("**Wave 1 initial risk** · $0.00", text)
         self.assertIn("PLAY · STARTED", text)
@@ -122,7 +122,7 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("**Wave 1 initial risk** · $78.00", wave1)
         self.assertNotIn("At @ Nine", wave1)
         self.assertIn("| #6 | 09:00 PM | NBA | At @ Nine", wave2)
-        self.assertIn("| TOP PRIORITY | 95.0% | -110 | $15.00 |", wave2)
+        self.assertIn("| TOP PRIORITY | 95.0% | Unavailable | -110 | $15.00 |", wave2)
         self.assertIn("| #7 | 10:00 PM | NHL | Late @ Game", wave2)
 
     def test_juice_cap_and_unpriced_picks_are_not_on_any_ticket(self):
@@ -148,9 +148,11 @@ class ReportTicketsTest(unittest.TestCase):
         wave = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
         straight = text.split("## Straight Bets", 1)[1].split("## Cross-sport tickets", 1)[0]
         ticket = text.split("## Ticket 1", 1)[1].split("<details>", 1)[0]
-        for section in (wave, straight, ticket):
+        self.assertNotIn("CBB @ Team", wave)
+        for section in (straight, ticket):
             self.assertIn("CBB @ Team", section)
             self.assertIn(flag, section)
+        self.assertIn("$0.00 (LEAN: no Wave 1 straight)", straight)
         self.assertIn(r"**Combined Odds** · +214 (3.14 decimal)\*", ticket)
         self.assertNotIn("Pass (Price unavailable)", text)
 
@@ -184,10 +186,25 @@ class ReportTicketsTest(unittest.TestCase):
         ]
         text = report(self.now, picks, [], self.bankroll)
         wave = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
-        self.assertLess(wave.index("Strong"), wave.index("Large"))
-        self.assertLess(wave.index("Large"), wave.index("Small"))
+        self.assertIn("Strong", wave)
+        self.assertNotIn("Large", wave)
+        self.assertNotIn("Small", wave)
+        reference = text.split("<summary>Full qualifying board", 1)[1]
+        self.assertLess(reference.index("Large"), reference.index("Small"))
         self.assertNotIn("Below", text)
         self.assertIn("Ticket 1 · Primary Cross-Sport Core (2 legs)", text)
+
+    def test_edges_in_both_waves_use_source_units_and_missing_values(self):
+        early = leg("NFL", "Early", self.start, "Over", 40, "TOP PRIORITY", .7, -110, 3.8)
+        late = leg("NHL", "Late", datetime(2026, 12, 14, 21, tzinfo=ET),
+                   "Under", 6.5, "TOP PLAY", .6, -120, 3.797)
+        text = report(self.now, [early, late, self.nba1], [], self.bankroll)
+        wave1 = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        wave2 = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
+        self.assertIn("| Win % | Edge | Odds |", wave1)
+        self.assertIn("| 70.0% | +3.8 pts | -110 | $25.00 |", wave1)
+        self.assertIn("| 70.0% | Unavailable | -110 | $15.00 |", wave1)
+        self.assertIn("| 60.0% | +3.797 pp | -120 | $15.00 |", wave2)
 
 
 if __name__ == "__main__":

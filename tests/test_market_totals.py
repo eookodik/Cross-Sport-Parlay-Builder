@@ -36,8 +36,8 @@ class MarketTotalTest(unittest.TestCase):
         archive = io.BytesIO()
         with ZipFile(archive, "w") as zipped:
             zipped.writestr("daily_market_log.csv",
-                            "tip_et,away,home,fd_api_alt_under_line,fd_api_alt_under_price\n"
-                            "2026-12-14T20:00:00-05:00,ATL,BOS,227.5,-120\n")
+                            "tip_et,away,home,fd_total,four_factors,fd_api_alt_under_line,fd_api_alt_under_price\n"
+                            "2026-12-14T20:00:00-05:00,ATL,BOS,225.5,220.037,227.5,-120\n")
         artifact = {"artifacts": [{"created_at": "2026-12-14T20:00:00Z",
                                    "id": 1, "expired": False}]}
         with patch("build_parlay.contents", return_value=report.encode()), \
@@ -45,6 +45,25 @@ class MarketTotalTest(unittest.TestCase):
             picks = nba("2026-12-14")
         self.assertEqual(selection(picks[0]), "Under 227.5 (+2.0 buy)")
         self.assertEqual(picks[0][7], -120)
+        self.assertEqual(picks[0][8], 7.463)
+
+    def test_nba_does_not_use_mismatched_artifact_projection(self):
+        report = (
+            "# NBA daily picks · 2026-12-14\n## PLAY and STRONG LEAN\n"
+            "- **PLAY** · Hawks @ Celtics Over 207.5 · 60.0%\n"
+            "## Full slate\n| 8:00 PM | Hawks @ Celtics | 210 | 215.0 |\n"
+            "## Suggested daily parlays\n"
+        )
+        archive = io.BytesIO()
+        with ZipFile(archive, "w") as zipped:
+            zipped.writestr("daily_market_log.csv",
+                            "tip_et,away,home,fd_total,four_factors\n"
+                            "2026-12-14T20:00:00-05:00,ATL,BOS,210,216.0\n")
+        artifact = {"artifacts": [{"created_at": "2026-12-14T20:00:00Z", "id": 1, "expired": False}]}
+        with patch("build_parlay.contents", return_value=report.encode()), \
+             patch("build_parlay.api", side_effect=[artifact, archive.getvalue()]):
+            picks = nba("2026-12-14")
+        self.assertIsNone(picks[0][8])
 
     def test_nfl_main_and_nhl_main_are_taken_from_source(self):
         slate = {"games": [{"kickoff": "2026-12-14T20:15:00-05:00", "decision": "PLAY",
