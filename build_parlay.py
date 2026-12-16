@@ -210,7 +210,7 @@ def cbb(day):
         spread = numeric(row.get("spread"))
         if (tier == "LEAN" and (row.get("decision") or "").strip().upper() == "LEAN"
                 and side == "OVER" and edge is not None and 4 < edge
-                and (edge <= 4.3 or math.isclose(edge, 4.3, rel_tol=0, abs_tol=1e-12))
+                and edge <= 5
                 and line is not None and main_total is not None and projection is not None
                 and spread is not None and abs(spread) < 12
                 and math.isclose(main_total - line, 3, rel_tol=0, abs_tol=1e-9)
@@ -574,7 +574,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=()):
         lines.extend(["", "## Not Recommended (Cap Reached)", ""])
         for row in overflow:
             lines.append(f"- {row[2].astimezone(ET):%I:%M %p} ET · {row[0]} · {row[1]} · {selection(row)}")
-    lines.extend(["", "## 3. CBB High-Edge Watchlist (4.0–4.3 pts — Manual Review)", "",
+    lines.extend(["", "## 3. CBB High-Edge Watchlist (4.01–5.00 pts — Manual Review)", "",
                   "| Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |",
                   "|---|---|---|---:|---:|---|"])
     for start, matchup, line, projection, edge in sorted(cbb_watchlist):

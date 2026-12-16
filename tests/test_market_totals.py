@@ -105,10 +105,13 @@ class MarketTotalTest(unittest.TestCase):
         source = (
             "date,start,team_a,team_b,side,line,main_total,total,spread,decision,edge,prob,price\n"
             "2026-12-14,2026-12-14T20:00:00-05:00,Cap,A,OVER,140,143,144.01,5,LEAN,4.01,,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,Limit,B,OVER,140,143,144.3,-11.9,LEAN,4.300000000000011,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,Limit,B,OVER,140,143,145,-11.9,LEAN,5.0,,\n"
             "2026-12-14,2026-12-14T21:00:00-05:00,Boundary,C,OVER,140,143,144,5,STRONG LEAN,4,,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,Above,D,OVER,140,143,144.301,5,LEAN,4.301,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,Exact,L,OVER,140,143,144,5,LEAN,4,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,Middle,D,OVER,140,143,144.301,5,LEAN,4.301,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,Above,J,OVER,140,143,145.001,5,LEAN,5.001,,\n"
             "2026-12-14,2026-12-14T21:00:00-05:00,Spread,E,OVER,140,143,144.2,12,LEAN,4.2,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,NegSpread,K,OVER,140,143,144.9,-12,LEAN,4.9,,\n"
             "2026-12-14,2026-12-14T21:00:00-05:00,Under,F,UNDER,140,143,135.8,5,LEAN,4.2,,\n"
             "2026-12-14,2026-12-14T21:00:00-05:00,NotBuy,G,OVER,140,142,144.2,5,LEAN,4.2,,\n"
             "2026-12-14,2026-12-14T21:00:00-05:00,Mismatch,H,OVER,140,143,144.1,5,LEAN,4.2,,\n"
@@ -116,8 +119,8 @@ class MarketTotalTest(unittest.TestCase):
         ).encode()
         with patch("build_parlay.contents", side_effect=[b"[today](2026-12-14/123/README.md)", source]):
             picks, watchlist = cbb("2026-12-14")
-        self.assertEqual([row[1] for row in watchlist], ["Cap vs A", "Limit vs B"])
-        self.assertFalse(any(row[1] in {"Cap vs A", "Limit vs B"} for row in picks))
+        self.assertEqual([row[1] for row in watchlist], ["Cap vs A", "Limit vs B", "Middle vs D"])
+        self.assertFalse(any(row[1] in {"Cap vs A", "Limit vs B", "Middle vs D"} for row in picks))
         bankroll = {"total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
                     "first_goal": 1000, "stretch_goal": 1500}
         nba_pick = leg("NBA", "X @ Y", datetime(2026, 12, 14, 19, tzinfo=ET),
@@ -127,9 +130,12 @@ class MarketTotalTest(unittest.TestCase):
         other_sections, section = text.split("## 3. CBB High-Edge Watchlist", 1)
         self.assertNotIn("Cap vs A", other_sections)
         self.assertNotIn("Limit vs B", other_sections)
+        self.assertNotIn("Middle vs D", other_sections)
         self.assertIn("| 08:00 PM | Cap vs A | Over 140 | 144.01 | +4.01 pts | $0.00 (Watchlist Only)", section)
-        self.assertIn("| 09:00 PM | Limit vs B | Over 140 | 144.30 | +4.3 pts | $0.00 (Watchlist Only)", section)
+        self.assertIn("| 09:00 PM | Limit vs B | Over 140 | 145.00 | +5 pts | $0.00 (Watchlist Only)", section)
+        self.assertIn("| 09:00 PM | Middle vs D | Over 140 | 144.30 | +4.301 pts | $0.00 (Watchlist Only)", section)
         self.assertNotIn("Boundary", section)
+        self.assertNotIn("Exact", section)
         self.assertNotIn("Above", section)
         self.assertNotIn("Spread", section)
         self.assertNotIn("Under", section)

@@ -48,7 +48,7 @@ No upcoming qualifying legs.
 
 </details>
 
-## 3. CBB High-Edge Watchlist (4.0–4.3 pts — Manual Review)
+## 3. CBB High-Edge Watchlist (4.01–5.00 pts — Manual Review)
 
 | Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |
 |---|---|---|---:|---:|---|
