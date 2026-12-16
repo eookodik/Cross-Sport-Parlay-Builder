@@ -58,6 +58,20 @@ class NHLPlayStakesTest(unittest.TestCase):
         ticket = rendered.split("## Ticket 1", 1)[1]
         self.assertIn("| NHL | A @ B |", ticket)
 
+    def test_nhl_edge_uses_push_adjusted_model_minus_break_even(self):
+        csv_data = (
+            "date,market,away,home,start_et,line,over_tier,under_tier,"
+            "over_three_way_win_probability,under_three_way_win_probability,over_american,under_american,"
+            "p_over,p_under,p_push,over_model_gap_pp,under_model_gap_pp\n"
+            "2026-12-14,fanduel_main,A,B,2026-12-14T19:00:00-05:00,6.5,"
+            "PLAY,PLAY,0.6,0.55,-100,-100,0.6,0.3,0.1,-16.6666667,16.6666667\n"
+        ).encode()
+        with patch("build_parlay.contents", side_effect=[
+                [{"name": "2026-12-14-1.csv", "path": "archive/slate.csv"}], csv_data]):
+            picks = nhl("2026-12-14")
+        self.assertAlmostEqual(picks[0][8], 16.6666667)
+        self.assertAlmostEqual(picks[1][8], -16.6666667)
+
 
 if __name__ == "__main__":
     unittest.main()

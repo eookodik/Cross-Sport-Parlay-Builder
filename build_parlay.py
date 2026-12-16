@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 ET = ZoneInfo("America/New_York")
 BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "TOP PLAY": 0.68, "PLAY": 0.68, "STRONG LEAN": 0.64}
 TIERS = BASELINE_PROBABILITY.keys()
-CBB_ESTIMATED_ODDS = -140
+ESTIMATED_ODDS = -140
 MAX_JUICE = -145
 NFL_RANK = {}
 STAKE_TIERS = (
@@ -133,9 +133,29 @@ def nfl(day):
 
 
 def nba(day):
-    report = contents("NBA", "results/README.md", raw=True).decode()
-    if f"# NBA daily picks · {day}" not in report:
-        raise ValueError("today's published NBA report is missing")
+    for page in range(1, 6):
+        payload = api("NBA", f"actions/artifacts?name=NBA-Model-Reports&per_page=30&page={page}")
+        artifacts = sorted(payload["artifacts"], key=lambda a: (a["created_at"], a["id"]), reverse=True)
+        for artifact in artifacts:
+            if instant(artifact["created_at"]).date().isoformat() < day:
+                raise ValueError("today's NBA pick CSV is missing")
+            if artifact["expired"]:
+                continue
+            archive = api("NBA", f"actions/artifacts/{artifact['id']}/zip", binary=True)
+            with ZipFile(io.BytesIO(archive)) as zipped:
+                report_path = next(name for name in zipped.namelist() if name.split("/")[-1] == "daily_slate.md")
+                report = zipped.read(report_path).decode("utf-8")
+                if f"# NBA daily picks · {day}" not in report:
+                    continue
+                csv_path = next(name for name in zipped.namelist() if name.split("/")[-1] == "daily_market_log.csv")
+                games = [row for row in rows(zipped.read(csv_path))
+                         if instant(row["tip_et"]).date().isoformat() == day]
+            break
+        else:
+            continue
+        break
+    else:
+        raise ValueError("today's NBA pick CSV is missing")
     section = report.split("## PLAY and STRONG LEAN", 1)[1].split("\n## ", 1)[0]
     pattern = r"^- \*\*(TOP PRIORITY|PLAY|STRONG LEAN)\*\* · (.+?) (Over|Under)(?: \(paper\))? ([\d.]+) · ([\d.]+)%"
     picks = re.findall(pattern, section, re.M)
@@ -147,26 +167,6 @@ def nba(day):
         if len(cells) >= 4 and cells[2] not in {"Market Total", "---:", "—", "N/A", ""}:
             market_totals[cells[1]] = numeric(cells[2])
             model_totals[cells[1]] = numeric(cells[3]) if cells[3] != "N/A" else None
-    for page in range(1, 6):
-        payload = api("NBA", f"actions/artifacts?name=NBA-Model-Reports&per_page=30&page={page}")
-        artifacts = sorted(payload["artifacts"], key=lambda a: (a["created_at"], a["id"]), reverse=True)
-        for artifact in artifacts:
-            if instant(artifact["created_at"]).date().isoformat() < day:
-                raise ValueError("today's NBA pick CSV is missing")
-            if artifact["expired"]:
-                continue
-            archive = api("NBA", f"actions/artifacts/{artifact['id']}/zip", binary=True)
-            with ZipFile(io.BytesIO(archive)) as zipped:
-                path = next(name for name in zipped.namelist() if name.split("/")[-1] == "daily_market_log.csv")
-                games = [row for row in rows(zipped.read(path))
-                         if instant(row["tip_et"]).date().isoformat() == day]
-            if games or (not picks and instant(artifact["created_at"]).date().isoformat() == day):
-                break
-        else:
-            continue
-        break
-    else:
-        raise ValueError("today's NBA pick CSV is missing")
     index = {" @ ".join(TEAM_NAMES.get(row[key], row[key]) for key in ("away", "home")): row for row in games}
     result = []
     for tier, matchup, side, line, prob in picks:
@@ -222,6 +222,8 @@ def cbb(day):
             continue
         if side not in {"OVER", "UNDER"} or line is None:
             raise ValueError("qualifying CBB pick has no valid side or line")
+        if tier == "STRONG LEAN" and side == "OVER" and edge is not None and 3.5 <= edge <= 4:
+            tier = "TOP PRIORITY"
         result.append(leg("CBB", f"{row['team_a']} vs {row['team_b']}", instant(row["start"]),
                           side, line, tier, row.get("prob"), row.get("price"),
                           edge, main_total))
@@ -241,9 +243,17 @@ def nhl(day):
         for side in ("over", "under"):
             tier = row[f"{side}_tier"].strip().upper().replace("_", " ")
             if tier in TIERS:
+                win = numeric(row.get(f"p_{side}"))
+                push = numeric(row.get("p_push"))
+                odds = numeric(row.get(f"{side}_american"))
+                edge = numeric(row.get(f"{side}_model_gap_pp"))
+                if (win is not None and push is not None and 0 <= push < 1
+                        and 0 <= win <= 1 - push and odds is not None and abs(odds) >= 100):
+                    implied = -odds / (-odds + 100) if odds < 0 else 100 / (odds + 100)
+                    edge = 100 * (win / (1 - push) - implied)
                 result.append(leg("NHL", f"{row['away']} @ {row['home']}", instant(row["start_et"]), side,
                                   row["line"], tier, row[f"{side}_three_way_win_probability"],
-                                  row[f"{side}_american"], edge=row.get(f"{side}_model_gap_pp"),
+                                  odds, edge=edge,
                                   main_total=row["line"]))
     return result
 
@@ -261,8 +271,8 @@ def probability(row):
 def price(row):
     if row[7] is not None:
         return row[7]
-    if row[0] == "CBB":
-        return CBB_ESTIMATED_ODDS
+    if row[0] in {"CBB", "NBA"}:
+        return ESTIMATED_ODDS
     raise ValueError(f"{row[0]} selection has no verified price")
 
 
@@ -418,8 +428,8 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=()):
                          (row[0], row[1]) in locks]
     candidates = [row for row in candidates if row not in blocked_direction]
     expensive = [row for row in candidates if row[7] is not None and row[7] < MAX_JUICE]
-    unpriced = [row for row in candidates if row[7] is None and row[0] != "CBB"]
-    active = sorted((row for row in candidates if (row[7] is None and row[0] == "CBB")
+    unpriced = [row for row in candidates if row[7] is None and row[0] not in {"CBB", "NBA"}]
+    active = sorted((row for row in candidates if (row[7] is None and row[0] in {"CBB", "NBA"})
                      or (row[7] is not None and row[7] >= MAX_JUICE)),
                     key=ranking)
     started = started_entries(now, previous_report)
@@ -492,7 +502,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=()):
     lines.extend(wave_rows(wave2, len(wave1) + 1))
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
                   "Wave 2 stakes are conditional $15 suggestions, not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
-                  "NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $15 straight stake. NHL edge is the model's published gap versus break-even in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
+                  "NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $15 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
     if parlay_stake(core) + parlay_stake(card) > parlay_total:
         lines.extend(["**Parlays not funded: the challenge balance is insufficient.**", ""])
     lines.extend(["## Straight Bets & Exact Stake Sizing", "",
@@ -549,7 +559,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=()):
                 lines.append(f"| {target}+ legs hit | {hit_probability(combined, target)} |")
         lines.append(f"| All legs hit ({len(combined)} legs) | {hit_probability(combined, len(combined))} |")
 
-    lines.extend(["", "NBA, NHL, and NFL selections require a verified price of -145 or better. Unpriced CBB V16 selections use an estimated -140 and are conditional: verify the exact FanDuel line is available at -145 or better (e.g. -140, not -150) before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
+    lines.extend(["", "NHL and NFL selections require a verified price of -145 or better. Unpriced NBA and CBB selections use an assumed -140, not an actual quote, and are conditional: verify the exact FanDuel line is available at -145 or better (e.g. -140, not -150) before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
     lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
     lines.extend(["", "</details>"])

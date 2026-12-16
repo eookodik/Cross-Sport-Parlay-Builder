@@ -35,6 +35,7 @@ class MarketTotalTest(unittest.TestCase):
         )
         archive = io.BytesIO()
         with ZipFile(archive, "w") as zipped:
+            zipped.writestr("daily_slate.md", report)
             zipped.writestr("daily_market_log.csv",
                             "tip_et,away,home,fd_total,four_factors,fd_api_alt_under_line,fd_api_alt_under_price\n"
                             "2026-12-14T20:00:00-05:00,ATL,BOS,225.5,220.037,227.5,-120\n")
@@ -56,6 +57,7 @@ class MarketTotalTest(unittest.TestCase):
         )
         archive = io.BytesIO()
         with ZipFile(archive, "w") as zipped:
+            zipped.writestr("daily_slate.md", report)
             zipped.writestr("daily_market_log.csv",
                             "tip_et,away,home,fd_total,four_factors\n"
                             "2026-12-14T20:00:00-05:00,ATL,BOS,210,216.0\n")
@@ -64,6 +66,63 @@ class MarketTotalTest(unittest.TestCase):
              patch("build_parlay.api", side_effect=[artifact, archive.getvalue()]):
             picks = nba("2026-12-14")
         self.assertIsNone(picks[0][8])
+
+    def test_nba_uses_artifact_picks_and_conditional_unpriced_lines(self):
+        slate = (
+            "# NBA daily picks · 2026-12-14\n## PLAY and STRONG LEAN\n"
+            "- **STRONG LEAN** · Clippers @ Hornets Over 209.5 · 58.5%\n"
+            "- **STRONG LEAN** · Cavaliers @ Magic Over 214.5 · 60.5%\n"
+            "- **PLAY** · Hawks @ Celtics Over 207.5 · 64.0%\n"
+            "## Full slate\n"
+            "| 7:00 PM | Clippers @ Hornets | 212.5 | 215.9 |\n"
+            "| 7:00 PM | Cavaliers @ Magic | 217.5 | 222.1 |\n"
+            "| 7:00 PM | Hawks @ Celtics | 210.5 | 215.0 |\n"
+            "## Suggested daily parlays\n"
+        )
+        archive = io.BytesIO()
+        with ZipFile(archive, "w") as zipped:
+            zipped.writestr("reports/ppp/daily_slate.md", slate)
+            zipped.writestr("reports/ppp/daily_market_log.csv",
+                            "tip_et,away,home,fd_total,four_factors,fd_api_alt_over_line,fd_api_alt_over_price\n"
+                            "2026-12-14T19:00:00-05:00,LAC,CHA,212.5,215.9,,\n"
+                            "2026-12-14T19:00:00-05:00,CLE,ORL,217.5,222.1,214.5,-145\n"
+                            "2026-12-14T19:00:00-05:00,ATL,BOS,210.5,215.0,207.5,-150\n")
+        artifact = {"artifacts": [{"created_at": "2026-12-14T20:00:00Z", "id": 1, "expired": False}]}
+        with patch("build_parlay.api", side_effect=[artifact, archive.getvalue()]):
+            picks = nba("2026-12-14")
+        self.assertEqual([p[1] for p in picks], ["Clippers @ Hornets", "Cavaliers @ Magic", "Hawks @ Celtics"])
+        bankroll = {"total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
+                    "first_goal": 1000, "stretch_goal": 1500}
+        text = report(datetime(2026, 12, 14, 17, tzinfo=ET), picks, [], bankroll)
+        wave = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        self.assertIn("Clippers @ Hornets", wave)
+        self.assertIn(r"-140\* (Verify FanDuel <= -145)", wave)
+        self.assertIn("Cavaliers @ Magic", wave)
+        self.assertIn("-145", wave)
+        self.assertNotIn("Hawks @ Celtics", wave)
+        self.assertIn("Pass (Juice > -145)", text)
+        self.assertIn("not an actual quote", text)
+
+    def test_cbb_top_priority_edge_bounds_require_qualifying_over(self):
+        source = (
+            "date,start,team_a,team_b,side,line,main_total,decision,edge,prob,price\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Lower,A,OVER,140,143,STRONG LEAN,3.5,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Troy,B,OVER,140,143,STRONG LEAN,3.77,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Upper,C,OVER,140,143,STRONG LEAN,4,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Below,D,OVER,140,143,STRONG LEAN,3.499,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Lean,E,OVER,140,143,LEAN,3.77,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Under,F,UNDER,140,143,STRONG LEAN,3.77,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Pass,G,OVER,140,143,PASS,3.77,,\n"
+        ).encode()
+        with patch("build_parlay.contents", side_effect=[b"[today](2026-12-14/123/README.md)", source]):
+            picks, _ = cbb("2026-12-14")
+        self.assertEqual([row[5] for row in picks], ["TOP PRIORITY"] * 3 + ["STRONG LEAN", "LEAN", "STRONG LEAN"])
+        bankroll = {"total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
+                    "first_goal": 1000, "stretch_goal": 1500}
+        text = report(datetime(2026, 12, 14, 17, tzinfo=ET), [picks[1], picks[3]], [], bankroll)
+        wave = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        self.assertIn("| #1 | 08:00 PM | CBB | Troy vs B |", wave)
+        self.assertIn("$25.00", wave)
 
     def test_nfl_main_and_nhl_main_are_taken_from_source(self):
         slate = {"games": [{"kickoff": "2026-12-14T20:15:00-05:00", "decision": "PLAY",
