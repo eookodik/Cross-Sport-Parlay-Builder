@@ -47,3 +47,9 @@ NBA, NHL, and NFL selections require a verified price of -145 or better. Unprice
 No upcoming qualifying legs.
 
 </details>
+
+## 3. CBB High-Edge Watchlist (4.0–4.3 pts — Manual Review)
+
+| Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |
+|---|---|---|---:|---:|---|
+| — | Today's CBB feed unavailable | — | — | — | $0.00 (Watchlist Only) |

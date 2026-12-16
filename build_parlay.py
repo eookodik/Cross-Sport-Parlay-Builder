@@ -195,7 +195,7 @@ def cbb(day):
     if not pointer:
         raise ValueError("today's published CBB report is missing")
     data = rows(contents("CBB", f"results/{pointer[1]}/v16-shadow-predictions/v16_today.csv", raw=True))
-    result = []
+    result, watchlist = [], []
     for row in data:
         if row["date"] != day:
             continue
@@ -203,15 +203,29 @@ def cbb(day):
                      if (grade := (row.get(field) or "").strip().upper().replace("_", " "))
                      in {"TOP PRIORITY", "PLAY", "STRONG LEAN", "LEAN", "PASS"}), "")
         edge = numeric(row.get("edge"))
+        side = (row.get("side") or "").strip().upper()
+        line = numeric(row.get("line"))
+        main_total = numeric(row.get("main_total"))
+        projection = numeric(row.get("total"))
+        spread = numeric(row.get("spread"))
+        if (tier == "LEAN" and (row.get("decision") or "").strip().upper() == "LEAN"
+                and side == "OVER" and edge is not None and 4 < edge
+                and (edge <= 4.3 or math.isclose(edge, 4.3, rel_tol=0, abs_tol=1e-12))
+                and line is not None and main_total is not None and projection is not None
+                and spread is not None and abs(spread) < 12
+                and math.isclose(main_total - line, 3, rel_tol=0, abs_tol=1e-9)
+                and math.isclose(projection - line, edge, rel_tol=0, abs_tol=1e-9)):
+            watchlist.append((instant(row["start"]), f"{row['team_a']} vs {row['team_b']}",
+                              line, projection, edge))
+            continue
         if tier not in TIERS and not (tier == "LEAN" and edge is not None and edge >= 2.5):
             continue
-        side = (row.get("side") or "").strip().upper()
-        if side not in {"OVER", "UNDER"} or numeric(row.get("line")) is None:
+        if side not in {"OVER", "UNDER"} or line is None:
             raise ValueError("qualifying CBB pick has no valid side or line")
         result.append(leg("CBB", f"{row['team_a']} vs {row['team_b']}", instant(row["start"]),
-                          side, row["line"], tier, row.get("prob"), row.get("price"),
-                          edge, row.get("main_total")))
-    return result
+                          side, line, tier, row.get("prob"), row.get("price"),
+                          edge, main_total))
+    return result, watchlist
 
 
 def nhl(day):
@@ -392,7 +406,7 @@ def under_locks(now, previous_report):
     return locks
 
 
-def report(now, legs, missing, bankroll, previous_report=""):
+def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=()):
     candidates = [row for row in legs if row[2] > now and
                   (row[5] in TIERS or (row[0] == "CBB" and row[5] == "LEAN"
                                        and row[8] is not None and row[8] >= 2.5))]
@@ -560,6 +574,16 @@ def report(now, legs, missing, bankroll, previous_report=""):
         lines.extend(["", "## Not Recommended (Cap Reached)", ""])
         for row in overflow:
             lines.append(f"- {row[2].astimezone(ET):%I:%M %p} ET · {row[0]} · {row[1]} · {selection(row)}")
+    lines.extend(["", "## 3. CBB High-Edge Watchlist (4.0–4.3 pts — Manual Review)", "",
+                  "| Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |",
+                  "|---|---|---|---:|---:|---|"])
+    for start, matchup, line, projection, edge in sorted(cbb_watchlist):
+        started = " · Started" if start <= now else ""
+        lines.append(f"| {start:%I:%M %p} | {matchup} | Over {line:g} | {projection:.2f} | "
+                     f"+{edge:.12g} pts | $0.00 (Watchlist Only){started} — capped > 4.0 pts; review pace/defense before betting |")
+    if not cbb_watchlist:
+        message = "Today's CBB feed unavailable" if "CBB" in missing else "No qualifying watchlist games"
+        lines.append(f"| — | {message} | — | — | — | $0.00 (Watchlist Only) |")
     return "\n".join(lines) + "\n"
 
 
@@ -572,10 +596,15 @@ def main():
         raise SystemExit(f"Could not load bankroll.json: {error}") from None
     now = datetime.now(ET)
     day = now.date().isoformat()
-    legs, missing = [], []
+    legs, missing, cbb_watchlist = [], [], []
     for sport, loader in (("NFL", nfl), ("NBA", nba), ("CBB", cbb), ("NHL", nhl)):
         try:
-            legs.extend(loader(day))
+            loaded = loader(day)
+            if sport == "CBB":
+                picks, cbb_watchlist = loaded
+                legs.extend(picks)
+            else:
+                legs.extend(loaded)
         except (HTTPError, OSError, ValueError, KeyError, IndexError, StopIteration) as error:
             detail = str(error) if isinstance(error, ValueError) and str(error).startswith("GitHub API ") else type(error).__name__
             print(f"{sport} source unavailable ({detail}).")
@@ -585,7 +614,7 @@ def main():
     output = Path("results/README.md")
     output.parent.mkdir(exist_ok=True)
     previous_report = output.read_text(encoding="utf-8") if output.exists() else ""
-    output.write_text(report(datetime.now(ET), legs, missing, bankroll, previous_report), encoding="utf-8")
+    output.write_text(report(datetime.now(ET), legs, missing, bankroll, previous_report, cbb_watchlist), encoding="utf-8")
 
 
 if __name__ == "__main__":
