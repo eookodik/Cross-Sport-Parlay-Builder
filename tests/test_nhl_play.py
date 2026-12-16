@@ -71,6 +71,13 @@ class NHLPlayStakesTest(unittest.TestCase):
             picks = nhl("2026-12-14")
         self.assertAlmostEqual(picks[0][8], 16.6666667)
         self.assertAlmostEqual(picks[1][8], -16.6666667)
+        bankroll = {
+            "total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
+            "first_goal": 1000, "stretch_goal": 1500,
+        }
+        rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), [picks[0]], [], bankroll)
+        wave = rendered.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        self.assertIn("+16.666666666666664 pp", wave)
 
 
 if __name__ == "__main__":

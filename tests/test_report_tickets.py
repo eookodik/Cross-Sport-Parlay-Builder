@@ -1,7 +1,12 @@
+import io
+import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest.mock import patch
+from zipfile import BadZipFile
 
-from build_parlay import ET, leg, report, straight_stakes
+from build_parlay import ET, contents, leg, main, report, straight_stakes
 
 
 class ReportTicketsTest(unittest.TestCase):
@@ -16,6 +21,59 @@ class ReportTicketsTest(unittest.TestCase):
         self.nba2 = leg("NBA", "C @ D", self.start, "Under", 215.5, "PLAY", 0.6, -110)
         self.nhl1 = leg("NHL", "E @ F", self.start, "Under", 6.5, "PLAY", 0.6, -120)
         self.nhl2 = leg("NHL", "G @ H", self.start, "Over", 5.5, "PLAY", 0.55, -110)
+
+    def test_sync_audit_counts_all_ingested_and_warns_on_failure(self):
+        timestamp = datetime(2026, 12, 14, 17, 1, 2, 123456, tzinfo=timezone.utc)
+        reads = {
+            "NBA": [("artifact 123 (2026-12-14T16:00:00Z)/daily_slate.md", timestamp),
+                    ("artifact 123 (2026-12-14T16:00:00Z)/daily_market_log.csv", timestamp)],
+            "CBB": [("results/README.md", timestamp), ("results/today/v16_today.csv", timestamp)],
+            "NHL": [("archive/today.csv", timestamp)],
+        }
+        nba = leg("NBA", "Started", datetime(2026, 12, 14, 16, tzinfo=ET),
+                  "Over", 210, "STRONG LEAN", .6, -110)
+        cbb = leg("CBB", "Priority", self.start, "Over", 140, "TOP PRIORITY", .7, -110)
+        text = report(self.now, [nba, cbb, self.nhl1], ["NFL"], self.bankroll,
+                      cbb_watchlist=[(self.start, "Watch", 140, 144.5, 4.5)], source_reads=reads)
+        date_line, audit = text.splitlines()[2:4]
+        self.assertIn("Updated", date_line)
+        self.assertIn("**Sync Audit**", audit)
+        self.assertIn("NBA (1 STRONG LEAN;", audit)
+        self.assertIn("CBB (1 TOP PRIORITY; 1 watchlist only;", audit)
+        self.assertIn("NHL (1 PLAY;", audit)
+        self.assertIn("NFL (WARNING: source read or parse failed; count unavailable; no file read)", audit)
+        self.assertEqual(audit.count("2026-12-14T17:01:02.123456+00:00"), 5)
+        for path in ("daily_slate.md", "daily_market_log.csv", "results/README.md", "v16_today.csv", "archive/today.csv"):
+            self.assertIn(path, audit)
+        self.assertNotIn("Started", text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0])
+
+    def test_raw_source_read_records_timestamp_only_after_success(self):
+        reads = {}
+        with patch("build_parlay.SOURCE_READS", reads), \
+             patch.dict("os.environ", {"GH_PAT": "test"}), \
+             patch("build_parlay.urlopen", return_value=io.BytesIO(b"data")):
+            before = datetime.now(timezone.utc)
+            self.assertEqual(contents("CBB", "results/README.md", raw=True), b"data")
+            after = datetime.now(timezone.utc)
+        path, timestamp = reads["CBB"][0]
+        self.assertEqual(path, "results/README.md")
+        self.assertLessEqual(before, timestamp)
+        self.assertLessEqual(timestamp, after)
+
+    def test_main_warns_when_source_artifact_cannot_be_parsed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "README.md"
+            with patch.dict("os.environ", {"GH_PAT": "test"}), \
+                 patch("build_parlay.load_bankroll", return_value=self.bankroll), \
+                 patch("build_parlay.Path", return_value=output), \
+                 patch("build_parlay.nfl", return_value=[]), \
+                 patch("build_parlay.nba", side_effect=BadZipFile("invalid artifact")), \
+                 patch("build_parlay.cbb", return_value=([], [])), \
+                 patch("build_parlay.nhl", return_value=[]):
+                main()
+            audit = output.read_text(encoding="utf-8").splitlines()[3]
+        self.assertIn("NBA (WARNING: source read or parse failed; count unavailable", audit)
+        self.assertIn("NFL (0 picks;", audit)
 
     def test_secondary_requires_two_distinct_leftover_legs(self):
         for legs in ([self.nba1, self.nhl1], [self.nba1, self.nba2, self.nhl1]):

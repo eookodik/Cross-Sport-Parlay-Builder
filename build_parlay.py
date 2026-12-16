@@ -5,13 +5,14 @@ import json
 import math
 import os
 import re
-from datetime import datetime, time
+from collections import Counter
+from datetime import datetime, time, timezone
 from decimal import Decimal
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
 ET = ZoneInfo("America/New_York")
@@ -20,6 +21,7 @@ TIERS = BASELINE_PROBABILITY.keys()
 ESTIMATED_ODDS = -140
 MAX_JUICE = -145
 NFL_RANK = {}
+SOURCE_READS = {}
 STAKE_TIERS = (
     (400, {"top_first": 30, "top_other": 25, "strong_lean": 15, "nhl_play": 15, "parlay": 3, "top_parlay": 5}),
     (600, {"top_first": 45, "top_other": 35, "strong_lean": 20, "parlay": 5, "top_parlay": 10}),
@@ -51,16 +53,22 @@ def api(sport, path, *, binary=False):
 
 def contents(sport, path, raw=False):
     accept = "application/vnd.github.raw+json" if raw else "application/vnd.github+json"
-    path = f"contents/{quote(path)}?ref=main"
+    endpoint = f"contents/{quote(path)}?ref=main"
     if raw:
         request = Request(
-            f"https://api.github.com/repos/eookodik/{sport}-Scoring-Model/{path}",
+            f"https://api.github.com/repos/eookodik/{sport}-Scoring-Model/{endpoint}",
             headers={"Accept": accept, "User-Agent": "Cross-Sport-Parlay-Builder"},
         )
         request.add_unredirected_header("Authorization", f"Bearer {os.environ['GH_PAT']}")
         with urlopen(request, timeout=45) as response:
-            return response.read()
-    return api(sport, path)
+            data = response.read()
+        record_source_read(sport, path)
+        return data
+    return api(sport, endpoint)
+
+
+def record_source_read(sport, path):
+    SOURCE_READS.setdefault(sport, []).append((path, datetime.now(timezone.utc)))
 
 
 def rows(data):
@@ -144,11 +152,15 @@ def nba(day):
             archive = api("NBA", f"actions/artifacts/{artifact['id']}/zip", binary=True)
             with ZipFile(io.BytesIO(archive)) as zipped:
                 report_path = next(name for name in zipped.namelist() if name.split("/")[-1] == "daily_slate.md")
-                report = zipped.read(report_path).decode("utf-8")
+                report_data = zipped.read(report_path)
+                record_source_read("NBA", f"artifact {artifact['id']} ({artifact['created_at']})/{report_path}")
+                report = report_data.decode("utf-8")
                 if f"# NBA daily picks · {day}" not in report:
                     continue
                 csv_path = next(name for name in zipped.namelist() if name.split("/")[-1] == "daily_market_log.csv")
-                games = [row for row in rows(zipped.read(csv_path))
+                csv_data = zipped.read(csv_path)
+                record_source_read("NBA", f"artifact {artifact['id']} ({artifact['created_at']})/{csv_path}")
+                games = [row for row in rows(csv_data)
                          if instant(row["tip_et"]).date().isoformat() == day]
             break
         else:
@@ -159,6 +171,8 @@ def nba(day):
     section = report.split("## PLAY and STRONG LEAN", 1)[1].split("\n## ", 1)[0]
     pattern = r"^- \*\*(TOP PRIORITY|PLAY|STRONG LEAN)\*\* · (.+?) (Over|Under)(?: \(paper\))? ([\d.]+) · ([\d.]+)%"
     picks = re.findall(pattern, section, re.M)
+    if len(re.findall(r"^- \*\*(?:TOP PRIORITY|PLAY|STRONG LEAN)\*\*", section, re.M)) != len(picks):
+        raise ValueError("NBA qualifying pick format could not be parsed")
     full_slate = report.split("## Full slate", 1)[1].split("\n## ", 1)[0]
     market_totals = {}
     model_totals = {}
@@ -416,7 +430,24 @@ def under_locks(now, previous_report):
     return locks
 
 
-def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=()):
+def sync_audit(legs, missing, source_reads, cbb_watchlist):
+    entries = []
+    for sport in ("NBA", "NFL", "CBB", "NHL"):
+        files = "; ".join(f"{path} read {when.isoformat(timespec='microseconds')}"
+                          for path, when in source_reads.get(sport, ())) or "no file read"
+        if sport in missing:
+            status = "WARNING: source read or parse failed; count unavailable"
+        else:
+            counts = Counter(row[5] for row in legs if row[0] == sport)
+            tiers = ("TOP PRIORITY", "TOP PLAY", "PLAY", "STRONG LEAN", "LEAN")
+            status = ", ".join(f"{counts[tier]} {tier}" for tier in tiers if counts[tier]) or "0 picks"
+            if sport == "CBB" and cbb_watchlist:
+                status += f"; {len(cbb_watchlist)} watchlist only"
+        entries.append(f"{sport} ({status}; {files})")
+    return "**Sync Audit** (ingested before start/price filters; UTC read times) · " + " | ".join(entries)
+
+
+def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), source_reads=None):
     candidates = [row for row in legs if row[2] > now and
                   (row[5] in TIERS or (row[0] == "CBB" and row[5] == "LEAN"
                                        and row[8] is not None and row[8] >= 2.5))]
@@ -471,7 +502,9 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=()):
     for row in wave2:
         allocated[id(row)] = 15
     lines = ["# Daily Challenge Bet Slip", "",
-             f"**Report date** · {now.date()} · Updated {now:%Y-%m-%d %I:%M %p %Z}",
+             f"**Report date** · {now.date()} · Updated {now:%Y-%m-%d %I:%M %p %Z}<br>",
+             (sync_audit(legs, missing, source_reads, cbb_watchlist) if source_reads is not None
+              else "**Sync Audit** · WARNING: audit data unavailable") + "<br>",
              f"**Total account** · ${bankroll['total_account']:.2f}",
              f"**Safe Reserve** · ${bankroll['safe_reserve']:.2f}",
              f"**Challenge Balance** · ${bankroll['challenge_balance']:.2f}",
@@ -607,6 +640,7 @@ def main():
     now = datetime.now(ET)
     day = now.date().isoformat()
     legs, missing, cbb_watchlist = [], [], []
+    SOURCE_READS.clear()
     for sport, loader in (("NFL", nfl), ("NBA", nba), ("CBB", cbb), ("NHL", nhl)):
         try:
             loaded = loader(day)
@@ -615,7 +649,8 @@ def main():
                 legs.extend(picks)
             else:
                 legs.extend(loaded)
-        except (HTTPError, OSError, ValueError, KeyError, IndexError, StopIteration) as error:
+        except (HTTPError, OSError, ValueError, KeyError, IndexError, StopIteration, TypeError,
+                BadZipFile, csv.Error) as error:
             detail = str(error) if isinstance(error, ValueError) and str(error).startswith("GitHub API ") else type(error).__name__
             print(f"{sport} source unavailable ({detail}).")
             missing.append(sport)
@@ -624,7 +659,8 @@ def main():
     output = Path("results/README.md")
     output.parent.mkdir(exist_ok=True)
     previous_report = output.read_text(encoding="utf-8") if output.exists() else ""
-    output.write_text(report(datetime.now(ET), legs, missing, bankroll, previous_report, cbb_watchlist), encoding="utf-8")
+    output.write_text(report(datetime.now(ET), legs, missing, bankroll, previous_report, cbb_watchlist,
+                             SOURCE_READS), encoding="utf-8")
 
 
 if __name__ == "__main__":

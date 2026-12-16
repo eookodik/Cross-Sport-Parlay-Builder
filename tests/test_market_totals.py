@@ -98,10 +98,24 @@ class MarketTotalTest(unittest.TestCase):
         self.assertIn("Clippers @ Hornets", wave)
         self.assertIn(r"-140\* (Verify FanDuel <= -145)", wave)
         self.assertIn("Cavaliers @ Magic", wave)
+        self.assertIn(r"| STRONG LEAN | 58.5% | +6.4 pts | -140\* (Verify FanDuel <= -145) | $15.00 |", wave)
         self.assertIn("-145", wave)
         self.assertNotIn("Hawks @ Celtics", wave)
         self.assertIn("Pass (Juice > -145)", text)
         self.assertIn("not an actual quote", text)
+
+    def test_nba_reports_unparseable_qualifying_pick(self):
+        slate = ("# NBA daily picks · 2026-12-14\n## PLAY and STRONG LEAN\n"
+                 "- **STRONG LEAN** · unsupported pick format\n## Full slate\n"
+                 "## Suggested daily parlays\n")
+        archive = io.BytesIO()
+        with ZipFile(archive, "w") as zipped:
+            zipped.writestr("daily_slate.md", slate)
+            zipped.writestr("daily_market_log.csv", "tip_et,away,home\n")
+        artifact = {"artifacts": [{"created_at": "2026-12-14T20:00:00Z", "id": 1, "expired": False}]}
+        with patch("build_parlay.api", side_effect=[artifact, archive.getvalue()]):
+            with self.assertRaisesRegex(ValueError, "qualifying pick format"):
+                nba("2026-12-14")
 
     def test_cbb_top_priority_edge_bounds_require_qualifying_over(self):
         source = (
@@ -122,7 +136,7 @@ class MarketTotalTest(unittest.TestCase):
         text = report(datetime(2026, 12, 14, 17, tzinfo=ET), [picks[1], picks[3]], [], bankroll)
         wave = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
         self.assertIn("| #1 | 08:00 PM | CBB | Troy vs B |", wave)
-        self.assertIn("$25.00", wave)
+        self.assertIn(r"| TOP PRIORITY | 68.0%\* | +3.77 pts | -140\* (Verify FanDuel <= -145) | $25.00 |", wave)
 
     def test_nfl_main_and_nhl_main_are_taken_from_source(self):
         slate = {"games": [{"kickoff": "2026-12-14T20:15:00-05:00", "decision": "PLAY",
