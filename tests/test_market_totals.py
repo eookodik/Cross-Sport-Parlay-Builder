@@ -178,8 +178,10 @@ class MarketTotalTest(unittest.TestCase):
         source = (
             "date,start,team_a,team_b,side,line,main_total,total,spread,decision,edge,prob,price\n"
             "2026-12-14,2026-12-14T20:00:00-05:00,Cap,A,OVER,140,143,144.01,5,LEAN,4.01,,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,Limit,B,OVER,140,143,145,-11.9,LEAN,5.0,,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,Boundary,C,OVER,140,143,144,5,STRONG LEAN,4,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Limit,B,OVER,140,143,145,-11.9,LEAN,5.0,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Floor,M,OVER,140,143,144.5,5,LEAN,4.5,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Promote,N,OVER,140,143,144.501,5,LEAN,4.501,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Boundary,C,OVER,140,143,144,5,STRONG LEAN,4,,\n"
             "2026-12-14,2026-12-14T21:00:00-05:00,Exact,L,OVER,140,143,144,5,LEAN,4,,\n"
             "2026-12-14,2026-12-14T21:00:00-05:00,Middle,D,OVER,140,143,144.301,5,LEAN,4.301,,\n"
             "2026-12-14,2026-12-14T21:00:00-05:00,Above,J,OVER,140,143,145.001,5,LEAN,5.001,,\n"
@@ -192,21 +194,33 @@ class MarketTotalTest(unittest.TestCase):
         ).encode()
         with patch("build_parlay.contents", side_effect=[b"[today](2026-12-14/123/README.md)", source]):
             picks, watchlist = cbb("2026-12-14")
-        self.assertEqual([row[1] for row in watchlist], ["Cap vs A", "Limit vs B", "Middle vs D"])
-        self.assertFalse(any(row[1] in {"Cap vs A", "Limit vs B", "Middle vs D"} for row in picks))
+        self.assertEqual([row[1] for row in watchlist], ["Cap vs A", "Floor vs M", "Middle vs D"])
+        self.assertFalse(any(row[1] in {"Cap vs A", "Floor vs M", "Middle vs D"} for row in picks))
+        self.assertEqual({row[1]: row[5] for row in picks if row[1] in {"Limit vs B", "Promote vs N"}},
+                         {"Limit vs B": "STRONG LEAN", "Promote vs N": "STRONG LEAN"})
+        for name in ("NegSpread vs K", "Above vs J", "NotBuy vs G", "Mismatch vs H"):
+            self.assertEqual(next(row[5] for row in picks if row[1] == name), "LEAN")
         bankroll = {"total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
                     "first_goal": 1000, "stretch_goal": 1500}
         nba_pick = leg("NBA", "X @ Y", datetime(2026, 12, 14, 19, tzinfo=ET),
                        "Over", 210, "PLAY", .7, -110)
-        text = report(datetime(2026, 12, 14, 17, tzinfo=ET), picks + [nba_pick], [], bankroll,
+        promoted = [row for row in picks if row[1] in {"Boundary vs C", "Limit vs B"}]
+        text = report(datetime(2026, 12, 14, 17, tzinfo=ET), promoted + [nba_pick], [], bankroll,
                       cbb_watchlist=watchlist)
         other_sections, section = text.split("## 3. CBB High-Edge Watchlist", 1)
         self.assertNotIn("Cap vs A", other_sections)
-        self.assertNotIn("Limit vs B", other_sections)
+        self.assertNotIn("Floor vs M", other_sections)
         self.assertNotIn("Middle vs D", other_sections)
         self.assertIn("| 08:00 PM | Cap vs A | Over 140 | 144.01 | +4.01 pts | $0.00 (Watchlist Only)", section)
-        self.assertIn("| 09:00 PM | Limit vs B | Over 140 | 145.00 | +5 pts | $0.00 (Watchlist Only)", section)
+        self.assertIn("| 08:00 PM | Floor vs M | Over 140 | 144.50 | +4.5 pts | $0.00 (Watchlist Only)", section)
         self.assertIn("| 09:00 PM | Middle vs D | Over 140 | 144.30 | +4.301 pts | $0.00 (Watchlist Only)", section)
+        wave = other_sections.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        self.assertLess(wave.index("Boundary vs C"), wave.index("Limit vs B"))
+        self.assertRegex(wave, r"Limit vs B \|.*STRONG LEAN.*\$15\.00")
+        ticket_text = report(datetime(2026, 12, 14, 17, tzinfo=ET),
+                             [next(row for row in promoted if row[1] == "Limit vs B"), nba_pick], [], bankroll)
+        ticket = ticket_text.split("## Ticket 1", 1)[1].split("## Ticket 2", 1)[0]
+        self.assertIn("Limit vs B", ticket)
         self.assertNotIn("Boundary", section)
         self.assertNotIn("Exact", section)
         self.assertNotIn("Above", section)

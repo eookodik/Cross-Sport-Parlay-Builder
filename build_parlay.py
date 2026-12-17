@@ -230,9 +230,11 @@ def cbb(day):
                 and spread is not None and abs(spread) < 12
                 and math.isclose(main_total - line, 3, rel_tol=0, abs_tol=1e-9)
                 and math.isclose(projection - line, edge, rel_tol=0, abs_tol=1e-9)):
-            watchlist.append((instant(row["start"]), f"{row['team_a']} vs {row['team_b']}",
-                              line, projection, edge))
-            continue
+            if edge <= 4.5:
+                watchlist.append((instant(row["start"]), f"{row['team_a']} vs {row['team_b']}",
+                                  line, projection, edge))
+                continue
+            tier = "STRONG LEAN"
         if tier not in TIERS and not (tier == "LEAN" and edge is not None and edge >= 2.5):
             continue
         if side not in {"OVER", "UNDER"} or line is None:
@@ -633,13 +635,13 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
         for (sport, matchup), selected in sorted(locks.items()):
             lines.append(f"| {sport} | {matchup} | {selected} |")
         lines.extend(["", "</details>"])
-    lines.extend(["", "## 3. CBB High-Edge Watchlist (4.01–5.00 pts — Manual Review)", "",
+    lines.extend(["", "## 3. CBB High-Edge Watchlist (4.00 < edge <= 4.50 pts — Manual Review)", "",
                   "| Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |",
                   "|---|---|---|---:|---:|---|"])
     for start, matchup, line, projection, edge in sorted(cbb_watchlist):
         started = " · Started" if start <= now else ""
         lines.append(f"| {start:%I:%M %p} | {matchup} | Over {line:g} | {projection:.2f} | "
-                     f"+{edge:.12g} pts | $0.00 (Watchlist Only){started} — capped > 4.0 pts; review pace/defense before betting |")
+                     f"+{edge:.12g} pts | $0.00 (Watchlist Only){started} — review pace/defense before betting |")
     if not cbb_watchlist:
         message = "Today's CBB feed unavailable" if "CBB" in missing else "No qualifying watchlist games"
         lines.append(f"| — | {message} | — | — | — | $0.00 (Watchlist Only) |")
