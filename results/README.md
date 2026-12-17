@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-16 · Updated 2026-12-16 07:13 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (2 STRONG LEAN; artifact 17064065158 (2026-12-16T23:59:40Z)/reports/ppp/daily_slate.md read 2026-12-17T00:13:54.240197+00:00; artifact 17064065158 (2026-12-16T23:59:40Z)/reports/ppp/daily_market_log.csv read 2026-12-17T00:13:54.240302+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-17T00:13:52.813184+00:00; results/README.md read 2026-12-17T00:13:53.013299+00:00) | CBB (1 TOP PRIORITY, 3 STRONG LEAN, 6 LEAN; 1 watchlist only; results/README.md read 2026-12-17T00:13:54.411069+00:00; results/2026-12-16/49908997279/v16-shadow-predictions/v16_today.csv read 2026-12-17T00:13:54.609573+00:00) | NHL (1 PLAY; archive/2026-12-16-49936134384.csv read 2026-12-17T00:13:55.066929+00:00)<br>
+**Report date** · 2026-12-17 · Updated 2026-12-17 11:57 AM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17136256035 (2026-12-17T15:59:03Z)/reports/ppp/daily_slate.md read 2026-12-17T16:57:02.404948+00:00; artifact 17136256035 (2026-12-17T15:59:03Z)/reports/ppp/daily_market_log.csv read 2026-12-17T16:57:02.405022+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-17T16:57:01.071644+00:00; results/README.md read 2026-12-17T16:57:01.295428+00:00) | CBB (2 STRONG LEAN, 2 LEAN; 1 watchlist only; results/README.md read 2026-12-17T16:57:02.585039+00:00; results/2026-12-17/50090716610/v16-shadow-predictions/v16_today.csv read 2026-12-17T16:57:02.775859+00:00) | NHL (3 PLAY; archive/2026-12-17-50095368733.csv read 2026-12-17T16:57:03.218612+00:00)<br>
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -13,16 +13,18 @@
 
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
-| #1 | 07:30 PM | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | 54.7% | -1.632765118128754 pp | -128 | $15.00 |
-| #2 | 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 130.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.023626652122431 pts | -140\* (Verify FanDuel >= -170) | $15.00 |
+| #1 | 07:00 PM | NHL | SEA @ CBJ | Under 6.5 (Main) | PLAY | 54.5% | +4.161470199925077 pp | -115 | $15.00 |
+| #2 | 07:00 PM | NHL | LAK @ PIT | Under 6.5 (Main) | PLAY | 54.2% | +0.5022986627839732 pp | -122 | $15.00 |
+| #3 | 07:30 PM | NHL | TOR @ NJD | Under 6.5 (Main) | PLAY | 54.0% | -0.7961330968665137 pp | -124 | $15.00 |
+| #4 | 07:30 PM | CBB | UAB Blazers vs Middle Tennessee Blue Raiders | Over 146.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.4452264791564744 pts | -140\* (Verify FanDuel >= -170) | $15.00 |
 
-**Wave 1 initial risk** · $33.00 ($30.00 straights + $3.00 parlays; cap $100.00)
+**Wave 1 initial risk** · $66.00 ($60.00 straights + $6.00 parlays; cap $100.00)
 
 ## Wave 2 — True Late Window (9:00 PM ET or Later; Play Only If Wave 1 Hits)
 
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
-| #3 | 09:30 PM | NBA | Lakers @ Timberwolves | Over 220.5 (-3.0 buy) | STRONG LEAN | 57.7% | +5.894 pts | -156 | $15.00 |
+| #5 | 09:00 PM | CBB | UC Davis Aggies vs Idaho State Bengals | Over 142.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.1421929930399983 pts | -140\* (Verify FanDuel >= -170) | $15.00 |
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
 
@@ -33,33 +35,51 @@ NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its ex
 
 | Tip-off (America/New_York) | Sport | Matchup | Selection | Decision | Odds | Dollar Stake |
 |---|---|---|---|---|---:|---:|
-| 06:00 PM ET | CBB | Columbia Lions vs Norfolk State Spartans | Over 140.5 (-3.0 buy) | STRONG LEAN · STARTED | -140\* (Verify FanDuel <= -145) | $15.00 |
-| 06:30 PM ET | CBB | Temple Owls vs Dartmouth Big Green | Over 145.5 (-3.0 buy) | LEAN · STARTED | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
-| 07:00 PM ET | CBB | Bowling Green Falcons vs Miami (OH) RedHawks | Over 153.5 (-3.0 buy) | LEAN · STARTED | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
-| 07:00 PM ET | CBB | Elon Phoenix vs Longwood Lancers | Over 152.5 (-3.0 buy) | STRONG LEAN · STARTED | -140\* (Verify FanDuel <= -145) | $15.00 |
-| 07:00 PM ET | CBB | James Madison Dukes vs Georgia State Panthers | Over 145.5 (-3.0 buy) | LEAN · STARTED | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
-| 07:00 PM ET | CBB | Queens University Royals vs UNC Asheville Bulldogs | Over 162.5 (-3.0 buy) | LEAN · STARTED | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
-| 07:00 PM ET | CBB | South Florida Bulls vs Alabama Crimson Tide | Over 173.5 (-3.0 buy) | TOP PRIORITY · STARTED | -140\* (Verify FanDuel <= -145) | $25.00 |
-| 07:00 PM ET | CBB | West Florida Argonauts vs Alabama State Hornets | Over 135.5 (-3.0 buy) | LEAN · STARTED | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
-| 07:30 PM ET | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | -128 | $15.00 |
-| 08:00 PM ET | CBB | Arkansas State Red Wolves vs South Alabama Jaguars | Over 155.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel >= -170) | $0.00 (LEAN: no Wave 1 straight) |
-| 08:30 PM ET | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 130.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel >= -170) | $15.00 |
-| 09:30 PM ET | NBA | Lakers @ Timberwolves | Over 220.5 (-3.0 buy) | STRONG LEAN | -156 | $15.00 |
+| 06:00 PM ET | CBB | Murray State Racers vs Illinois State Redbirds | Over 150.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel >= -170) | $0.00 (LEAN: no Wave 1 straight) |
+| 07:00 PM ET | NHL | LAK @ PIT | Under 6.5 (Main) | PLAY | -122 | $15.00 |
+| 07:00 PM ET | NHL | SEA @ CBJ | Under 6.5 (Main) | PLAY | -115 | $15.00 |
+| 07:30 PM ET | CBB | UAB Blazers vs Middle Tennessee Blue Raiders | Over 146.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel >= -170) | $15.00 |
+| 07:30 PM ET | NHL | TOR @ NJD | Under 6.5 (Main) | PLAY | -124 | $15.00 |
+| 08:30 PM ET | CBB | Houston Christian Huskies vs Nicholls Colonels | Over 141.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel >= -170) | $0.00 (LEAN: no Wave 1 straight) |
+| 09:00 PM ET | CBB | UC Davis Aggies vs Idaho State Bengals | Over 142.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel >= -170) | $15.00 |
 
-## Cross-sport tickets · 2026-12-16
+## Cross-sport tickets · 2026-12-17
 
-## Ticket 1 · Primary Cross-Sport Core (3 legs)
+## Ticket 1 · Primary Cross-Sport Core (2 legs)
 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
-| 07:30 PM | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | 54.7% | -128 |
-| 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 130.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
-| 09:30 PM | NBA | Lakers @ Timberwolves | Over 220.5 (-3.0 buy) | STRONG LEAN | 57.7% | -156 |
+| 07:00 PM | NHL | SEA @ CBJ | Under 6.5 (Main) | PLAY | 54.5% | -115 |
+| 07:30 PM | CBB | UAB Blazers vs Middle Tennessee Blue Raiders | Over 146.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
 
-**Combined Odds** · +401 (5.01 decimal)\*
+**Combined Odds** · +220 (3.20 decimal)\*
 **Parlay Stake** · $3.00
 
-**All-Legs Hit Probability** · 20.2130%\*
+**All-Legs Hit Probability** · 34.8618%\*
+
+## Ticket 2 · Zero-Overlap Secondary Card (2 legs)
+
+| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
+|---|---|---|---|---|---:|---:|
+| 07:00 PM | NHL | LAK @ PIT | Under 6.5 (Main) | PLAY | 54.2% | -122 |
+| 09:00 PM | CBB | UC Davis Aggies vs Idaho State Bengals | Over 142.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
+
+**Combined Odds** · +212 (3.12 decimal)\*
+**Parlay Stake** · $3.00
+
+**All-Legs Hit Probability** · 34.6665%\*
+
+## Combined Ladder Reference
+
+**Combined Odds** · +900 (10.00 decimal)\*
+
+### Hit Probability Breakdown
+
+| Outcome | Probability |
+|---|---:|
+| 3+ legs hit | 46.0088%\* |
+| 4+ legs hit | 12.0854%\* |
+| All legs hit (4 legs) | 12.0854%\* |
 
 CBB and NBA three-point buy-down alternate totals require a price of -170 or better; all other selections require -145 or better. Unpriced NBA and CBB selections use an assumed -140, not an actual quote: verify the exact FanDuel line and its applicable price limit before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.
 
@@ -68,10 +88,24 @@ CBB and NBA three-point buy-down alternate totals require a price of -170 or bet
 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
-| 07:30 PM | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | 54.7% | -128 |
-| 08:00 PM | CBB | Arkansas State Red Wolves vs South Alabama Jaguars | Over 155.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
-| 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 130.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
-| 09:30 PM | NBA | Lakers @ Timberwolves | Over 220.5 (-3.0 buy) | STRONG LEAN | 57.7% | -156 |
+| 06:00 PM | CBB | Murray State Racers vs Illinois State Redbirds | Over 150.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
+| 07:00 PM | NHL | SEA @ CBJ | Under 6.5 (Main) | PLAY | 54.5% | -115 |
+| 07:00 PM | NHL | LAK @ PIT | Under 6.5 (Main) | PLAY | 54.2% | -122 |
+| 07:30 PM | NHL | TOR @ NJD | Under 6.5 (Main) | PLAY | 54.0% | -124 |
+| 07:30 PM | CBB | UAB Blazers vs Middle Tennessee Blue Raiders | Over 146.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
+| 08:30 PM | CBB | Houston Christian Huskies vs Nicholls Colonels | Over 141.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
+| 09:00 PM | CBB | UC Davis Aggies vs Idaho State Bengals | Over 142.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
+
+</details>
+
+<details>
+<summary>Under direction locks for this report date</summary>
+
+| Sport | Matchup | Original Under |
+|---|---|---|
+| NHL | LAK @ PIT | Under 6.5 (Main) |
+| NHL | SEA @ CBJ | Under 6.5 (Main) |
+| NHL | TOR @ NJD | Under 6.5 (Main) |
 
 </details>
 
@@ -79,4 +113,4 @@ CBB and NBA three-point buy-down alternate totals require a price of -170 or bet
 
 | Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |
 |---|---|---|---:|---:|---|
-| 06:30 PM | Penn State Nittany Lions vs UT Martin Skyhawks | Over 144.5 | 148.95 | +4.44772874854 pts | $0.00 (Watchlist Only) · Started — capped > 4.0 pts; review pace/defense before betting |
+| 08:00 PM | North Dakota Fighting Hawks vs Green Bay Phoenix | Over 145.5 | 150.17 | +4.67227524527 pts | $0.00 (Watchlist Only) — capped > 4.0 pts; review pace/defense before betting |
