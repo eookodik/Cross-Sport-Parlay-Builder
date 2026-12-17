@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-17 · Updated 2026-12-17 12:49 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17136256035 (2026-12-17T15:59:03Z)/reports/ppp/daily_slate.md read 2026-12-17T17:49:39.178740+00:00; artifact 17136256035 (2026-12-17T15:59:03Z)/reports/ppp/daily_market_log.csv read 2026-12-17T17:49:39.178798+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-17T17:49:37.636411+00:00; results/README.md read 2026-12-17T17:49:37.906535+00:00) | CBB (2 STRONG LEAN, 2 LEAN; 1 watchlist only; results/README.md read 2026-12-17T17:49:39.473828+00:00; results/2026-12-17/50090716610/v16-shadow-predictions/v16_today.csv read 2026-12-17T17:49:39.751215+00:00) | NHL (3 PLAY; archive/2026-12-17-50114081876.csv read 2026-12-17T17:49:40.427423+00:00)<br>
+**Report date** · 2026-12-17 · Updated 2026-12-17 04:51 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17136256035 (2026-12-17T15:59:03Z)/reports/ppp/daily_slate.md read 2026-12-17T21:51:47.642338+00:00; artifact 17136256035 (2026-12-17T15:59:03Z)/reports/ppp/daily_market_log.csv read 2026-12-17T21:51:47.642392+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-17T21:51:46.242541+00:00; results/README.md read 2026-12-17T21:51:46.465893+00:00) | CBB (1 STRONG LEAN, 2 LEAN; 1 watchlist only; results/README.md read 2026-12-17T21:51:47.858986+00:00; results/2026-12-17/50161396130/v16-shadow-predictions/v16_today.csv read 2026-12-17T21:51:48.061091+00:00) | NHL (3 PLAY; archive/2026-12-17-50114081876.csv read 2026-12-17T21:51:48.529922+00:00)<br>
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -24,7 +24,6 @@
 
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
-| #5 | 09:00 PM | CBB | UC Davis Aggies vs Idaho State Bengals | Over 142.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.1421929930399983 pts | -140\* (Verify FanDuel >= -170) | $15.00 |
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
 
@@ -40,8 +39,7 @@ NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its ex
 | 07:00 PM ET | NHL | SEA @ CBJ | Under 6.5 (Main) | PLAY | -115 | $15.00 |
 | 07:30 PM ET | CBB | UAB Blazers vs Middle Tennessee Blue Raiders | Over 146.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel >= -170) | $15.00 |
 | 07:30 PM ET | NHL | TOR @ NJD | Under 6.5 (Main) | PLAY | -124 | $15.00 |
-| 08:30 PM ET | CBB | Houston Christian Huskies vs Nicholls Colonels | Over 141.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel >= -170) | $0.00 (LEAN: no Wave 1 straight) |
-| 09:00 PM ET | CBB | UC Davis Aggies vs Idaho State Bengals | Over 142.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel >= -170) | $15.00 |
+| 08:30 PM ET | CBB | Houston Christian Huskies vs Nicholls Colonels | Over 140.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel >= -170) | $0.00 (LEAN: no Wave 1 straight) |
 
 ## Cross-sport tickets · 2026-12-17
 
@@ -62,7 +60,7 @@ NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its ex
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
 | 07:00 PM | NHL | LAK @ PIT | Under 6.5 (Main) | PLAY | 54.2% | -122 |
-| 09:00 PM | CBB | UC Davis Aggies vs Idaho State Bengals | Over 142.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
+| 08:30 PM | CBB | Houston Christian Huskies vs Nicholls Colonels | Over 140.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
 
 **Combined Odds** · +212 (3.12 decimal)\*
 **Parlay Stake** · $3.00
@@ -93,8 +91,7 @@ CBB and NBA three-point buy-down alternate totals require a price of -170 or bet
 | 07:00 PM | NHL | LAK @ PIT | Under 6.5 (Main) | PLAY | 54.2% | -122 |
 | 07:30 PM | NHL | TOR @ NJD | Under 6.5 (Main) | PLAY | 54.0% | -124 |
 | 07:30 PM | CBB | UAB Blazers vs Middle Tennessee Blue Raiders | Over 146.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
-| 08:30 PM | CBB | Houston Christian Huskies vs Nicholls Colonels | Over 141.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
-| 09:00 PM | CBB | UC Davis Aggies vs Idaho State Bengals | Over 142.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
+| 08:30 PM | CBB | Houston Christian Huskies vs Nicholls Colonels | Over 140.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
 
 </details>
 
