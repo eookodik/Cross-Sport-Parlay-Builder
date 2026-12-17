@@ -66,6 +66,7 @@ class ReportTicketsTest(unittest.TestCase):
             with patch.dict("os.environ", {"GH_PAT": "test"}), \
                  patch("build_parlay.load_bankroll", return_value=self.bankroll), \
                  patch("build_parlay.Path", return_value=output), \
+                 patch("build_parlay.update_snapshot"), \
                  patch("build_parlay.nfl", return_value=[]), \
                  patch("build_parlay.nba", side_effect=BadZipFile("invalid artifact")), \
                  patch("build_parlay.cbb", return_value=([], [])), \

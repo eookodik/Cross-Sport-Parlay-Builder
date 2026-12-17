@@ -15,6 +15,8 @@ from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
+from picks_tracker import update_snapshot
+
 ET = ZoneInfo("America/New_York")
 BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "TOP PLAY": 0.68, "PLAY": 0.68, "STRONG LEAN": 0.64}
 TIERS = BASELINE_PROBABILITY.keys()
@@ -456,7 +458,8 @@ def sync_audit(legs, missing, source_reads, cbb_watchlist):
     return "**Sync Audit** (ingested before start/price filters; UTC read times) · " + " | ".join(entries)
 
 
-def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), source_reads=None):
+def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), source_reads=None,
+           snapshot=None):
     candidates = [row for row in legs if row[2] > now and
                   (row[5] in TIERS or (row[0] == "CBB" and row[5] == "LEAN"
                                        and row[8] is not None and row[8] >= 2.5))]
@@ -510,6 +513,9 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
             initial_risk += amount
     for row in wave2:
         allocated[id(row)] = 15
+    if snapshot is not None:
+        snapshot.update(active=active, allocated=allocated,
+                        parlays=[(1, core, core_stake), (2, card, card_stake)])
     lines = ["# Daily Challenge Bet Slip", "",
              f"**Report date** · {now.date()} · Updated {now:%Y-%m-%d %I:%M %p %Z}<br>",
              (sync_audit(legs, missing, source_reads, cbb_watchlist) if source_reads is not None
@@ -671,8 +677,12 @@ def main():
     output = Path("results/README.md")
     output.parent.mkdir(exist_ok=True)
     previous_report = output.read_text(encoding="utf-8") if output.exists() else ""
-    output.write_text(report(datetime.now(ET), legs, missing, bankroll, previous_report, cbb_watchlist,
-                             SOURCE_READS), encoding="utf-8")
+    now = datetime.now(ET)
+    snapshot = {}
+    text = report(now, legs, missing, bankroll, previous_report, cbb_watchlist,
+                  SOURCE_READS, snapshot)
+    update_snapshot(now, snapshot, missing)
+    output.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
