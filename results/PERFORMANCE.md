@@ -1,5 +1,7 @@
 # Performance
 
+**Last grading run** · 2026-12-17 10:11 AM EST
+
 Era: **v2_live_rules** (December 16, 2026 onward).
 Recommendations, not confirmed placed bets; Wave 2 stakes are conditional. Historical reconstructed snapshots are not verified final pregame records. Estimated -140 prices and parlays containing them produce estimated profits. One unit is $15. Win rates exclude pushes.
 
