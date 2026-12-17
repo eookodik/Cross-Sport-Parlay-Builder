@@ -1,14 +1,19 @@
 """Grade saved recommendations against ESPN final scores and publish performance."""
+import csv
+import io
 import json
+import os
+import re
 import sys
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
+from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
-from picks_tracker import LOG, load_log, normalize, save_log, teams
+from picks_tracker import LOG, game_id, load_log, normalize, save_log, teams
 
 ET = ZoneInfo("America/New_York")
 PERFORMANCE = Path("results/PERFORMANCE.md")
@@ -17,6 +22,199 @@ SPORT_PATHS = {"NBA": "basketball/nba", "CBB": "basketball/mens-college-basketba
 SPORT_URLS = {"NBA": "nba", "CBB": "mens-college-basketball", "NHL": "nhl", "NFL": "nfl"}
 UNIT = Decimal("15")
 CENT = Decimal(".01")
+BASELINE = "2026-12-16"
+UPSTREAM_LOG = Path("data/upstream_picks_log.json")
+QUALIFYING = {"TOP PRIORITY", "TOP PLAY", "PLAY", "STRONG LEAN"}
+
+
+def github(sport, path, *, binary=False):
+    token = os.environ.get("GH_PAT")
+    if not token:
+        raise ValueError("GH_PAT is required to read upstream repositories")
+    request = Request(
+        f"https://api.github.com/repos/eookodik/{sport}-Scoring-Model/{path}",
+        headers={"Accept": "application/vnd.github+json",
+                 "X-GitHub-Api-Version": "2022-11-28",
+                 "User-Agent": "Cross-Sport-Parlay-Builder"})
+    request.add_unredirected_header("Authorization", f"Bearer {token}")
+    with urlopen(request, timeout=60) as response:
+        payload = response.read()
+    return payload if binary else json.loads(payload)
+
+
+def github_file(sport, path, ref="main"):
+    import base64
+    result = github(sport, f"contents/{quote(path)}?{urlencode({'ref': ref})}")
+    if result.get("encoding") != "base64" or "content" not in result:
+        raise ValueError(f"{sport} {path}: missing GitHub file content")
+    return base64.b64decode(result["content"]).decode("utf-8-sig")
+
+
+def csv_rows(text):
+    return list(csv.DictReader(io.StringIO(text)))
+
+
+def timestamp(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(ET)
+
+
+def upstream_pick(sport, matchup, start, published, tier, side, line, source, espn_id=""):
+    start, published = timestamp(start), timestamp(published)
+    day = start.date().isoformat()
+    if day < BASELINE or published >= start:
+        return None
+    tier = (tier or "").strip().upper().replace("_", " ")
+    side = (side or "").strip().title()
+    if tier in QUALIFYING and (side not in {"Over", "Under"} or not line):
+        raise ValueError(f"Invalid qualifying upstream pick: {sport} {matchup}")
+    if tier in QUALIFYING:
+        total = Decimal(str(line))
+        if not total.is_finite():
+            raise ValueError(f"Invalid upstream total: {sport} {matchup}")
+    return {"date": day, "game_id": game_id(sport, matchup), "sport": sport,
+            "matchup": matchup, "start_et": start.isoformat(), "published": published.isoformat(),
+            "tier": tier, "side": side, "line": str(line or ""), "source": source,
+            "espn_id": str(espn_id or ""), "result": "", "score": "", "score_source": ""}
+
+
+def tree_paths(sport):
+    tree = github(sport, "git/trees/main?recursive=1")
+    if tree.get("truncated"):
+        raise ValueError(f"{sport} repository tree is truncated")
+    return [entry["path"] for entry in tree["tree"] if entry["type"] == "blob"]
+
+
+def upstream_cbb():
+    paths = [path for path in tree_paths("CBB")
+             if re.fullmatch(r"results/\d{4}-\d\d-\d\d/\d+/v16-shadow-predictions/v16_today\.csv", path)
+             and path.split("/")[1] >= "2026-12-15"]
+    for path in sorted(paths):
+        for row in csv_rows(github_file("CBB", path)):
+            yield upstream_pick("CBB", f"{row['team_a']} vs {row['team_b']}", row["start"],
+                                row["issued"], row.get("decision"), row.get("side"),
+                                row.get("line"), path, row.get("game"))
+
+
+def upstream_nhl():
+    paths = [path for path in tree_paths("NHL")
+             if re.fullmatch(r"archive/\d{4}-\d\d-\d\d-\d+\.csv", path)
+             and path[8:18] >= "2026-12-15"]
+    for path in sorted(paths):
+        for row in csv_rows(github_file("NHL", path)):
+            if row["market"] != "fanduel_main":
+                continue
+            for side in ("over", "under"):
+                yield upstream_pick("NHL", f"{row['away']} @ {row['home']}", row["start_et"],
+                                    row["forecast_at_utc"], row.get(f"{side}_tier"), side,
+                                    row.get("line"), path)
+
+
+def upstream_nfl():
+    page = 1
+    while True:
+        params = urlencode({"path": "results/nfl_slate.json", "per_page": 100, "page": page})
+        commits = github("NFL", f"commits?{params}")
+        if not commits:
+            break
+        for commit in commits:
+            slate = json.loads(github_file("NFL", "results/nfl_slate.json", commit["sha"]))
+            published = commit["commit"]["committer"]["date"]
+            for row in slate["games"]:
+                yield upstream_pick("NFL", row["matchup"], row["kickoff"], published,
+                                    row.get("decision"), "Over",
+                                    row.get("buy_down_over") or row.get("fd_main"),
+                                    f"results/nfl_slate.json@{commit['sha']}")
+        page += 1
+
+
+def upstream_nba():
+    from build_parlay import TEAM_NAMES
+    page = 1
+    while True:
+        artifacts = github("NBA", f"actions/artifacts?name=NBA-Model-Reports&per_page=100&page={page}")["artifacts"]
+        if not artifacts:
+            break
+        for artifact in artifacts:
+            if timestamp(artifact["created_at"]).date().isoformat() < "2026-12-15":
+                continue
+            if artifact["expired"]:
+                raise ValueError(f"NBA artifact {artifact['id']} expired; historical coverage is incomplete")
+            data = github("NBA", f"actions/artifacts/{artifact['id']}/zip", binary=True)
+            with ZipFile(io.BytesIO(data)) as archive:
+                slate = next(name for name in archive.namelist() if name.endswith("/daily_slate.md"))
+                market = next(name for name in archive.namelist() if name.endswith("/daily_market_log.csv"))
+                report = archive.read(slate).decode("utf-8")
+                games = csv_rows(archive.read(market).decode("utf-8-sig"))
+            match = re.search(r"^# NBA daily picks · (\d{4}-\d\d-\d\d)", report, re.M)
+            if not match:
+                raise ValueError(f"NBA artifact {artifact['id']} has no report date")
+            day = match[1]
+            picks = {}
+            section = report.split("## PLAY and STRONG LEAN", 1)[1].split("\n## ", 1)[0]
+            pattern = r"^- \*\*(TOP PRIORITY|TOP PLAY|PLAY|STRONG LEAN)\*\* · (.+?) (Over|Under)(?: \(paper\))? ([\d.]+)"
+            for tier, matchup, side, line in re.findall(pattern, section, re.M):
+                if matchup in picks:
+                    raise ValueError(f"Multiple NBA picks for {matchup}")
+                picks[matchup] = (tier, side, line)
+            if len(re.findall(r"^- \*\*(?:TOP PRIORITY|TOP PLAY|PLAY|STRONG LEAN)\*\*", section, re.M)) != len(picks):
+                raise ValueError(f"Could not parse NBA artifact {artifact['id']}")
+            seen = set()
+            for row in games:
+                if timestamp(row["tip_et"]).date().isoformat() != day:
+                    continue
+                matchup = " @ ".join(TEAM_NAMES.get(row[key], row[key]) for key in ("away", "home"))
+                tier, side, line = picks.get(matchup, ("", "", ""))
+                seen.add(matchup)
+                yield upstream_pick("NBA", matchup, row["tip_et"], artifact["created_at"],
+                                    tier, side, line, f"artifact {artifact['id']}/{slate}")
+            if set(picks) - seen:
+                raise ValueError(f"NBA artifact {artifact['id']}: report and market log differ")
+        page += 1
+
+
+def collect_upstream(existing, loaders=None):
+    """Keep the last published pregame decision for each game and side."""
+    loaders = loaders or (upstream_cbb, upstream_nba, upstream_nhl, upstream_nfl)
+    states = {(row["date"], row["game_id"], row.get("side_key", "")): row for row in existing}
+    for loader in loaders:
+        for row in loader():
+            if row is None:
+                continue
+            # Hockey publishes separate independent over and under decisions.
+            side_key = row["side"] if row["sport"] == "NHL" else ""
+            row["side_key"] = side_key
+            key = row["date"], row["game_id"], side_key
+            old = states.get(key)
+            if old is not None and timestamp(row["published"]) == timestamp(old["published"]):
+                if any(row[field] != old[field] for field in ("tier", "side", "line", "start_et")):
+                    raise ValueError(f"Conflicting upstream picks at {row['published']}: {row['matchup']}")
+            elif old is None or timestamp(row["published"]) > timestamp(old["published"]):
+                states[key] = row
+    return sorted(states.values(), key=lambda row: (row["date"], row["game_id"], row["side_key"]))
+
+
+def grade_upstream(rows, today, get_events=None):
+    if get_events is None:
+        get_events = fetch_scoreboard
+    cache, errors = {}, []
+    for row in rows:
+        if row["tier"] not in QUALIFYING or row["date"] >= today or row["result"]:
+            continue
+        key = row["sport"], row["date"]
+        if key not in cache:
+            try:
+                cache[key] = get_events(*key)
+            except (OSError, ValueError, KeyError) as error:
+                cache[key] = None
+                errors.append(f"{key[0]} {key[1]}: {error}")
+        if cache[key] is None:
+            continue
+        grade = match_final(row, cache[key], row["date"])
+        if grade is None:
+            errors.append(f"{key[0]} {key[1]}: no unique completed final for {row['matchup']}")
+            continue
+        row.update(result=grade[0], score=grade[1], score_source=grade[2])
+    return errors
 
 
 def fetch_scoreboard(sport, day):
@@ -42,6 +240,8 @@ def match_final(leg, events, day):
     for event in events:
         if datetime.fromisoformat(event["date"].replace("Z", "+00:00")).astimezone(ET).date().isoformat() != day:
             continue
+        if leg.get("espn_id") and str(event["id"]) != leg["espn_id"]:
+            continue
         competitions = event.get("competitions", [])
         if len(competitions) != 1:
             continue
@@ -50,7 +250,8 @@ def match_final(leg, events, day):
         if len(competitors) != 2:
             continue
         options = [aliases(competitor["team"]) for competitor in competitors]
-        if not ((wanted[0] in options[0] and wanted[1] in options[1])
+        if not leg.get("espn_id") and not (
+                (wanted[0] in options[0] and wanted[1] in options[1])
                 or (wanted[0] in options[1] and wanted[1] in options[0])):
             continue
         matches.append((event, competition, competitors))
@@ -114,9 +315,15 @@ def grade_rows(rows, today, get_events=fetch_scoreboard, source_method="espn_sco
         if not stake.is_finite() or stake <= 0:
             raise ValueError(f"Invalid stake for {row['game_id']}")
         multiplier = Decimal(1)
-        for leg, result in zip(legs, outcomes):
-            if result != "PUSH":
-                multiplier *= decimal_odds(leg["odds"])
+        if row["kind"] == "parlay" and any(not leg.get("odds") for leg in legs):
+            if "PUSH" in outcomes and outcome == "WIN":
+                raise ValueError(f"Cannot reprice pushed parlay {row['game_id']} without leg odds")
+            if outcome == "WIN":
+                multiplier = decimal_odds(row["odds"])
+        else:
+            for leg, result in zip(legs, outcomes):
+                if result != "PUSH":
+                    multiplier *= decimal_odds(leg["odds"])
         profit = -stake if outcome == "LOSS" else stake * (multiplier - 1)
         profit = profit.quantize(CENT, rounding=ROUND_HALF_UP)
         row.update(result=outcome, score="; ".join(grade[1] for grade in grades),
@@ -133,19 +340,78 @@ def record(rows):
     return f"{wins}-{losses}-{pushes} | {rate}"
 
 
-def performance(rows, run_at=None):
-    current = [row for row in rows if row["era"] == "v2_live_rules"]
+def win_rate(rows):
+    wins = sum(row["result"] == "WIN" for row in rows)
+    losses = sum(row["result"] == "LOSS" for row in rows)
+    return Decimal(100) * wins / (wins + losses) if wins + losses else None
+
+
+def leak_alert(selected, upstream):
+    selected_wins = sum(row["result"] == "WIN" for row in selected)
+    selected_games = selected_wins + sum(row["result"] == "LOSS" for row in selected)
+    source_wins = sum(row["result"] == "WIN" for row in upstream)
+    source_games = source_wins + sum(row["result"] == "LOSS" for row in upstream)
+    return bool(selected_games and source_games and
+                100 * (source_wins * selected_games - selected_wins * source_games)
+                > 3 * selected_games * source_games)
+
+
+def performance(rows, run_at=None, upstream_rows=None):
+    current = [row for row in rows if row["era"] == "v2_live_rules" and row["date"] >= BASELINE]
     settled = [row for row in current if row["result"] in {"WIN", "LOSS", "PUSH"}]
+    all_settled = settled
     straight = [row for row in settled if row["kind"] == "straight"]
     parlays = [row for row in settled if row["kind"] == "parlay"]
-    lines = ["# Performance", "", "Era: **v2_live_rules** (December 16, 2026 onward).",
+    lines = ["# Performance", "",
              "Recommendations, not confirmed placed bets; Wave 2 stakes are conditional. "
-             "Historical reconstructed snapshots are not verified final pregame records. "
+             "Baseline: December 16, 2026. Historical reconstructed snapshots are not verified final pregame records. "
              "Estimated -140 prices and parlays containing them produce estimated profits. "
              "One unit is $15. Win rates exclude pushes.", "",
+             "The Dec. 16 three-leg ticket's $4 stake and +362 price were supplied by the user; "
+             "the pregame report instead listed a $3 stake and estimated +413. "
+             "Other reconstructed selections still require a pregame-history audit.", "",
+             "## Cumulative tracked record", "",
+             "| Category | W-L-P | Win % |", "|---|---:|---:|",
+             f"| All tracked recommendations | {record(all_settled)} |",
+             f"| Straights | {record([row for row in all_settled if row['kind'] == 'straight'])} |",
+             f"| Parlays | {record([row for row in all_settled if row['kind'] == 'parlay'])} |"]
+    lines.extend(["", "## Model vs. Parlay Builder", "",
+             "Selected records include only settled straights in the saved log. "
+             "A leak alert means the selected win rate is more than 3 percentage points lower; "
+             "it does not establish why the results differ.", "",
+             "| Sport | Upstream Model Record | Upstream Win % | Parlay Builder Selected Record | Selected Win % | Delta (+/- %) |",
+             "|---|---:|---:|---:|---:|---:|"])
+    tracked_straights = [row for row in settled if row["kind"] == "straight"]
+    for sport in ("CBB", "NBA", "NHL", "NFL"):
+        selected = [row for row in tracked_straights if row["sport"] == sport]
+        if upstream_rows is None:
+            lines.append(f"| {sport} | Unavailable | — | {record(selected)} | — |")
+            continue
+        upstream = [row for row in upstream_rows if row["sport"] == sport
+                    and row["result"] in {"WIN", "LOSS", "PUSH"}]
+        source_rate, selected_rate = win_rate(upstream), win_rate(selected)
+        if source_rate is None or selected_rate is None:
+            delta = "—"
+        else:
+            difference = selected_rate - source_rate
+            delta = f"{difference:+.1f} pp"
+            if leak_alert(selected, upstream):
+                delta += " **LEAK ALERT**"
+        lines.append(f"| {sport} | {record(upstream)} | {record(selected)} | {delta} |")
+    if upstream_rows is None:
+        lines.extend(["", "Upstream records are unavailable, so no delta or leak flag can be calculated."])
+    else:
+        pending_upstream = [row for row in upstream_rows if row["tier"] in QUALIFYING
+                            and row["date"] < (run_at.date().isoformat() if run_at else datetime.now(ET).date().isoformat())
+                            and not row["result"]]
+        lines.extend(["", f"Upstream qualifying picks awaiting a final match: {len(pending_upstream)}. "
+                      "Comparison uses the last available pregame upstream decision per game "
+                      "(per direction for NHL). Missing or unmatched games are excluded."])
+    lines.extend(["", "## Era 2 detail", "",
+             "Era: **v2_live_rules** (December 16, 2026 onward).", "",
              "| Category | W-L-P | Win % |", "|---|---:|---:|",
              f"| Overall (straights + parlays) | {record(settled)} |",
-             f"| Overall straights | {record(straight)} |"]
+             f"| Overall straights | {record(straight)} |"])
     if run_at is not None:
         lines[2:2] = [f"**Last grading run** · {run_at:%Y-%m-%d %I:%M %p %Z}", ""]
     for sport in ("CBB", "NBA", "NHL", "NFL"):
@@ -157,13 +423,15 @@ def performance(rows, run_at=None):
                   "|---|---:|---:|---:|"])
     for label, subset in (("All (includes estimates)", settled),
                           ("Verified prices", [row for row in settled if row["odds_source"] == "verified"]),
-                          ("Estimated prices", [row for row in settled if row["odds_source"] == "estimated"])):
+                          ("Estimated prices", [row for row in settled if row["odds_source"] == "estimated"]),
+                          ("User-reported prices", [row for row in settled if row["odds_source"] == "user_reported"])):
         stake = sum((Decimal(row["stake"]) for row in subset), Decimal(0))
         profit = sum((Decimal(row["profit_dollars"]) for row in subset), Decimal(0))
         roi = f"{100 * profit / stake:.2f}%" if stake else "—"
         lines.append(f"| {label} | ${stake:.2f} | ${profit:.2f} ({profit / UNIT:+.4f} units) | {roi} |")
     pending = sum(not row["result"] for row in current)
-    reconstructed = sum(row["provenance"] == "historical_reconstruction" for row in current)
+    reconstructed = sum(row["provenance"] in {"historical_reconstruction", "user_reported_reconstruction"}
+                        for row in current)
     page_scores = sum(row["score_method"] == "espn_page_search" for row in current)
     lines.extend(["", f"Pending: {pending}. Reconstructed rows: {reconstructed}.",
                   f"Rows graded from ESPN final-score pages via search: {page_scores}; other grades use ESPN scoreboards.",
@@ -179,8 +447,18 @@ def main():
     now = datetime.now(ET)
     errors = grade_rows(rows, now.date().isoformat())
     save_log(rows, LOG)
+    upstream = None
+    try:
+        existing = json.loads(UPSTREAM_LOG.read_text(encoding="utf-8")) if UPSTREAM_LOG.exists() else []
+        upstream = collect_upstream(existing)
+        errors.extend(grade_upstream(upstream, now.date().isoformat()))
+        UPSTREAM_LOG.parent.mkdir(parents=True, exist_ok=True)
+        UPSTREAM_LOG.write_text(json.dumps(upstream, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    except (OSError, ValueError, KeyError, BadZipFile, StopIteration) as error:
+        upstream = None
+        errors.append(f"Upstream collection failed: {error}")
     PERFORMANCE.parent.mkdir(parents=True, exist_ok=True)
-    PERFORMANCE.write_text(performance(rows, now), encoding="utf-8")
+    PERFORMANCE.write_text(performance(rows, now, upstream), encoding="utf-8")
     for error in sorted(set(errors)):
         print(error, file=sys.stderr)
     return 1 if errors else 0

@@ -1,12 +1,15 @@
 import json
+import io
 import tempfile
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from build_parlay import ET, leg, report
-from grade_results import grade_rows, match_final, performance
+from grade_results import (collect_upstream, grade_rows, grade_upstream, match_final, performance,
+                           upstream_cbb, upstream_nba, upstream_nfl, upstream_nhl, upstream_pick)
 from picks_tracker import blank_row, era, load_log, snapshot_leg, update_snapshot
 
 
@@ -160,6 +163,96 @@ class GradingTest(unittest.TestCase):
         loss = ticket()
         self.assertEqual(grade_rows([loss], "2026-12-17", lambda sport, day: events[sport]), [])
         self.assertEqual((loss["result"], loss["profit_dollars"]), ("LOSS", "-3.00"))
+
+    def test_performance_uses_live_baseline_without_claiming_upstream_data(self):
+        old = self.straight(self.nba)
+        old.update(date="2026-12-15", era="v1_setup_bugs", result="LOSS",
+                   profit_dollars="-15.00")
+        new = self.straight(self.nhl)
+        new.update(result="WIN", profit_dollars="12.50")
+        summary = performance([old, new])
+        self.assertIn("| All tracked recommendations | 1-0-0 | 100.0% |", summary)
+        self.assertIn("| NBA | Unavailable | — | 0-0-0 | — | — |", summary)
+        self.assertIn("Baseline: December 16, 2026", summary)
+        self.assertIn("no delta or leak flag can be calculated", summary)
+
+    def test_comparison_alert_threshold_and_unavailable_rates(self):
+        def result(sport, outcome):
+            return dict(self.straight(self.nba), sport=sport, result=outcome,
+                        profit_dollars="0.00")
+
+        upstream = ([result("NBA", "WIN")] * 50 + [result("NBA", "LOSS")] * 50
+                    + [result("NHL", "WIN")] * 50 + [result("NHL", "LOSS")] * 50
+                    + [result("CBB", "PUSH")])
+        selected = ([result("NBA", "WIN")] * 47 + [result("NBA", "LOSS")] * 53
+                    + [result("NHL", "WIN")] * 46 + [result("NHL", "LOSS")] * 54
+                    + [result("CBB", "WIN")])
+        summary = performance(selected, upstream_rows=upstream)
+        self.assertIn("| NBA | 50-50-0 | 50.0% | 47-53-0 | 47.0% | -3.0 pp |", summary)
+        self.assertIn("| NHL | 50-50-0 | 50.0% | 46-54-0 | 46.0% | -4.0 pp **LEAK ALERT** |", summary)
+        self.assertIn("| CBB | 0-0-1 | — | 1-0-0 | 100.0% | — |", summary)
+        self.assertIn("| NFL | 0-0-0 | — | 0-0-0 | — | — |", summary)
+
+    def test_combined_odds_without_leg_prices(self):
+        legs = [dict(self.nba), dict(self.nhl)]
+        for item in legs:
+            item.pop("odds")
+        ticket = blank_row(date="2026-12-16", game_id="ticket", kind="parlay", stake="4",
+                           odds="+362", legs=json.dumps(legs))
+        events = {"NBA": [event("A", "B", (110, 110))],
+                  "NHL": [event("C", "D", (2, 3))]}
+        self.assertEqual(grade_rows([ticket], "2026-12-17", lambda sport, day: events[sport]), [])
+        self.assertEqual(ticket["profit_dollars"], "14.48")
+        ticket["result"] = ""
+        events["NHL"] = [event("C", "D", (3, 3))]
+        with self.assertRaisesRegex(ValueError, "without leg odds"):
+            grade_rows([ticket], "2026-12-17", lambda sport, day: events[sport])
+
+    def test_upstream_pregame_updates_and_id_based_grading(self):
+        def candidate(published, tier, line):
+            return upstream_pick("CBB", "A @ B", "2026-12-16T19:00:00-05:00",
+                                 published, tier, "Over", line, "archive", "123")
+        first = candidate("2026-12-16T17:00:00-05:00", "PLAY", "200")
+        updated = candidate("2026-12-16T18:00:00-05:00", "STRONG LEAN", "210")
+        late = candidate("2026-12-16T19:01:00-05:00", "PLAY", "220")
+        rows = collect_upstream([], loaders=(lambda: [updated, first, late],))
+        self.assertEqual((len(rows), rows[0]["line"]), (1, "210"))
+        scores = [event("different name", "other name", (110, 110))]
+        self.assertEqual(grade_upstream(rows, "2026-12-17", lambda *_: scores), [])
+        self.assertEqual(rows[0]["result"], "WIN")
+        self.assertEqual(collect_upstream(rows, loaders=(lambda: [first, updated],))[0]["result"], "WIN")
+
+    def test_cbb_nhl_and_nfl_archives(self):
+        cbb = ("team_a,team_b,start,issued,decision,side,line,game\n"
+               "A,B,2026-12-17T00:00:00Z,2026-12-16T20:00:00Z,PLAY,OVER,210,123\n")
+        nhl = ("away,home,start_et,forecast_at_utc,market,line,over_tier,under_tier\n"
+               "A,B,2026-12-17T00:00:00Z,2026-12-16T20:00:00Z,fanduel_main,6,PLAY,PASS\n")
+        commit = {"sha": "abc", "commit": {"committer": {"date": "2026-12-16T20:00:00Z"}}}
+        slate = {"games": [{"matchup": "A @ B", "kickoff": "2026-12-17T00:00:00Z",
+                            "decision": "TOP PLAY", "buy_down_over": 40}]}
+        with patch("grade_results.tree_paths", side_effect=[
+                ["results/2026-12-16/123/v16-shadow-predictions/v16_today.csv"],
+                ["archive/2026-12-16-123.csv"]]), \
+                patch("grade_results.github_file", side_effect=[cbb, nhl, json.dumps(slate)]), \
+                patch("grade_results.github", side_effect=[[commit], []]):
+            c, n, f = list(upstream_cbb()), list(upstream_nhl()), list(upstream_nfl())
+        self.assertEqual((c[0]["espn_id"], c[0]["tier"]), ("123", "PLAY"))
+        self.assertEqual([(r["side"], r["tier"]) for r in n], [("Over", "PLAY"), ("Under", "PASS")])
+        self.assertEqual((f[0]["tier"], f[0]["line"]), ("TOP PLAY", "40"))
+
+    def test_nba_artifact_report_and_market_log(self):
+        data = io.BytesIO()
+        with ZipFile(data, "w") as archive:
+            archive.writestr("reports/daily_slate.md",
+                             "# NBA daily picks · 2026-12-16\n## PLAY and STRONG LEAN\n"
+                             "- **PLAY** · Cavaliers @ Magic Over 214.5 · 60%\n## Full slate\n")
+            archive.writestr("reports/daily_market_log.csv",
+                             "tip_et,away,home\n2026-12-17T00:00:00Z,CLE,ORL\n")
+        artifact = {"id": 12, "created_at": "2026-12-16T20:00:00Z", "expired": False}
+        with patch("grade_results.github", side_effect=[{"artifacts": [artifact]}, data.getvalue(),
+                                                        {"artifacts": []}]):
+            rows = list(upstream_nba())
+        self.assertEqual((rows[0]["matchup"], rows[0]["line"]), ("Cavaliers @ Magic", "214.5"))
 
 
 if __name__ == "__main__":
