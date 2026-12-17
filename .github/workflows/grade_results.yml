@@ -41,6 +41,21 @@ jobs:
         if: steps.clock.outputs.run == 'true'
         continue-on-error: true
         run: python3 grade_results.py
+      - name: Verify ESPN scoreboard connectivity
+        id: espn
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          from grade_results import SPORT_PATHS, fetch_scoreboard
+
+          day = (datetime.now(ZoneInfo("America/New_York")).date() - timedelta(days=1)).isoformat()
+          for sport in SPORT_PATHS:
+              events = fetch_scoreboard(sport, day)
+              print(f"ESPN {sport} {day}: connected ({len(events)} events)")
+          PY
       - name: Publish completed grades
         if: steps.clock.outputs.run == 'true'
         run: |
@@ -54,5 +69,5 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
       - name: Report grading failures
-        if: steps.clock.outputs.run == 'true' && steps.grade.outcome == 'failure'
+        if: steps.clock.outputs.run == 'true' && (steps.grade.outcome == 'failure' || steps.espn.outcome == 'failure')
         run: exit 1

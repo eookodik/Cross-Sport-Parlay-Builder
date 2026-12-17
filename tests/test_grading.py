@@ -125,6 +125,8 @@ class GradingTest(unittest.TestCase):
         self.assertIn("| Overall straights | 1-0-1 | 100.0% |", summary)
         self.assertIn("| Parlays | 1-0-0 | 100.0% |", summary)
         self.assertIn("| All (includes estimates) | $33.00 | $12.00", summary)
+        self.assertIn("**Last grading run** · 2026-12-17 08:30 AM EST",
+                      performance(rows, datetime(2026, 12, 17, 8, 30, tzinfo=ET)))
 
     def test_losses_estimates_future_rows_and_unavailable_scores(self):
         losing = self.straight(self.nba)

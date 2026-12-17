@@ -133,7 +133,7 @@ def record(rows):
     return f"{wins}-{losses}-{pushes} | {rate}"
 
 
-def performance(rows):
+def performance(rows, run_at=None):
     current = [row for row in rows if row["era"] == "v2_live_rules"]
     settled = [row for row in current if row["result"] in {"WIN", "LOSS", "PUSH"}]
     straight = [row for row in settled if row["kind"] == "straight"]
@@ -146,6 +146,8 @@ def performance(rows):
              "| Category | W-L-P | Win % |", "|---|---:|---:|",
              f"| Overall (straights + parlays) | {record(settled)} |",
              f"| Overall straights | {record(straight)} |"]
+    if run_at is not None:
+        lines[2:2] = [f"**Last grading run** · {run_at:%Y-%m-%d %I:%M %p %Z}", ""]
     for sport in ("CBB", "NBA", "NHL", "NFL"):
         lines.append(f"| {sport} | {record([row for row in straight if row['sport'] == sport])} |")
     for tier in ("TOP PRIORITY", "TOP PLAY", "STRONG LEAN"):
@@ -174,10 +176,11 @@ def performance(rows):
 
 def main():
     rows = load_log(LOG)
-    errors = grade_rows(rows, datetime.now(ET).date().isoformat())
+    now = datetime.now(ET)
+    errors = grade_rows(rows, now.date().isoformat())
     save_log(rows, LOG)
     PERFORMANCE.parent.mkdir(parents=True, exist_ok=True)
-    PERFORMANCE.write_text(performance(rows), encoding="utf-8")
+    PERFORMANCE.write_text(performance(rows, now), encoding="utf-8")
     for error in sorted(set(errors)):
         print(error, file=sys.stderr)
     return 1 if errors else 0
