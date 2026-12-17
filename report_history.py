@@ -1,0 +1,109 @@
+"""Reconstruct funded recommendations from committed pregame reports."""
+import re
+import subprocess
+import tempfile
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from picks_tracker import load_log, update_snapshot
+
+ET = ZoneInfo("America/New_York")
+BASELINE = "2026-12-16"
+
+
+def report_leg(day, cells):
+    start_text, sport, matchup, selection, tier = cells[:5]
+    start = datetime.strptime(f"{day} {start_text}", "%Y-%m-%d %I:%M %p").replace(tzinfo=ET)
+    match = re.match(r"^(Over|Under)\s+(\d+(?:\.\d+)?)", selection)
+    odds = re.match(r"^([+-]\d+)", cells[6])
+    if sport not in {"CBB", "NBA", "NHL", "NFL"} or not match or not odds:
+        raise ValueError(f"Unrecognized report selection: {cells}")
+    price = None if "*" in cells[6] else float(odds[1])
+    if price is None and int(odds[1]) != -140:
+        raise ValueError(f"Unsupported estimated price: {cells[6]}")
+    return (sport, matchup, start, match[1], float(match[2]), tier, None, price, None, None)
+
+
+def parse_report(text, published):
+    date_match = re.search(r"\*\*Report date\*\*\s*·\s*(\d{4}-\d\d-\d\d)", text)
+    if not date_match:
+        raise ValueError("Report date missing")
+    day = date_match[1]
+    if day < BASELINE or published.astimezone(ET).date().isoformat() != day:
+        return None
+    missing_match = re.search(r"\*\*INCOMPLETE BOARD\*\* · Missing current source data for ([^.]+)\.", text)
+    missing = tuple(re.findall(r"\b(?:CBB|NBA|NHL|NFL)\b", missing_match[1])) if missing_match else ()
+    wave1 = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+    wave2 = text.split("## Wave 2", 1)[1].split("## Straight Bets", 1)[0]
+    active, allocated = [], {}
+    for section in (wave1, wave2):
+        for line in section.splitlines():
+            if not re.match(r"^\|\s*#\d+\s*\|", line):
+                continue
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if len(cells) not in (9, 10):
+                raise ValueError(f"Unrecognized wave row: {line}")
+            row = report_leg(day, [*cells[1:6], "", cells[-2]])
+            stake_match = re.match(r"^\$(\d+(?:\.\d+)?)", cells[-1])
+            if not stake_match:
+                raise ValueError(f"Unrecognized wave stake: {line}")
+            if row[2] <= published or float(stake_match[1]) <= 0:
+                continue
+            active.append(row)
+            allocated[id(row)] = float(stake_match[1])
+    parlays = []
+    for slot in (1, 2):
+        match = re.search(rf"^## Ticket {slot}\s*·[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+        if not match:
+            parlays.append((slot, [], 0))
+            continue
+        section = match[1]
+        legs = []
+        for line in section.split("**Combined Odds**", 1)[0].splitlines():
+            if not re.match(r"^\|\s*\d\d:\d\d [AP]M\s*\|", line):
+                continue
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if len(cells) != 7:
+                raise ValueError(f"Unrecognized ticket row: {line}")
+            legs.append(report_leg(day, cells))
+        stake = re.search(r"\*\*Parlay Stake\*\*\s*·\s*\$(\d+(?:\.\d+)?)", section)
+        amount = float(stake[1]) if stake else 0
+        if any(leg[2] <= published for leg in legs):
+            legs, amount = [], 0
+        parlays.append((slot, legs, amount))
+    return day, {"active": active, "allocated": allocated, "parlays": parlays}, missing
+
+
+def committed_reports():
+    shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], check=True,
+                             text=True, capture_output=True).stdout.strip()
+    if shallow != "false":
+        raise ValueError("Full git history is required to reconstruct pregame reports")
+    log = subprocess.run(["git", "log", "--reverse", "--format=%H %cI", "--since=2026-12-16T00:00:00Z",
+                          "--", "results/README.md"], check=True, text=True, capture_output=True).stdout
+    for line in log.splitlines():
+        commit, date = line.split(" ", 1)
+        published = datetime.fromisoformat(date)
+        text = subprocess.run(["git", "show", f"{commit}:results/README.md"],
+                              check=True, text=True, capture_output=True).stdout
+        yield published, text
+
+
+def reconstruct(reports):
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "picks.csv"
+        count = 0
+        for published, text in sorted(reports, key=lambda report: report[0]):
+            parsed = parse_report(text, published)
+            if parsed is None:
+                continue
+            _, snapshot, missing = parsed
+            update_snapshot(published.astimezone(ET), snapshot, missing, path)
+            count += 1
+        if not count:
+            raise ValueError("No baseline report commits found")
+        rows = load_log(path)
+    for row in rows:
+        row["provenance"] = "committed_report"
+    return rows

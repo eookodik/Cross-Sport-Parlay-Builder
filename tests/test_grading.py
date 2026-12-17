@@ -9,8 +9,9 @@ from zipfile import ZipFile
 
 from build_parlay import ET, leg, report
 from grade_results import (collect_upstream, grade_rows, grade_upstream, match_final, performance,
-                           upstream_cbb, upstream_nba, upstream_nfl, upstream_nhl, upstream_pick)
+                           restore_grades, upstream_cbb, upstream_nba, upstream_nfl, upstream_nhl, upstream_pick)
 from picks_tracker import blank_row, era, load_log, snapshot_leg, update_snapshot
+from report_history import parse_report, reconstruct
 
 
 def event(first, second, scores, *, completed=True, event_id="123"):
@@ -82,6 +83,38 @@ class TrackingTest(unittest.TestCase):
         self.assertEqual(len(rows), 4)
         self.assertIn("A4 vs B4", text.split("## Early Slate Cap Overflow", 1)[1])
         self.assertNotIn("A4 vs B4", {r["matchup"] for r in rows})
+
+    def test_committed_report_replay_freezes_and_rejects_started_legs(self):
+        def board(straight_line, ticket_rows, *, missing=""):
+            return (f"**Report date** · 2026-12-16\n{missing}\n"
+                    "## Wave 1\n"
+                    f"| #1 | 07:00 PM | NBA | A @ B | Over {straight_line} | PLAY | 60% | -110 | $15.00 |\n"
+                    "## Wave 2\n## Straight Bets\n"
+                    "## Ticket 1 · Primary (2 legs)\n" + ticket_rows
+                    + "\n**Combined Odds** · +200\n**Parlay Stake** · $3.00\n"
+                    "<details>\n| 07:00 PM | NBA | A @ B | Over 999 | PLAY | 60% | -110 |\n")
+        first = ("| 07:00 PM | NBA | A @ B | Over 210 | PLAY | 60% | -110 |\n"
+                 "| 08:00 PM | NHL | C @ D | Under 6.5 | PLAY | 60% | -120 |")
+        late = ("| 07:00 PM | NBA | A @ B | Over 220 | PLAY | 60% | -110 |\n"
+                "| 08:00 PM | NHL | C @ D | Under 6.5 | PLAY | 60% | -120 |")
+        reports = [(datetime(2026, 12, 16, 18, tzinfo=ET), board("210", first)),
+                   (datetime(2026, 12, 16, 19, 5, tzinfo=ET), board("220", late))]
+        rows = reconstruct(reports)
+        straight = next(row for row in rows if row["kind"] == "straight")
+        ticket = next(row for row in rows if row["kind"] == "parlay")
+        self.assertEqual(straight["line"], "210.0")
+        self.assertEqual(len([row for row in rows if row["kind"] == "parlay"]), 1)
+        self.assertEqual([x["line"] for x in json.loads(ticket["legs"])], ["210.0", "6.5"])
+        self.assertEqual(ticket["provenance"], "committed_report")
+
+    def test_report_wave_parser_ignores_overflow_and_handles_incomplete_sources(self):
+        text = ("**Report date** · 2026-12-16\n"
+                "**INCOMPLETE BOARD** · Missing current source data for NBA, NHL.\n"
+                "## Wave 1\n| #1 | 07:00 PM | CBB | A vs B | Over 140.5 | PLAY | 60% | -140\\* | $15.00 |\n"
+                "## Wave 2\n## Straight Bets\n## Ticket 1 · none\n")
+        day, snapshot, missing = parse_report(text, datetime(2026, 12, 16, 17, tzinfo=ET))
+        self.assertEqual((day, missing), ("2026-12-16", ("NBA", "NHL")))
+        self.assertEqual(snapshot["active"][0][7], None)
 
 
 class GradingTest(unittest.TestCase):
@@ -221,6 +254,17 @@ class GradingTest(unittest.TestCase):
         self.assertEqual(grade_upstream(rows, "2026-12-17", lambda *_: scores), [])
         self.assertEqual(rows[0]["result"], "WIN")
         self.assertEqual(collect_upstream(rows, loaders=(lambda: [first, updated],))[0]["result"], "WIN")
+
+    def test_restoring_scores_requires_same_committed_report_pick(self):
+        row = dict(self.straight(self.nba), provenance="committed_report")
+        old = dict(row, result="WIN", score_method="espn_scoreboard", profit_dollars="10.00")
+        restore_grades([row], [old])
+        self.assertEqual(row["result"], "WIN")
+        row["result"] = ""
+        restore_grades([row], [dict(old, provenance="user_reported_reconstruction")])
+        self.assertEqual(row["result"], "")
+        restore_grades([row], [dict(old, line="211")])
+        self.assertEqual(row["result"], "")
 
     def test_cbb_nhl_and_nfl_archives(self):
         cbb = ("team_a,team_b,start,issued,decision,side,line,game\n"

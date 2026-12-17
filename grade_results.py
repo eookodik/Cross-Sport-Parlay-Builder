@@ -14,6 +14,7 @@ from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
 from picks_tracker import LOG, game_id, load_log, normalize, save_log, teams
+from report_history import committed_reports, reconstruct
 
 ET = ZoneInfo("America/New_York")
 PERFORMANCE = Path("results/PERFORMANCE.md")
@@ -364,12 +365,12 @@ def performance(rows, run_at=None, upstream_rows=None):
     parlays = [row for row in settled if row["kind"] == "parlay"]
     lines = ["# Performance", "",
              "Recommendations, not confirmed placed bets; Wave 2 stakes are conditional. "
-             "Baseline: December 16, 2026. Historical reconstructed snapshots are not verified final pregame records. "
+             "Baseline: December 16, 2026. Recommendations are reconstructed from committed pregame model reports. "
              "Estimated -140 prices and parlays containing them produce estimated profits. "
              "One unit is $15. Win rates exclude pushes.", "",
-             "The Dec. 16 three-leg ticket's $4 stake and +362 price were supplied by the user; "
-             "the pregame report instead listed a $3 stake and estimated +413. "
-             "Other reconstructed selections still require a pregame-history audit.", "",
+             "A straight freezes at its scheduled start; a ticket freezes at its first leg's start. "
+             "Later valid tickets are tracked separately. Report commits after a selection starts "
+             "cannot introduce or alter it.", "",
              "## Cumulative tracked record", "",
              "| Category | W-L-P | Win % |", "|---|---:|---:|",
              f"| All tracked recommendations | {record(all_settled)} |",
@@ -423,15 +424,13 @@ def performance(rows, run_at=None, upstream_rows=None):
                   "|---|---:|---:|---:|"])
     for label, subset in (("All (includes estimates)", settled),
                           ("Verified prices", [row for row in settled if row["odds_source"] == "verified"]),
-                          ("Estimated prices", [row for row in settled if row["odds_source"] == "estimated"]),
-                          ("User-reported prices", [row for row in settled if row["odds_source"] == "user_reported"])):
+                          ("Estimated prices", [row for row in settled if row["odds_source"] == "estimated"])):
         stake = sum((Decimal(row["stake"]) for row in subset), Decimal(0))
         profit = sum((Decimal(row["profit_dollars"]) for row in subset), Decimal(0))
         roi = f"{100 * profit / stake:.2f}%" if stake else "—"
         lines.append(f"| {label} | ${stake:.2f} | ${profit:.2f} ({profit / UNIT:+.4f} units) | {roi} |")
     pending = sum(not row["result"] for row in current)
-    reconstructed = sum(row["provenance"] in {"historical_reconstruction", "user_reported_reconstruction"}
-                        for row in current)
+    reconstructed = sum(row["provenance"] == "committed_report" for row in current)
     page_scores = sum(row["score_method"] == "espn_page_search" for row in current)
     lines.extend(["", f"Pending: {pending}. Reconstructed rows: {reconstructed}.",
                   f"Rows graded from ESPN final-score pages via search: {page_scores}; other grades use ESPN scoreboards.",
@@ -442,8 +441,21 @@ def performance(rows, run_at=None, upstream_rows=None):
     return "\n".join(lines)
 
 
+def restore_grades(rows, previous):
+    old = {(row["date"], row["game_id"]): row for row in previous}
+    for row in rows:
+        prior = old.get((row["date"], row["game_id"]))
+        fields = ("kind", "sport", "matchup", "start_et", "side", "line", "odds", "stake", "legs")
+        if (prior and prior["provenance"] == "committed_report"
+                and prior["score_method"] == "espn_scoreboard"
+                and all(prior[field] == row[field] for field in fields)):
+            for field in ("result", "score", "profit_dollars", "profit_units", "score_source", "score_method"):
+                row[field] = prior[field]
+
+
 def main():
-    rows = load_log(LOG)
+    rows = reconstruct(committed_reports())
+    restore_grades(rows, load_log(LOG))
     now = datetime.now(ET)
     errors = grade_rows(rows, now.date().isoformat())
     save_log(rows, LOG)

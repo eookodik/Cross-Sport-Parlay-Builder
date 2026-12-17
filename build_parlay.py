@@ -15,8 +15,6 @@ from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
-from picks_tracker import update_snapshot
-
 ET = ZoneInfo("America/New_York")
 BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "TOP PLAY": 0.68, "PLAY": 0.68, "STRONG LEAN": 0.64}
 TIERS = BASELINE_PROBABILITY.keys()
@@ -678,10 +676,8 @@ def main():
     output.parent.mkdir(exist_ok=True)
     previous_report = output.read_text(encoding="utf-8") if output.exists() else ""
     now = datetime.now(ET)
-    snapshot = {}
     text = report(now, legs, missing, bankroll, previous_report, cbb_watchlist,
-                  SOURCE_READS, snapshot)
-    update_snapshot(now, snapshot, missing)
+                  SOURCE_READS)
     output.write_text(text, encoding="utf-8")
 
 
