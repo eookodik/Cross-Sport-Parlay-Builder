@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-17 · Updated 2026-12-17 11:57 AM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17136256035 (2026-12-17T15:59:03Z)/reports/ppp/daily_slate.md read 2026-12-17T16:57:02.404948+00:00; artifact 17136256035 (2026-12-17T15:59:03Z)/reports/ppp/daily_market_log.csv read 2026-12-17T16:57:02.405022+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-17T16:57:01.071644+00:00; results/README.md read 2026-12-17T16:57:01.295428+00:00) | CBB (2 STRONG LEAN, 2 LEAN; 1 watchlist only; results/README.md read 2026-12-17T16:57:02.585039+00:00; results/2026-12-17/50090716610/v16-shadow-predictions/v16_today.csv read 2026-12-17T16:57:02.775859+00:00) | NHL (3 PLAY; archive/2026-12-17-50095368733.csv read 2026-12-17T16:57:03.218612+00:00)<br>
+**Report date** · 2026-12-17 · Updated 2026-12-17 12:49 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17136256035 (2026-12-17T15:59:03Z)/reports/ppp/daily_slate.md read 2026-12-17T17:49:39.178740+00:00; artifact 17136256035 (2026-12-17T15:59:03Z)/reports/ppp/daily_market_log.csv read 2026-12-17T17:49:39.178798+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-17T17:49:37.636411+00:00; results/README.md read 2026-12-17T17:49:37.906535+00:00) | CBB (2 STRONG LEAN, 2 LEAN; 1 watchlist only; results/README.md read 2026-12-17T17:49:39.473828+00:00; results/2026-12-17/50090716610/v16-shadow-predictions/v16_today.csv read 2026-12-17T17:49:39.751215+00:00) | NHL (3 PLAY; archive/2026-12-17-50114081876.csv read 2026-12-17T17:49:40.427423+00:00)<br>
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
