@@ -136,14 +136,14 @@ class ReportTicketsTest(unittest.TestCase):
         text = report(self.now, [strong, self.nhl1, self.nba2, top, self.nba1, nba3],
                       [], self.bankroll)
         wave1 = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
-        wave2 = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
+        wave2 = text.split("## Wave 2", 1)[1].split("## Early Slate Cap Overflow", 1)[0]
         self.assertIn("| #1 | 07:00 PM | NFL | K @ L", wave1)
         self.assertIn("| #2 | 07:00 PM | NBA | A @ B", wave1)
         self.assertIn("| #3 | 07:00 PM | NBA | M @ N", wave1)
         self.assertIn("| #4 | 07:00 PM | NBA | C @ D", wave1)
         self.assertIn("| #5 | 07:00 PM | NHL | E @ F", wave1)
         self.assertNotIn("I @ J", wave1)
-        self.assertIn("I @ J", text.split("## Not Recommended (Cap Reached)", 1)[1])
+        self.assertIn("I @ J", text.split("## Early Slate Cap Overflow ($0)", 1)[1])
         self.assertIn("**Wave 1 initial risk** · $91.00 ($85.00 straights + $6.00 parlays", wave1)
         self.assertNotIn("I @ J", wave2)
         self.assertIn("**Parlay Stake** · $3.00", text)
@@ -172,11 +172,15 @@ class ReportTicketsTest(unittest.TestCase):
                     "Under", 6.5, "STRONG LEAN", .6, -120)
         text = report(self.now, [after, at_cutoff, *early], [], self.bankroll)
         wave1 = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
-        wave2 = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
+        wave2 = text.split("## Wave 2", 1)[1].split("## Early Slate Cap Overflow", 1)[0]
         self.assertNotIn("Early4 @ B", wave1)
         self.assertNotIn("$0.00 (Cap Overflow)", wave1)
-        self.assertIn("## Not Recommended (Cap Reached)", text)
-        self.assertIn("Early4 @ B", text.split("## Not Recommended (Cap Reached)", 1)[1])
+        overflow = text.split("## Early Slate Cap Overflow ($0)", 1)[1].split("## Straight Bets", 1)[0]
+        self.assertIn("Early4 @ B", overflow)
+        self.assertIn("$0.00 (Cap Overflow)", overflow)
+        self.assertNotIn("At @ Nine", overflow)
+        self.assertNotIn("Late @ Game", overflow)
+        self.assertNotIn("Early4 @ B", wave2)
         self.assertIn("**Wave 1 initial risk** · $78.00", wave1)
         self.assertNotIn("At @ Nine", wave1)
         self.assertIn("| #6 | 09:00 PM | NBA | At @ Nine", wave2)
@@ -202,7 +206,7 @@ class ReportTicketsTest(unittest.TestCase):
     def test_unpriced_cbb_is_conditional_on_card_and_parlay(self):
         cbb = leg("CBB", "CBB @ Team", self.start, "Over", 140, "LEAN", .6, edge=2.5)
         text = report(self.now, [cbb, self.nhl1], [], self.bankroll)
-        flag = r"-140\* (Verify FanDuel <= -145)"
+        flag = r"-140\* (Verify FanDuel >= -145)"
         wave = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
         straight = text.split("## Straight Bets", 1)[1].split("## Cross-sport tickets", 1)[0]
         ticket = text.split("## Ticket 1", 1)[1].split("<details>", 1)[0]
@@ -219,6 +223,32 @@ class ReportTicketsTest(unittest.TestCase):
         text = report(self.now, [cbb, self.nhl1], [], self.bankroll)
         self.assertNotIn("| CBB | Expensive |", text.split("## Passed selections", 1)[0])
         self.assertIn("| CBB | Expensive | Under 140 (main total unavailable) | PLAY | — | -152 | Pass (Juice > -145) |", text)
+
+    def test_juice_limit_depends_on_sport_direction_and_total(self):
+        picks = [
+            leg("NBA", "NBA over", self.start, "Over", 217, "PLAY", .7, -165, main_total=220),
+            leg("CBB", "CBB under", self.start, "Under", 143, "PLAY", .7, -170, main_total=140),
+            leg("CBB", "CBB over", self.start, "Over", 137, "PLAY", .7, -146, main_total=140),
+            leg("NBA", "Alt too expensive", self.start, "Over", 217, "PLAY", .7, -171, main_total=220),
+            leg("NHL", "Main boundary", self.start, "Over", 6, "PLAY", .7, -145, main_total=6),
+            leg("NHL", "Main too expensive", self.start, "Under", 6, "PLAY", .7, -146, main_total=6),
+            leg("NBA", "NBA main", self.start, "Over", 220, "PLAY", .7, -150, main_total=220),
+            leg("CBB", "Wrong direction", self.start, "Under", 137, "PLAY", .7, -150, main_total=140),
+            leg("CBB", "Different adjustment", self.start, "Over", 138, "PLAY", .7, -150, main_total=140),
+            leg("NFL", "Other sport", self.start, "Over", 37, "PLAY", .7, -150, main_total=40),
+        ]
+        text = report(self.now, picks, [], self.bankroll)
+        active, passed = text.split("## Passed selections", 1)
+        passed = passed.split("<details>", 1)[0]
+        for name in ("NBA over", "CBB under", "CBB over", "Main boundary"):
+            self.assertIn(name, active)
+            self.assertNotIn(name, passed)
+        for name in ("Alt too expensive", "Main too expensive", "NBA main",
+                     "Wrong direction", "Different adjustment", "Other sport"):
+            self.assertNotIn(name, active)
+            self.assertIn(name, passed)
+        self.assertIn("-171 | Pass (Juice > -170)", passed)
+        self.assertIn("-146 | Pass (Juice > -145)", passed)
 
     def test_under_direction_lock_persists_when_market_flips(self):
         under = leg("NBA", "A @ B", self.start, "Under", 220, "PLAY", .7, -152)

@@ -20,6 +20,7 @@ BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "TOP PLAY": 0.68, "PLAY": 0.68, "S
 TIERS = BASELINE_PROBABILITY.keys()
 ESTIMATED_ODDS = -140
 MAX_JUICE = -145
+ALT_TOTAL_MAX_JUICE = -170
 NFL_RANK = {}
 SOURCE_READS = {}
 STAKE_TIERS = (
@@ -290,9 +291,17 @@ def price(row):
     raise ValueError(f"{row[0]} selection has no verified price")
 
 
+def max_juice(row):
+    if row[0] in {"CBB", "NBA"} and row[4] is not None and row[9] is not None:
+        adjustment = Decimal(str(row[4])) - Decimal(str(row[9]))
+        if (row[3] == "Over" and adjustment == -3) or (row[3] == "Under" and adjustment == 3):
+            return ALT_TOTAL_MAX_JUICE
+    return MAX_JUICE
+
+
 def price_text(row):
     if row[7] is None:
-        return rf"{price(row):+d}\* (Verify FanDuel <= -145)"
+        return rf"{price(row):+d}\* (Verify FanDuel >= {max_juice(row)})"
     return f"{row[7]:+.0f}"
 
 
@@ -458,10 +467,10 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     blocked_direction = [row for row in candidates if row[3] == "Over" and
                          (row[0], row[1]) in locks]
     candidates = [row for row in candidates if row not in blocked_direction]
-    expensive = [row for row in candidates if row[7] is not None and row[7] < MAX_JUICE]
+    expensive = [row for row in candidates if row[7] is not None and row[7] < max_juice(row)]
     unpriced = [row for row in candidates if row[7] is None and row[0] not in {"CBB", "NBA"}]
     active = sorted((row for row in candidates if (row[7] is None and row[0] in {"CBB", "NBA"})
-                     or (row[7] is not None and row[7] >= MAX_JUICE)),
+                     or (row[7] is not None and row[7] >= max_juice(row))),
                     key=ranking)
     started = started_entries(now, previous_report)
     tier_name, _ = bankroll_tier(bankroll["challenge_balance"])
@@ -536,6 +545,12 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
                   "Wave 2 stakes are conditional $15 suggestions, not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
                   "NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $15 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
+    if overflow:
+        lines.extend(["## Early Slate Cap Overflow ($0)", "",
+                      "These pre-9:00 PM ET selections exceed the Wave 1 risk cap and are not Wave 2 bets.", ""])
+        for row in overflow:
+            lines.append(f"- {row[2].astimezone(ET):%I:%M %p} ET · {row[0]} · {row[1]} · {selection(row)} · $0.00 (Cap Overflow)")
+        lines.append("")
     if parlay_stake(core) + parlay_stake(card) > parlay_total:
         lines.extend(["**Parlays not funded: the challenge balance is insufficient.**", ""])
     lines.extend(["## Straight Bets & Exact Stake Sizing", "",
@@ -592,7 +607,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                 lines.append(f"| {target}+ legs hit | {hit_probability(combined, target)} |")
         lines.append(f"| All legs hit ({len(combined)} legs) | {hit_probability(combined, len(combined))} |")
 
-    lines.extend(["", "NHL and NFL selections require a verified price of -145 or better. Unpriced NBA and CBB selections use an assumed -140, not an actual quote, and are conditional: verify the exact FanDuel line is available at -145 or better (e.g. -140, not -150) before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
+    lines.extend(["", "CBB and NBA three-point buy-down alternate totals require a price of -170 or better; all other selections require -145 or better. Unpriced NBA and CBB selections use an assumed -140, not an actual quote: verify the exact FanDuel line and its applicable price limit before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
     lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
     lines.extend(["", "</details>"])
@@ -600,23 +615,20 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
         lines.extend(["", "## Passed selections", "",
                       "| Sport | Matchup | Selection | Rating | Edge | Odds | Decision |",
                       "|---|---|---|---|---:|---:|---|"])
-        for rows, reason in ((expensive, "Pass (Juice > -145)"),
+        for rows, reason in ((expensive, None),
                              (unpriced, "Pass (Price unavailable)"),
                              (blocked_direction, "Pass (Direction locked to Under)")):
             for row in sorted(rows, key=ranking):
                 price = f"{row[7]:+.0f}" if row[7] is not None else "Unavailable"
                 edge = f"{row[8]:+.2f}" if row[8] is not None else "—"
-                lines.append(f"| {row[0]} | {row[1]} | {selection(row)} | {row[5]} | {edge} | {price} | {reason} |")
+                decision = reason if reason is not None else f"Pass (Juice > {max_juice(row)})"
+                lines.append(f"| {row[0]} | {row[1]} | {selection(row)} | {row[5]} | {edge} | {price} | {decision} |")
     if locks:
         lines.extend(["", "<details>", "<summary>Under direction locks for this report date</summary>", "",
                       "| Sport | Matchup | Original Under |", "|---|---|---|"])
         for (sport, matchup), selected in sorted(locks.items()):
             lines.append(f"| {sport} | {matchup} | {selected} |")
         lines.extend(["", "</details>"])
-    if overflow:
-        lines.extend(["", "## Not Recommended (Cap Reached)", ""])
-        for row in overflow:
-            lines.append(f"- {row[2].astimezone(ET):%I:%M %p} ET · {row[0]} · {row[1]} · {selection(row)}")
     lines.extend(["", "## 3. CBB High-Edge Watchlist (4.01–5.00 pts — Manual Review)", "",
                   "| Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |",
                   "|---|---|---|---:|---:|---|"])

@@ -14,7 +14,7 @@
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
 | #1 | 07:30 PM | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | 54.7% | -1.632765118128754 pp | -128 | $15.00 |
-| #2 | 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 130.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.023626652122431 pts | -140\* (Verify FanDuel <= -145) | $15.00 |
+| #2 | 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 130.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.023626652122431 pts | -140\* (Verify FanDuel >= -170) | $15.00 |
 
 **Wave 1 initial risk** · $33.00 ($30.00 straights + $3.00 parlays; cap $100.00)
 
@@ -22,6 +22,7 @@
 
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
+| #3 | 09:30 PM | NBA | Lakers @ Timberwolves | Over 220.5 (-3.0 buy) | STRONG LEAN | 57.7% | +5.894 pts | -156 | $15.00 |
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
 
@@ -41,24 +42,26 @@ NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its ex
 | 07:00 PM ET | CBB | South Florida Bulls vs Alabama Crimson Tide | Over 173.5 (-3.0 buy) | TOP PRIORITY · STARTED | -140\* (Verify FanDuel <= -145) | $25.00 |
 | 07:00 PM ET | CBB | West Florida Argonauts vs Alabama State Hornets | Over 135.5 (-3.0 buy) | LEAN · STARTED | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
 | 07:30 PM ET | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | -128 | $15.00 |
-| 08:00 PM ET | CBB | Arkansas State Red Wolves vs South Alabama Jaguars | Over 155.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel <= -145) | $0.00 (LEAN: no Wave 1 straight) |
-| 08:30 PM ET | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 130.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel <= -145) | $15.00 |
+| 08:00 PM ET | CBB | Arkansas State Red Wolves vs South Alabama Jaguars | Over 155.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel >= -170) | $0.00 (LEAN: no Wave 1 straight) |
+| 08:30 PM ET | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 130.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel >= -170) | $15.00 |
+| 09:30 PM ET | NBA | Lakers @ Timberwolves | Over 220.5 (-3.0 buy) | STRONG LEAN | -156 | $15.00 |
 
 ## Cross-sport tickets · 2026-12-16
 
-## Ticket 1 · Primary Cross-Sport Core (2 legs)
+## Ticket 1 · Primary Cross-Sport Core (3 legs)
 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
 | 07:30 PM | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | 54.7% | -128 |
-| 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 130.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
+| 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 130.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
+| 09:30 PM | NBA | Lakers @ Timberwolves | Over 220.5 (-3.0 buy) | STRONG LEAN | 57.7% | -156 |
 
-**Combined Odds** · +205 (3.05 decimal)\*
+**Combined Odds** · +401 (5.01 decimal)\*
 **Parlay Stake** · $3.00
 
-**All-Legs Hit Probability** · 35.0313%\*
+**All-Legs Hit Probability** · 20.2130%\*
 
-NHL and NFL selections require a verified price of -145 or better. Unpriced NBA and CBB selections use an assumed -140, not an actual quote, and are conditional: verify the exact FanDuel line is available at -145 or better (e.g. -140, not -150) before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.
+CBB and NBA three-point buy-down alternate totals require a price of -170 or better; all other selections require -145 or better. Unpriced NBA and CBB selections use an assumed -140, not an actual quote: verify the exact FanDuel line and its applicable price limit before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.
 
 <details>
 <summary>Full qualifying board (reference only)</summary>
@@ -66,16 +69,11 @@ NHL and NFL selections require a verified price of -145 or better. Unpriced NBA 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
 | 07:30 PM | NHL | NYR @ PHI | Over 5.5 (Main) | PLAY | 54.7% | -128 |
-| 08:00 PM | CBB | Arkansas State Red Wolves vs South Alabama Jaguars | Over 155.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
-| 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 130.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel <= -145) |
+| 08:00 PM | CBB | Arkansas State Red Wolves vs South Alabama Jaguars | Over 155.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
+| 08:30 PM | CBB | Troy Trojans vs Louisiana Tech Bulldogs | Over 130.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
+| 09:30 PM | NBA | Lakers @ Timberwolves | Over 220.5 (-3.0 buy) | STRONG LEAN | 57.7% | -156 |
 
 </details>
-
-## Passed selections
-
-| Sport | Matchup | Selection | Rating | Edge | Odds | Decision |
-|---|---|---|---|---:|---:|---|
-| NBA | Lakers @ Timberwolves | Over 220.5 (-3.0 buy) | STRONG LEAN | +5.89 | -156 | Pass (Juice > -145) |
 
 ## 3. CBB High-Edge Watchlist (4.01–5.00 pts — Manual Review)
 

@@ -86,7 +86,7 @@ class MarketTotalTest(unittest.TestCase):
                             "tip_et,away,home,fd_total,four_factors,fd_api_alt_over_line,fd_api_alt_over_price\n"
                             "2026-12-14T19:00:00-05:00,LAC,CHA,212.5,215.9,,\n"
                             "2026-12-14T19:00:00-05:00,CLE,ORL,217.5,222.1,214.5,-145\n"
-                            "2026-12-14T19:00:00-05:00,ATL,BOS,210.5,215.0,207.5,-150\n")
+                            "2026-12-14T19:00:00-05:00,ATL,BOS,210.5,215.0,207.5,-171\n")
         artifact = {"artifacts": [{"created_at": "2026-12-14T20:00:00Z", "id": 1, "expired": False}]}
         with patch("build_parlay.api", side_effect=[artifact, archive.getvalue()]):
             picks = nba("2026-12-14")
@@ -96,12 +96,12 @@ class MarketTotalTest(unittest.TestCase):
         text = report(datetime(2026, 12, 14, 17, tzinfo=ET), picks, [], bankroll)
         wave = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
         self.assertIn("Clippers @ Hornets", wave)
-        self.assertIn(r"-140\* (Verify FanDuel <= -145)", wave)
+        self.assertIn(r"-140\* (Verify FanDuel >= -170)", wave)
         self.assertIn("Cavaliers @ Magic", wave)
-        self.assertIn(r"| STRONG LEAN | 58.5% | +6.4 pts | -140\* (Verify FanDuel <= -145) | $15.00 |", wave)
+        self.assertIn(r"| STRONG LEAN | 58.5% | +6.4 pts | -140\* (Verify FanDuel >= -170) | $15.00 |", wave)
         self.assertIn("-145", wave)
         self.assertNotIn("Hawks @ Celtics", wave)
-        self.assertIn("Pass (Juice > -145)", text)
+        self.assertIn("Pass (Juice > -170)", text)
         self.assertIn("not an actual quote", text)
 
     def test_nba_reports_unparseable_qualifying_pick(self):
@@ -136,7 +136,7 @@ class MarketTotalTest(unittest.TestCase):
         text = report(datetime(2026, 12, 14, 17, tzinfo=ET), [picks[1], picks[3]], [], bankroll)
         wave = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
         self.assertIn("| #1 | 08:00 PM | CBB | Troy vs B |", wave)
-        self.assertIn(r"| TOP PRIORITY | 68.0%\* | +3.77 pts | -140\* (Verify FanDuel <= -145) | $25.00 |", wave)
+        self.assertIn(r"| TOP PRIORITY | 68.0%\* | +3.77 pts | -140\* (Verify FanDuel >= -170) | $25.00 |", wave)
 
     def test_nfl_main_and_nhl_main_are_taken_from_source(self):
         slate = {"games": [{"kickoff": "2026-12-14T20:15:00-05:00", "decision": "PLAY",
