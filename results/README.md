@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-18 · Updated 2026-12-18 04:50 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17242618025 (2026-12-18T15:57:07Z)/reports/ppp/daily_slate.md read 2026-12-18T21:50:10.937126+00:00; artifact 17242618025 (2026-12-18T15:57:07Z)/reports/ppp/daily_market_log.csv read 2026-12-18T21:50:10.937219+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-18T21:50:10.200189+00:00; results/README.md read 2026-12-18T21:50:10.357678+00:00) | CBB (0 picks; results/README.md read 2026-12-18T21:50:11.091482+00:00; results/2026-12-18/50391108717/v16-shadow-predictions/v16_today.csv read 2026-12-18T21:50:11.235292+00:00) | NHL (0 picks; archive/2026-12-18-50349771180.csv read 2026-12-18T21:50:11.542549+00:00)<br>
+**Report date** · 2026-12-18 · Updated 2026-12-18 06:44 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17276577673 (2026-12-18T23:32:33Z)/reports/ppp/daily_slate.md read 2026-12-18T23:44:57.842146+00:00; artifact 17276577673 (2026-12-18T23:32:33Z)/reports/ppp/daily_market_log.csv read 2026-12-18T23:44:57.842240+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-18T23:44:56.380743+00:00; results/README.md read 2026-12-18T23:44:56.571441+00:00) | CBB (0 picks; results/README.md read 2026-12-18T23:44:58.038109+00:00; results/2026-12-18/50394854911/v16-shadow-predictions/v16_today.csv read 2026-12-18T23:44:58.246038+00:00) | NHL (0 picks; archive/2026-12-18-50349771180.csv read 2026-12-18T23:44:58.678191+00:00)<br>
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -23,8 +23,8 @@
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
 
-Wave 2 stakes are conditional $15 suggestions, not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.
-NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $15 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
+Wave 2 stakes are conditional $15 suggestions ($25 for TOP PLAY), not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.
+NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
 ## Straight Bets & Exact Stake Sizing
 
@@ -59,7 +59,7 @@ No upcoming qualifying legs.
 
 </details>
 
-## 3. CBB High-Edge Watchlist (4.01–5.00 pts — Manual Review)
+## 3. CBB High-Edge Watchlist (4.00 < edge <= 4.50 pts — Manual Review)
 
 | Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |
 |---|---|---|---:|---:|---|
