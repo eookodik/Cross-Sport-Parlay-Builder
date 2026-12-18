@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-18 · Updated 2026-12-18 10:51 AM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; no file read) | NFL (0 picks; results/nfl_slate.json read 2026-12-18T15:51:49.445959+00:00; results/README.md read 2026-12-18T15:51:49.620648+00:00) | CBB (1 TOP PRIORITY, 1 STRONG LEAN, 7 LEAN; 3 watchlist only; results/README.md read 2026-12-18T15:51:50.086165+00:00; results/2026-12-18/50328343588/v16-shadow-predictions/v16_today.csv read 2026-12-18T15:51:50.235118+00:00) | NHL (WARNING: source read or parse failed; count unavailable; no file read)<br>
+**Report date** · 2026-12-18 · Updated 2026-12-18 11:51 AM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17242618025 (2026-12-18T15:57:07Z)/reports/ppp/daily_slate.md read 2026-12-18T16:51:36.082951+00:00; artifact 17242618025 (2026-12-18T15:57:07Z)/reports/ppp/daily_market_log.csv read 2026-12-18T16:51:36.083028+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-18T16:51:35.254538+00:00; results/README.md read 2026-12-18T16:51:35.473649+00:00) | CBB (1 TOP PRIORITY, 1 STRONG LEAN, 7 LEAN; 3 watchlist only; results/README.md read 2026-12-18T16:51:36.251349+00:00; results/2026-12-18/50328343588/v16-shadow-predictions/v16_today.csv read 2026-12-18T16:51:36.415776+00:00) | NHL (1 PLAY; archive/2026-12-18-50332534165.csv read 2026-12-18T16:51:36.795011+00:00)<br>
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -15,14 +15,15 @@
 |---:|---|---|---|---|---|---:|---:|---:|---:|
 | #1 | 12:00 PM | CBB | UIC Flames vs Charlotte 49ers | Over 136.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.139571053400516 pts | -140\* (Verify FanDuel >= -170) | $15.00 |
 
-**Wave 1 initial risk** · $15.00 ($15.00 straights + $0.00 parlays; cap $100.00)
+**Wave 1 initial risk** · $18.00 ($15.00 straights + $3.00 parlays; cap $100.00)
 
 ## Wave 2 — True Late Window (9:00 PM ET or Later; Play Only If Wave 1 Hits)
 
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
 | #2 | 10:00 PM | CBB | Stanford Cardinal vs San José State Spartans | Over 140.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | +3.644744026884837 pts | -140\* (Verify FanDuel >= -170) | $15.00 |
-| #3 | 10:00 PM | CBB | UC Irvine Anteaters vs New Mexico Lobos | Over 146.5 (-3.0 buy) | LEAN | 64.0%\* | +8.413026048504804 pts | -140\* (Verify FanDuel >= -170) | $15.00 |
+| #3 | 10:00 PM | NHL | NYI @ VGK | Under 6.5 (Main) | PLAY | 54.4% | -3.362677408543846 pp | -134 | $15.00 |
+| #4 | 10:00 PM | CBB | UC Irvine Anteaters vs New Mexico Lobos | Over 146.5 (-3.0 buy) | LEAN | 64.0%\* | +8.413026048504804 pts | -140\* (Verify FanDuel >= -170) | $15.00 |
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
 
@@ -42,14 +43,21 @@ NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its ex
 | 08:00 PM ET | CBB | Southern Illinois Salukis vs Northern Iowa Panthers | Over 151.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel >= -170) | $0.00 (LEAN: no Wave 1 straight) |
 | 10:00 PM ET | CBB | Stanford Cardinal vs San José State Spartans | Over 140.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify FanDuel >= -170) | $15.00 |
 | 10:00 PM ET | CBB | UC Irvine Anteaters vs New Mexico Lobos | Over 146.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel >= -170) | $15.00 |
-
-**INCOMPLETE BOARD** · Missing current source data for NBA, NHL.
+| 10:00 PM ET | NHL | NYI @ VGK | Under 6.5 (Main) | PLAY | -134 | $15.00 |
 
 ## Cross-sport tickets · 2026-12-18
 
-## Ticket 1 · Primary Cross-Sport Core (1 leg)
+## Ticket 1 · Primary Cross-Sport Core (2 legs)
 
-Requires qualifying legs from at least two sports.
+| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
+|---|---|---|---|---|---:|---:|
+| 10:00 PM | CBB | Stanford Cardinal vs San José State Spartans | Over 140.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | -140\* (Verify FanDuel >= -170) |
+| 10:00 PM | NHL | NYI @ VGK | Under 6.5 (Main) | PLAY | 54.4% | -134 |
+
+**Combined Odds** · +199 (2.99 decimal)\*
+**Parlay Stake** · $3.00
+
+**All-Legs Hit Probability** · 36.9858%\*
 
 CBB and NBA three-point buy-down alternate totals require a price of -170 or better; all other selections require -145 or better. Unpriced NBA and CBB selections use an assumed -140, not an actual quote: verify the exact FanDuel line and its applicable price limit before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.
 
@@ -66,7 +74,17 @@ CBB and NBA three-point buy-down alternate totals require a price of -170 or bet
 | 07:00 PM | CBB | Davidson Wildcats vs Drake Bulldogs | Over 133.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
 | 08:00 PM | CBB | Southern Illinois Salukis vs Northern Iowa Panthers | Over 151.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
 | 10:00 PM | CBB | Stanford Cardinal vs San José State Spartans | Over 140.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | -140\* (Verify FanDuel >= -170) |
+| 10:00 PM | NHL | NYI @ VGK | Under 6.5 (Main) | PLAY | 54.4% | -134 |
 | 10:00 PM | CBB | UC Irvine Anteaters vs New Mexico Lobos | Over 146.5 (-3.0 buy) | LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
+
+</details>
+
+<details>
+<summary>Under direction locks for this report date</summary>
+
+| Sport | Matchup | Original Under |
+|---|---|---|
+| NHL | NYI @ VGK | Under 6.5 (Main) |
 
 </details>
 
