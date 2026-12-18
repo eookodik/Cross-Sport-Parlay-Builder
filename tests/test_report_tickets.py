@@ -18,7 +18,7 @@ class ReportTicketsTest(unittest.TestCase):
             "first_goal": 1000, "stretch_goal": 1500,
         }
         self.nba1 = leg("NBA", "A @ B", self.start, "Over", 210.5, "PLAY", 0.7, -110)
-        self.nba2 = leg("NBA", "C @ D", self.start, "Under", 215.5, "PLAY", 0.6, -110)
+        self.nba2 = leg("NBA", "C @ D", self.start, "Over", 215.5, "PLAY", 0.6, -110)
         self.nhl1 = leg("NHL", "E @ F", self.start, "Under", 6.5, "PLAY", 0.6, -120)
         self.nhl2 = leg("NHL", "G @ H", self.start, "Over", 5.5, "PLAY", 0.55, -110)
 
@@ -129,6 +129,35 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("**Wave 1 initial risk** · $0.00", text)
         self.assertIn("PLAY · STARTED", text)
 
+    def test_nba_unders_are_paper_only_in_both_waves_and_parlays(self):
+        early = leg("NBA", "Early Paper @ Team", self.start, "Under", 220, "TOP PRIORITY", .8, -110)
+        late = leg("NBA", "Late Paper @ Team", datetime(2026, 12, 14, 21, tzinfo=ET),
+                   "Under", 220, "PLAY", .7, -180)
+        snapshot = {}
+        text = report(self.now, [early, late, self.nba1, self.nhl1], [], self.bankroll, snapshot=snapshot)
+        actionable, passed = text.split("## Passed selections", 1)
+        self.assertNotIn("Early Paper @ Team", actionable)
+        self.assertNotIn("Late Paper @ Team", actionable)
+        self.assertIn("Early Paper @ Team", passed)
+        self.assertIn("Late Paper @ Team", passed)
+        self.assertEqual(passed.count("Pass (NBA Under: paper only)"), 2)
+        self.assertNotIn(early, snapshot["active"])
+        self.assertNotIn(late, snapshot["active"])
+        self.assertTrue(all(early not in picks and late not in picks
+                            for _, picks, _ in snapshot["parlays"]))
+        self.assertIn("A @ B", actionable)
+        self.assertIn("E @ F", actionable)
+
+    def test_late_top_play_uses_25_dollars(self):
+        top = leg("NHL", "Late Top @ Team", datetime(2026, 12, 14, 21, tzinfo=ET),
+                  "Under", 6.5, "TOP PLAY", .6, -120)
+        snapshot = {}
+        text = report(self.now, [top], [], self.bankroll, snapshot=snapshot)
+        wave2 = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
+        self.assertIn("| TOP PLAY | 60.0% | Unavailable | -120 | $25.00 |", wave2)
+        self.assertEqual(snapshot["allocated"][id(top)], 25)
+        self.assertIn("**Wave 1 initial risk** · $0.00", text)
+
     def test_waves_are_ranked_and_cap_includes_parlays(self):
         strong = leg("NFL", "I @ J", self.start, "Over", 40, "STRONG LEAN", .95, -110)
         top = leg("NFL", "K @ L", self.start, "Over", 40, "TOP PRIORITY", .5, -110)
@@ -189,8 +218,8 @@ class ReportTicketsTest(unittest.TestCase):
 
     def test_juice_cap_and_unpriced_picks_are_not_on_any_ticket(self):
         picks = [
-            leg("NBA", "Boundary", self.start, "Under", 220, "PLAY", .7, -145),
-            leg("NBA", "Expensive", self.start, "Under", 220, "PLAY", .7, -152),
+            leg("NBA", "Boundary", self.start, "Over", 220, "PLAY", .7, -145),
+            leg("NBA", "Expensive", self.start, "Over", 220, "PLAY", .7, -152),
             leg("NHL", "Late", datetime(2026, 12, 14, 21, tzinfo=ET), "Under", 6.5, "PLAY", .7, -190),
             leg("NFL", "Unpriced", self.start, "Over", 40, "PLAY", .7),
         ]
@@ -199,7 +228,7 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("Boundary", actionable)
         for name in ("Expensive", "Late", "Unpriced"):
             self.assertNotIn(f"| {name} |", actionable)
-        self.assertIn("| NBA | Expensive | Under 220 (main total unavailable) | PLAY | — | -152 | Pass (Juice > -145) |", text)
+        self.assertIn("| NBA | Expensive | Over 220 (main total unavailable) | PLAY | — | -152 | Pass (Juice > -145) |", text)
         self.assertIn("| NHL | Late | Under 6.5 (main total unavailable) | PLAY | — | -190 | Pass (Juice > -145) |", text)
         self.assertIn("Pass (Price unavailable)", text)
 
@@ -254,7 +283,7 @@ class ReportTicketsTest(unittest.TestCase):
         under = leg("NBA", "A @ B", self.start, "Under", 220, "PLAY", .7, -152)
         over = leg("NBA", "A @ B", self.start, "Over", 214, "PLAY", .7, -110)
         first = report(self.now, [under], [], self.bankroll)
-        self.assertIn("Pass (Juice > -145)", first)
+        self.assertIn("Pass (NBA Under: paper only)", first)
         second = report(self.now, [over], [], self.bankroll, first)
         self.assertIn("Pass (Direction locked to Under)", second)
         self.assertNotIn("| #1 |", second)
@@ -292,7 +321,7 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("| Win % | Edge | Odds |", wave1)
         self.assertIn("| 70.0% | +3.8 pts | -110 | $25.00 |", wave1)
         self.assertIn("| 70.0% | Unavailable | -110 | $15.00 |", wave1)
-        self.assertIn("| 60.0% | +3.797 pp | -120 | $15.00 |", wave2)
+        self.assertIn("| 60.0% | +3.797 pp | -120 | $25.00 |", wave2)
 
 
 if __name__ == "__main__":

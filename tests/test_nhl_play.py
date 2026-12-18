@@ -43,7 +43,7 @@ class NHLPlayStakesTest(unittest.TestCase):
         self.assertEqual([p[5] for p in sorted(picks, key=ranking)],
                          ["TOP PLAY", "TOP PRIORITY", "PLAY"])
         stakes = straight_stakes(picks)
-        self.assertEqual([stakes[id(p)][0] for p in picks], [15, 15, 25])
+        self.assertEqual([stakes[id(p)][0] for p in picks], [25, 15, 25])
         nba = leg("NBA", "X @ Y", datetime(2026, 12, 14, 20, tzinfo=ET),
                   "Over", 210, "PLAY", .7, -110)
         bankroll = {
@@ -53,7 +53,7 @@ class NHLPlayStakesTest(unittest.TestCase):
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET),
                           [picks[0], picks[2], nba], [], bankroll)
         wave1 = rendered.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
-        self.assertIn("| NHL | A @ B | Over 6.5 (Main) | TOP PLAY | 60.0% | +3.797 pp | -110 | $15.00 |", wave1)
+        self.assertIn("| NHL | A @ B | Over 6.5 (Main) | TOP PLAY | 60.0% | +3.797 pp | -110 | $25.00 |", wave1)
         self.assertLess(wave1.index("A @ B"), wave1.index("X @ Y"))
         ticket = rendered.split("## Ticket 1", 1)[1]
         self.assertIn("| NHL | A @ B |", ticket)
@@ -78,6 +78,18 @@ class NHLPlayStakesTest(unittest.TestCase):
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), [picks[0]], [], bankroll)
         wave = rendered.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
         self.assertIn("+16.666666666666664 pp", wave)
+
+    def test_top_play_respects_wave1_cap_at_25_dollars(self):
+        start = datetime(2026, 12, 14, 19, tzinfo=ET)
+        picks = [leg("NHL", f"Team{i} @ B", start, "Over", 5.5, "TOP PLAY", .7, -110)
+                 for i in range(5)]
+        bankroll = {
+            "total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
+            "first_goal": 1000, "stretch_goal": 1500,
+        }
+        rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), picks, [], bankroll)
+        self.assertIn("**Wave 1 initial risk** · $100.00", rendered)
+        self.assertIn("Team4 @ B", rendered.split("## Early Slate Cap Overflow ($0)", 1)[1])
 
 
 if __name__ == "__main__":

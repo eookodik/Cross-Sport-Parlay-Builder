@@ -379,9 +379,9 @@ def load_bankroll(path="bankroll.json"):
 def straight_stakes(active):
     result = {}
     for row in active:
-        if row[5] == "TOP PRIORITY":
+        if row[5] in {"TOP PRIORITY", "TOP PLAY"}:
             result[id(row)] = (25, row[5])
-        elif row[5] in {"TOP PLAY", "PLAY", "STRONG LEAN", "LEAN"}:
+        elif row[5] in {"PLAY", "STRONG LEAN", "LEAN"}:
             result[id(row)] = (15, row[5])
         else:
             raise ValueError(f"Unrecognized straight-bet rating: {row[5]}")
@@ -470,6 +470,8 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     blocked_direction = [row for row in candidates if row[3] == "Over" and
                          (row[0], row[1]) in locks]
     candidates = [row for row in candidates if row not in blocked_direction]
+    paper_unders = [row for row in candidates if row[0] == "NBA" and row[3] == "Under"]
+    candidates = [row for row in candidates if row not in paper_unders]
     expensive = [row for row in candidates if row[7] is not None and row[7] < max_juice(row)]
     unpriced = [row for row in candidates if row[7] is None and row[0] not in {"CBB", "NBA"}]
     active = sorted((row for row in candidates if (row[7] is None and row[0] in {"CBB", "NBA"})
@@ -512,7 +514,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
             allocated[id(row)] = amount
             initial_risk += amount
     for row in wave2:
-        allocated[id(row)] = 15
+        allocated[id(row)] = 25 if row[5] == "TOP PLAY" else 15
     if snapshot is not None:
         snapshot.update(active=active, allocated=allocated,
                         parlays=[(1, core, core_stake), (2, card, card_stake)])
@@ -549,8 +551,8 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                   "|---:|---|---|---|---|---|---:|---:|---:|---:|"])
     lines.extend(wave_rows(wave2, len(wave1) + 1))
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
-                  "Wave 2 stakes are conditional $15 suggestions, not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
-                  "NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $15 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
+                  "Wave 2 stakes are conditional $15 suggestions ($25 for TOP PLAY), not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
+                  "NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
     if overflow:
         lines.extend(["## Early Slate Cap Overflow ($0)", "",
                       "These pre-9:00 PM ET selections exceed the Wave 1 risk cap and are not Wave 2 bets.", ""])
@@ -617,13 +619,14 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
     lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
     lines.extend(["", "</details>"])
-    if expensive or unpriced or blocked_direction:
+    if expensive or unpriced or blocked_direction or paper_unders:
         lines.extend(["", "## Passed selections", "",
                       "| Sport | Matchup | Selection | Rating | Edge | Odds | Decision |",
                       "|---|---|---|---|---:|---:|---|"])
         for rows, reason in ((expensive, None),
                              (unpriced, "Pass (Price unavailable)"),
-                             (blocked_direction, "Pass (Direction locked to Under)")):
+                             (blocked_direction, "Pass (Direction locked to Under)"),
+                             (paper_unders, "Pass (NBA Under: paper only)")):
             for row in sorted(rows, key=ranking):
                 price = f"{row[7]:+.0f}" if row[7] is not None else "Unavailable"
                 edge = f"{row[8]:+.2f}" if row[8] is not None else "—"
