@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 LOG = Path("data/settled_picks_log.csv")
+UPSTREAM_LOG = Path("data/upstream_picks_log.json")
 FIELDS = ("date", "game_id", "kind", "sport", "matchup", "start_et", "side", "line",
           "tier", "odds", "odds_source", "stake", "era", "provenance", "legs",
           "result", "score", "profit_dollars", "profit_units", "score_source", "score_method")
@@ -29,6 +30,65 @@ def teams(matchup):
     if len(parts) != 2 or not all(normalize(part) for part in parts):
         raise ValueError(f"Cannot identify both teams in matchup: {matchup}")
     return parts
+
+
+def cbb_matches(matchup, unavailable):
+    """Compare both schools in either order, allowing an added mascot suffix."""
+    names = [" ".join(part.casefold().split()) for part in teams(matchup)]
+
+    def same_school(a, b):
+        if a == b:
+            return True
+        short, long = sorted((a, b), key=len)
+        if not long.startswith(short + " "):
+            return False
+        suffix = long[len(short):].strip()
+        return suffix.split()[0] not in {"state", "university", "college", "tech", "a&m"}
+
+    return any((same_school(names[0], a) and same_school(names[1], b))
+               or (same_school(names[0], b) and same_school(names[1], a))
+               for a, b in unavailable)
+
+
+def purge_unavailable(rows, now, unavailable):
+    """Drop unstarted, unsettled CBB recommendations and tickets containing them."""
+    def invalid(row):
+        if row.get("date") != now.date().isoformat() or row.get("result"):
+            return False
+        if datetime.fromisoformat(row["start_et"]) <= now:
+            return False
+        if row.get("kind") == "parlay":
+            return any(leg["sport"] == "CBB" and cbb_matches(leg["matchup"], unavailable)
+                       for leg in json.loads(row["legs"]))
+        return row.get("sport") == "CBB" and cbb_matches(row["matchup"], unavailable)
+
+    return [row for row in rows if not invalid(row)]
+
+
+def purge_cached_files(now, unavailable, log_path=LOG, upstream_path=UPSTREAM_LOG):
+    if not unavailable:
+        return
+    if log_path.exists():
+        rows = load_log(log_path)
+        filtered = purge_unavailable(rows, now, unavailable)
+        if filtered != rows:
+            save_log(filtered, log_path)
+    if upstream_path.exists():
+        with upstream_path.open(encoding="utf-8") as source:
+            rows = json.load(source)
+        filtered = purge_unavailable(rows, now, unavailable)
+        if filtered != rows:
+            name = None
+            try:
+                with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=upstream_path.parent,
+                                                 delete=False) as target:
+                    name = target.name
+                    json.dump(filtered, target, indent=2, ensure_ascii=False)
+                    target.write("\n")
+                os.replace(name, upstream_path)
+            finally:
+                if name and os.path.exists(name):
+                    os.unlink(name)
 
 
 def game_id(sport, matchup):
@@ -81,13 +141,15 @@ def snapshot_leg(row):
             "odds_source": "verified" if odds is not None else "estimated"}
 
 
-def update_snapshot(now, snapshot, missing=(), path=LOG):
+def update_snapshot(now, snapshot, missing=(), path=LOG, *, cbb_unavailable=()):
     """Replace unstarted recommendations; retain snapshots once a game starts."""
     day = now.date().isoformat()
-    rows = load_log(path)
+    rows = purge_unavailable(load_log(path), now, cbb_unavailable)
     by_key = {(row["date"], row["game_id"]): row for row in rows}
     current = {}
     for row in snapshot["active"]:
+        if row[0] == "CBB" and cbb_matches(row[1], cbb_unavailable):
+            continue
         stake = snapshot["allocated"].get(id(row), 0)
         if not stake:
             continue
@@ -109,6 +171,8 @@ def update_snapshot(now, snapshot, missing=(), path=LOG):
     # An incomplete board cannot safely replace a cross-sport ticket.
     if not missing:
         for slot, picks, stake in snapshot["parlays"]:
+            if any(pick[0] == "CBB" and cbb_matches(pick[1], cbb_unavailable) for pick in picks):
+                picks, stake = [], 0
             prefix = f"parlay:{slot}:"
             existing = [row for row in by_key.values() if row["date"] == day
                         and row["kind"] == "parlay" and row["game_id"].startswith(prefix)]

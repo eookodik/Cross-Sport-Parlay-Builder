@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
-from picks_tracker import teams
+from picks_tracker import cbb_matches, purge_cached_files, teams
 
 ET = ZoneInfo("America/New_York")
 BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "TOP PLAY": 0.68, "PLAY": 0.68, "STRONG LEAN": 0.64}
@@ -307,18 +307,20 @@ def cbb_unavailable_in_report(readme):
 
 def cbb(day, *, excluded_games=None):
     latest = contents("CBB", "results/README.md", raw=True).decode()
-    unavailable = cbb_unavailable_in_report(latest)
-    if excluded_games is not None:
-        excluded_games.update(unavailable)
     pointer = re.search(r"\]\((" + re.escape(day) + r"/\d+)/README\.md\)", latest)
     if not pointer:
         raise ValueError("today's published CBB report is missing")
+    unavailable = cbb_unavailable_in_report(latest)
+    if excluded_games is not None:
+        excluded_games.update(unavailable)
     data = rows(contents("CBB", f"results/{pointer[1]}/v16-shadow-predictions/v16_today.csv", raw=True))
     for row in data:
         if row["date"] != day:
             continue
         if (any((row.get(field) or "").strip().casefold() == "no"
                 for field in ("alt_offered", "alternate_available"))
+                or any(re.match(r"PASS(?:\b|_)", (row.get(field) or "").strip(), re.I)
+                       for field in ("priority", "grade", "rating", "decision"))
                 or any(re.search(r"\bNO_ALT_LINE\b", value or "", re.I)
                        for value in row.values() if isinstance(value, str))):
             unavailable.add(cbb_game(row["team_a"], row["team_b"]))
@@ -326,7 +328,7 @@ def cbb(day, *, excluded_games=None):
         excluded_games.update(unavailable)
     result, watchlist = [], []
     for row in data:
-        if row["date"] != day or cbb_game(row["team_a"], row["team_b"]) in unavailable:
+        if row["date"] != day or cbb_matches(f"{row['team_a']} vs {row['team_b']}", unavailable):
             continue
         tier = next((grade for field in ("priority", "grade", "rating", "decision")
                      if (grade := (row.get(field) or "").strip().upper().replace("_", " "))
@@ -577,7 +579,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
            snapshot=None, cbb_unavailable=()):
     def excluded(sport, matchup):
         return (sport == "CBB" and bool(cbb_unavailable)
-                and cbb_game(*teams(matchup)) in cbb_unavailable)
+                and cbb_matches(matchup, cbb_unavailable))
 
     legs = [row for row in legs if not excluded(row[0], row[1])]
     cbb_watchlist = [row for row in cbb_watchlist if not excluded("CBB", row[1])]
@@ -645,6 +647,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
              f"**Report date** · {now.date()} · Updated {now:%Y-%m-%d %I:%M %p %Z}<br>",
              (sync_audit(legs, missing, source_reads, cbb_watchlist) if source_reads is not None
               else "**Sync Audit** · WARNING: audit data unavailable") + "<br>",
+             f"<!-- cbb-unavailable: {json.dumps(sorted(cbb_unavailable), separators=(',', ':'))} -->",
              f"**Total account** · ${bankroll['total_account']:.2f}",
              f"**Safe Reserve** · ${bankroll['safe_reserve']:.2f}",
              f"**Challenge Balance** · ${bankroll['challenge_balance']:.2f}",
@@ -675,7 +678,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     lines.extend(wave_rows(wave2, len(wave1) + 1))
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
                   "Wave 2 stakes are conditional $15 suggestions ($25 for TOP PLAY or CFB TOP PRIORITY), not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
-                  "Within each rating tier, earlier start times rank first. CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups, including picks cached in an earlier report. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
+                  "Within each rating tier, earlier start times rank first. CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
     if overflow:
         lines.extend(["## Early Slate Cap Overflow ($0)", "",
                       "These pre-9:00 PM ET selections exceed the Wave 1 risk cap and are not Wave 2 bets.", ""])
@@ -807,6 +810,7 @@ def main():
     now = datetime.now(ET)
     text = report(now, legs, missing, bankroll, previous_report, cbb_watchlist,
                   SOURCE_READS, cbb_unavailable=cbb_unavailable)
+    purge_cached_files(now, cbb_unavailable)
     output.write_text(text, encoding="utf-8")
 
 

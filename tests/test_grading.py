@@ -10,7 +10,8 @@ from zipfile import ZipFile
 from build_parlay import ET, leg, report
 from grade_results import (collect_upstream, grade_rows, grade_upstream, match_final, performance,
                            restore_grades, upstream_cbb, upstream_nba, upstream_nfl, upstream_nhl, upstream_pick)
-from picks_tracker import blank_row, era, load_log, snapshot_leg, update_snapshot
+from picks_tracker import (blank_row, era, load_log, purge_cached_files, save_log,
+                           snapshot_leg, update_snapshot)
 from report_history import parse_report, reconstruct
 
 
@@ -72,6 +73,56 @@ class TrackingTest(unittest.TestCase):
         self.assertEqual(len({row["game_id"] for row in tickets}), 2)
         self.snapshot(self.now + timedelta(hours=2, minutes=5), [nhl, late])
         self.assertEqual(len([row for row in load_log(self.path) if row["kind"] == "parlay"]), 2)
+
+    def test_unavailable_cbb_purges_open_cache_even_with_missing_source(self):
+        cbb = leg("CBB", "Furman Paladins vs Western Carolina Catamounts",
+                  self.now + timedelta(hours=2), "Over", 140, "PLAY", .7, -110)
+        nba = leg("NBA", "A @ B", self.now + timedelta(hours=3), "Over", 210, "PLAY", .7, -110)
+        rows = self.snapshot(self.now, [cbb, nba])
+        self.assertEqual(len(rows), 3)
+        unavailable = [("western carolina", "furman")]
+        state = {}
+        report(self.now, [cbb, nba], ["CBB"], self.bankroll, snapshot=state)
+        update_snapshot(self.now, state, ["CBB"], self.path, cbb_unavailable=unavailable)
+        rows = load_log(self.path)
+        self.assertEqual([(row["kind"], row["sport"]) for row in rows], [("straight", "NBA")])
+
+    def test_file_purge_preserves_started_other_days_and_unrelated_teams(self):
+        cbb = leg("CBB", "Furman New Mascot vs Western Carolina Catamounts",
+                  self.now + timedelta(hours=2), "Over", 140, "PLAY", .7, -110)
+        nba = leg("NBA", "A @ B", self.now + timedelta(hours=3), "Over", 210, "PLAY", .7, -110)
+        rows = self.snapshot(self.now, [cbb, nba])
+        previous = dict(next(row for row in rows if row["sport"] == "CBB"), date="2026-12-15")
+        started = dict(previous, date=self.now.date().isoformat(), game_id="started",
+                       start_et=(self.now - timedelta(minutes=1)).isoformat())
+        settled = dict(previous, date=self.now.date().isoformat(), game_id="settled", result="win")
+        started_ticket = dict(next(row for row in rows if row["kind"] == "parlay"),
+                              game_id="started-ticket", start_et=started["start_et"])
+        save_log(rows + [previous, started, settled, started_ticket], self.path)
+        upstream_path = self.path.with_suffix(".json")
+        upstream_path.write_text(json.dumps([
+            {"date": self.now.date().isoformat(), "sport": "CBB",
+             "matchup": "Western Carolina @ Furman", "start_et": cbb[2].isoformat(), "result": ""},
+            {"date": self.now.date().isoformat(), "sport": "CBB",
+             "matchup": "Furman vs Samford", "start_et": cbb[2].isoformat(), "result": ""},
+        ]), encoding="utf-8")
+        purge_cached_files(self.now, [("western carolina", "furman")], self.path, upstream_path)
+        remaining = load_log(self.path)
+        self.assertEqual({row["game_id"] for row in remaining}, {
+            previous["game_id"], "started", "settled", "started-ticket",
+            next(row["game_id"] for row in rows if row["sport"] == "NBA")})
+        self.assertEqual([row["matchup"] for row in json.loads(upstream_path.read_text())], ["Furman vs Samford"])
+
+    def test_replay_applies_unavailable_marker_when_source_is_incomplete(self):
+        cbb = leg("CBB", "Furman Paladins vs Western Carolina Catamounts",
+                  self.now + timedelta(hours=2), "Over", 140, "PLAY", .7, -110)
+        nba = leg("NBA", "A @ B", self.now + timedelta(hours=3), "Over", 210, "PLAY", .7, -110)
+        first = report(self.now, [cbb, nba], [], self.bankroll)
+        later = self.now + timedelta(minutes=10)
+        second = report(later, [nba], ["CBB"], self.bankroll,
+                        cbb_unavailable={("western carolina", "furman")})
+        rows = reconstruct([(self.now, first), (later, second)])
+        self.assertEqual([(row["kind"], row["sport"]) for row in rows], [("straight", "NBA")])
 
     def test_snapshot_matches_report_and_skips_zero_stakes(self):
         picks = [leg("CBB", f"A{i} vs B{i}", self.now + timedelta(hours=1),
