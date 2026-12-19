@@ -212,12 +212,14 @@ class MarketTotalTest(unittest.TestCase):
             "| 2:30 PM | Report Away @ Report Home | no | PLAY | |\n"
             "| 9:00 PM | Reason Away @ Reason Home | yes | PLAY | NO_ALT_LINE |\n"
             "| 8:00 PM | Watch Away @ Watch Home | no | LEAN | |\n"
+            "| 7:00 PM | Passed Away vs Passed Home | yes | Pass (Juice > -170) | |\n"
         ).encode()
         source = (
             "date,start,team_a,team_b,side,line,main_total,total,spread,decision,edge,prob,price,alt_offered,decision_reason\n"
             "2026-12-14,2026-12-14T14:30:00-05:00,Report Home,Report Away,OVER,140,143,144,5,PLAY,4,.9,-110,yes,\n"
             "2026-12-14,2026-12-14T21:00:00-05:00,Reason Home,Reason Away,OVER,140,143,144,5,PLAY,4,.9,-110,yes,\n"
             "2026-12-14,2026-12-14T20:00:00-05:00,Watch Home,Watch Away,OVER,140,143,144.2,5,LEAN,4.2,.9,-110,yes,\n"
+            "2026-12-14,2026-12-14T19:00:00-05:00,Passed Home,Passed Away,OVER,140,143,144,5,PLAY,4,.9,-110,yes,\n"
             "2026-12-14,2026-12-14T15:00:00-05:00,Csv No,C,OVER,140,143,144,5,PLAY,4,.9,-110, No ,\n"
             "2026-12-14,2026-12-14T21:30:00-05:00,Csv Reason,D,OVER,140,143,144,5,PLAY,4,.9,-110,yes,NO_ALT_LINE\n"
             "2026-12-14,2026-12-14T19:00:00-05:00,Duplicate,E,OVER,140,143,144,5,PLAY,4,.9,-110,yes,\n"
@@ -244,7 +246,8 @@ class MarketTotalTest(unittest.TestCase):
         self.assertEqual(len(snapshot["parlays"]), 2)
         self.assertTrue(all(any(row[0] == "CBB" for row in ticket)
                             for _, ticket, _ in snapshot["parlays"]))
-        for name in ("Report Home", "Reason Home", "Watch Home", "Csv No", "Csv Reason", "Duplicate"):
+        for name in ("Report Home", "Reason Home", "Watch Home", "Passed Home",
+                     "Csv No", "Csv Reason", "Duplicate"):
             self.assertNotIn(name, text)
 
     def test_cbb_fails_on_unparseable_unavailable_report_matchup(self):
