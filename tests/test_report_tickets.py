@@ -205,6 +205,26 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertNotIn("I @ J", wave2)
         self.assertIn("**Parlay Stake** · $3.00", text)
 
+    def test_earlier_starts_break_rating_ties_before_probability_and_edge(self):
+        now = datetime(2026, 12, 14, 13, tzinfo=ET)
+        early = leg("CBB", "Early", datetime(2026, 12, 14, 14, 30, tzinfo=ET),
+                    "Over", 140, "PLAY", .5, -110)
+        evening = leg("CBB", "Evening", self.start, "Over", 140, "PLAY", .9, -110)
+        late = leg("CBB", "Late", datetime(2026, 12, 14, 21, tzinfo=ET),
+                   "Over", 140, "LEAN", .5, -110, 2.5)
+        later = leg("CBB", "Later", datetime(2026, 12, 14, 22, tzinfo=ET),
+                    "Over", 140, "LEAN", .9, -110, 4)
+        top = leg("NBA", "Higher Tier", self.start, "Over", 210, "TOP PRIORITY", .5, -110)
+        snapshot = {}
+        text = report(now, [later, evening, late, early, top], [], self.bankroll, snapshot=snapshot)
+        wave1 = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        wave2 = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
+        self.assertLess(wave1.index("Higher Tier"), wave1.index("Early"))
+        self.assertLess(wave1.index("Early"), wave1.index("Evening"))
+        self.assertLess(wave2.index("| Late |"), wave2.index("| Later |"))
+        self.assertIn(early, snapshot["parlays"][0][1])
+        self.assertNotIn(evening, snapshot["parlays"][0][1])
+
     def test_one_sport_cannot_fund_a_cross_sport_parlay(self):
         text = report(self.now, [self.nba1, self.nba2], [], self.bankroll)
         self.assertIn("Requires qualifying legs from at least two sports.", text)

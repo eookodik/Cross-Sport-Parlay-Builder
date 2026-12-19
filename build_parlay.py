@@ -241,15 +241,52 @@ def nba(day):
     return result
 
 
+def cbb_game(team_a, team_b):
+    return tuple(sorted(" ".join(team.casefold().split()) for team in (team_a, team_b)))
+
+
+def cbb_unavailable_in_report(readme):
+    unavailable = set()
+    headers = []
+    for line in readme.splitlines():
+        if not line.strip().startswith("|"):
+            headers = []
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        normalized = [cell.casefold() for cell in cells]
+        if "matchup" in normalized:
+            headers = normalized
+            continue
+        if not headers or len(cells) != len(headers):
+            continue
+        fields = dict(zip(headers, cells))
+        if (fields.get("alt offered", "").strip().casefold() == "no"
+                or any(re.search(r"\bNO_ALT_LINE\b", cell, re.I) for cell in cells)):
+            teams = re.split(r"\s+(?:@|vs\.?)\s+", fields["matchup"], flags=re.I)
+            if len(teams) != 2 or not all(team.strip() for team in teams):
+                raise ValueError("unavailable CBB matchup could not be parsed")
+            unavailable.add(cbb_game(*teams))
+    return unavailable
+
+
 def cbb(day):
     latest = contents("CBB", "results/README.md", raw=True).decode()
     pointer = re.search(r"\]\((" + re.escape(day) + r"/\d+)/README\.md\)", latest)
     if not pointer:
         raise ValueError("today's published CBB report is missing")
     data = rows(contents("CBB", f"results/{pointer[1]}/v16-shadow-predictions/v16_today.csv", raw=True))
-    result, watchlist = [], []
+    unavailable = cbb_unavailable_in_report(latest)
     for row in data:
         if row["date"] != day:
+            continue
+        if (any((row.get(field) or "").strip().casefold() == "no"
+                for field in ("alt_offered", "alternate_available"))
+                or any(re.search(r"\bNO_ALT_LINE\b", value or "", re.I)
+                       for value in row.values() if isinstance(value, str))):
+            unavailable.add(cbb_game(row["team_a"], row["team_b"]))
+    result, watchlist = [], []
+    for row in data:
+        if row["date"] != day or cbb_game(row["team_a"], row["team_b"]) in unavailable:
             continue
         tier = next((grade for field in ("priority", "grade", "rating", "decision")
                      if (grade := (row.get(field) or "").strip().upper().replace("_", " "))
@@ -374,7 +411,7 @@ def hit_probability(legs, target):
 def ranking(row):
     tier_order = {"TOP PRIORITY": 0, "TOP PLAY": 0, "PLAY": 1, "STRONG LEAN": 2, "LEAN": 3}
     edge_rank = -(row[8] if row[8] is not None else -math.inf) if row[5] == "LEAN" else 0
-    return (tier_order[row[5]], edge_rank, -probability(row), row[2], row[0], row[1], row[3])
+    return (tier_order[row[5]], row[2], edge_rank, -probability(row), row[0], row[1], row[3])
 
 
 def edge_text(row):
@@ -591,7 +628,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     lines.extend(wave_rows(wave2, len(wave1) + 1))
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
                   "Wave 2 stakes are conditional $15 suggestions ($25 for TOP PLAY or CFB TOP PRIORITY), not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
-                  "NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
+                  "Within each rating tier, earlier start times rank first. CBB games marked as having no alternate line in either source are excluded. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
     if overflow:
         lines.extend(["## Early Slate Cap Overflow ($0)", "",
                       "These pre-9:00 PM ET selections exceed the Wave 1 risk cap and are not Wave 2 bets.", ""])

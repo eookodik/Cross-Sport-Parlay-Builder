@@ -204,6 +204,56 @@ class MarketTotalTest(unittest.TestCase):
         self.assertEqual((picks[1][3], picks[1][7], picks[1][8]), ("Under", -145, 2.5))
         get.assert_any_call("CBB", "results/2026-12-14/123/v16-shadow-predictions/v16_today.csv", raw=True)
 
+    def test_cbb_excludes_unavailable_games_from_both_sources_and_all_tickets(self):
+        readme = (
+            "[today](2026-12-14/123/README.md)\n"
+            "| Time (ET) | Matchup | Alt Offered | Decision | Reason |\n"
+            "|---|---|---|---|---|\n"
+            "| 2:30 PM | Report Away @ Report Home | no | PLAY | |\n"
+            "| 9:00 PM | Reason Away @ Reason Home | yes | PLAY | NO_ALT_LINE |\n"
+            "| 8:00 PM | Watch Away @ Watch Home | no | LEAN | |\n"
+        ).encode()
+        source = (
+            "date,start,team_a,team_b,side,line,main_total,total,spread,decision,edge,prob,price,alt_offered,decision_reason\n"
+            "2026-12-14,2026-12-14T14:30:00-05:00,Report Home,Report Away,OVER,140,143,144,5,PLAY,4,.9,-110,yes,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,Reason Home,Reason Away,OVER,140,143,144,5,PLAY,4,.9,-110,yes,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Watch Home,Watch Away,OVER,140,143,144.2,5,LEAN,4.2,.9,-110,yes,\n"
+            "2026-12-14,2026-12-14T15:00:00-05:00,Csv No,C,OVER,140,143,144,5,PLAY,4,.9,-110, No ,\n"
+            "2026-12-14,2026-12-14T21:30:00-05:00,Csv Reason,D,OVER,140,143,144,5,PLAY,4,.9,-110,yes,NO_ALT_LINE\n"
+            "2026-12-14,2026-12-14T19:00:00-05:00,Duplicate,E,OVER,140,143,144,5,PLAY,4,.9,-110,yes,\n"
+            "2026-12-14,2026-12-14T19:00:00-05:00,Duplicate,E,OVER,140,143,144,5,PASS,4,.9,-110,no,\n"
+            "2026-12-14,2026-12-14T19:00:00-05:00,Available,F,OVER,140,143,144,5,PLAY,4,.7,-110,yes,\n"
+            "2026-12-14,2026-12-14T22:00:00-05:00,Unknown,G,OVER,140,143,144,5,PLAY,4,.7,-110,,\n"
+            "2026-12-13,2026-12-13T19:00:00-05:00,Available,F,OVER,140,143,144,5,PASS,4,.7,-110,no,\n"
+        ).encode()
+        with patch("build_parlay.contents", side_effect=[readme, source]):
+            picks, watchlist = cbb("2026-12-14")
+        self.assertEqual([row[1] for row in picks], ["Available vs F", "Unknown vs G"])
+        self.assertEqual(watchlist, [])
+        nba = [
+            leg("NBA", "NBA Early", datetime(2026, 12, 14, 19, tzinfo=ET), "Over", 210, "PLAY", .7, -110),
+            leg("NBA", "NBA Late", datetime(2026, 12, 14, 22, tzinfo=ET), "Over", 210, "PLAY", .7, -110),
+        ]
+        bankroll = {"total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
+                    "first_goal": 1000, "stretch_goal": 1500}
+        snapshot = {}
+        text = report(datetime(2026, 12, 14, 13, tzinfo=ET), picks + nba, [], bankroll,
+                      cbb_watchlist=watchlist, snapshot=snapshot)
+        self.assertIn("Available vs F", text)
+        self.assertIn("Unknown vs G", text)
+        self.assertEqual(len(snapshot["parlays"]), 2)
+        self.assertTrue(all(any(row[0] == "CBB" for row in ticket)
+                            for _, ticket, _ in snapshot["parlays"]))
+        for name in ("Report Home", "Reason Home", "Watch Home", "Csv No", "Csv Reason", "Duplicate"):
+            self.assertNotIn(name, text)
+
+    def test_cbb_fails_on_unparseable_unavailable_report_matchup(self):
+        readme = (b"[today](2026-12-14/123/README.md)\n"
+                  b"| Matchup | Alt Offered |\n|---|---|\n| Bad format | no |\n")
+        with patch("build_parlay.contents", side_effect=[readme, b"date,team_a,team_b\n"]):
+            with self.assertRaisesRegex(ValueError, "unavailable CBB matchup"):
+                cbb("2026-12-14")
+
     def test_cbb_watchlist_requires_cap_and_does_not_enter_bets(self):
         source = (
             "date,start,team_a,team_b,side,line,main_total,total,spread,decision,edge,prob,price\n"
