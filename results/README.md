@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-19 · Updated 2026-12-19 01:50 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 STRONG LEAN; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_slate.md read 2026-12-19T18:50:43.981027+00:00; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_market_log.csv read 2026-12-19T18:50:43.981083+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-19T18:50:42.671399+00:00; results/README.md read 2026-12-19T18:50:42.914868+00:00) | CFB (1 TOP PRIORITY, 1 STRONG LEAN; data/daily_market_log.csv read 2026-12-19T18:50:43.129693+00:00) | CBB (3 TOP PRIORITY, 2 STRONG LEAN, 18 LEAN; 1 watchlist only; results/README.md read 2026-12-19T18:50:44.212773+00:00; results/2026-12-19/50515193764/v16-shadow-predictions/v16_today.csv read 2026-12-19T18:50:44.505966+00:00) | NHL (2 PLAY; archive/2026-12-19-50516912823.csv read 2026-12-19T18:50:45.017235+00:00)<br>
+**Report date** · 2026-12-19 · Updated 2026-12-19 01:58 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 STRONG LEAN; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_slate.md read 2026-12-19T18:58:24.877023+00:00; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_market_log.csv read 2026-12-19T18:58:24.877085+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-19T18:58:23.655066+00:00; results/README.md read 2026-12-19T18:58:23.795267+00:00) | CFB (1 TOP PRIORITY, 1 STRONG LEAN; data/daily_market_log.csv read 2026-12-19T18:58:23.943682+00:00) | CBB (3 TOP PRIORITY, 2 STRONG LEAN, 18 LEAN; 1 watchlist only; results/README.md read 2026-12-19T18:58:25.030454+00:00; results/2026-12-19/50515193764/v16-shadow-predictions/v16_today.csv read 2026-12-19T18:58:25.148781+00:00) | NHL (2 PLAY; archive/2026-12-19-50516912823.csv read 2026-12-19T18:58:25.487689+00:00)<br>
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -29,7 +29,7 @@
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
 
 Wave 2 stakes are conditional $15 suggestions ($25 for TOP PLAY or CFB TOP PRIORITY), not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.
-Within each rating tier, earlier start times rank first. CBB games marked as having no alternate line in either source are excluded. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
+Within each rating tier, earlier start times rank first. CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups, including picks cached in an earlier report. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
 ## Early Slate Cap Overflow ($0)
 
