@@ -1,7 +1,8 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-19 · Updated 2026-12-19 01:58 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 STRONG LEAN; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_slate.md read 2026-12-19T18:58:24.877023+00:00; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_market_log.csv read 2026-12-19T18:58:24.877085+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-19T18:58:23.655066+00:00; results/README.md read 2026-12-19T18:58:23.795267+00:00) | CFB (1 TOP PRIORITY, 1 STRONG LEAN; data/daily_market_log.csv read 2026-12-19T18:58:23.943682+00:00) | CBB (3 TOP PRIORITY, 2 STRONG LEAN, 18 LEAN; 1 watchlist only; results/README.md read 2026-12-19T18:58:25.030454+00:00; results/2026-12-19/50515193764/v16-shadow-predictions/v16_today.csv read 2026-12-19T18:58:25.148781+00:00) | NHL (2 PLAY; archive/2026-12-19-50516912823.csv read 2026-12-19T18:58:25.487689+00:00)<br>
+**Report date** · 2026-12-19 · Updated 2026-12-19 02:08 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 STRONG LEAN; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_slate.md read 2026-12-19T19:08:12.882477+00:00; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_market_log.csv read 2026-12-19T19:08:12.882532+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-19T19:08:11.352177+00:00; results/README.md read 2026-12-19T19:08:11.576804+00:00) | CFB (1 TOP PRIORITY, 1 STRONG LEAN; data/daily_market_log.csv read 2026-12-19T19:08:11.795965+00:00) | CBB (3 TOP PRIORITY, 2 STRONG LEAN, 18 LEAN; 1 watchlist only; results/README.md read 2026-12-19T19:08:13.157622+00:00; results/2026-12-19/50515193764/v16-shadow-predictions/v16_today.csv read 2026-12-19T19:08:13.483422+00:00) | NHL (2 PLAY; archive/2026-12-19-50516912823.csv read 2026-12-19T19:08:14.122741+00:00)<br>
+<!-- cbb-unavailable: [["akron","bowling green"],["alabama a&m","tennessee state"],["app state","louisiana tech"],["arkansas state","georgia southern"],["auburn","wisconsin"],["austin peay governors","bellarmine"],["ball state","miami (oh)"],["cal state bakersfield","loyola marymount"],["central arkansas","oral roberts"],["cincinnati","clemson"],["coastal carolina","troy"],["colorado buffaloes","purdue"],["coppin state","saint joseph's"],["creighton bluejays","villanova"],["denver","rice"],["depaul","st. john's"],["drexel","ualbany great danes"],["east texas a&m","se louisiana"],["eastern illinois","northern illinois"],["eastern michigan","louisville"],["florida gulf coast","tarleton state"],["george mason","towson"],["george washington","san francisco"],["hampton","maryland eastern shore"],["holy cross","tcu"],["incarnate word","nicholls"],["indiana state","murray state"],["jacksonville dolphins","usc"],["kansas city roos","lindenwood"],["kennesaw state","south florida"],["kentucky","north carolina"],["lafayette","penn state"],["lamar","texas a&m-corpus christi islanders"],["lipscomb","southeast missouri state"],["longwood lancers","morgan state"],["louisiana ragin' cajuns","marshall"],["marquette","xavier"],["maryland","south carolina"],["massachusetts","stonehill"],["mcneese","northwestern state demons"],["mississippi state","vcu"],["morehead state","unc asheville"],["navy","presbyterian"],["old dominion monarchs","south alabama"],["portland pilots","wyoming"],["quinnipiac","ucla"],["radford","unc wilmington"],["stephen f. austin","ut rio grande valley vaqueros"],["tennessee tech","the citadel"],["texas southern","texas state"],["west florida","west georgia"]] -->
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -29,7 +30,7 @@
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
 
 Wave 2 stakes are conditional $15 suggestions ($25 for TOP PLAY or CFB TOP PRIORITY), not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.
-Within each rating tier, earlier start times rank first. CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups, including picks cached in an earlier report. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
+Within each rating tier, earlier start times rank first. CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
 ## Early Slate Cap Overflow ($0)
 
@@ -45,9 +46,9 @@ These pre-9:00 PM ET selections exceed the Wave 1 risk cap and are not Wave 2 be
 | 12:00 PM ET | CBB | Ohio State Buckeyes vs Kansas Jayhawks | Over 157.5 (-3.0 buy) | STRONG LEAN · STARTED | -165 | $0.00 (Cap Overflow) |
 | 12:00 PM ET | CFB | Iowa @ Tennessee | Over 33.5 (-3.0 buy) | STRONG LEAN · STARTED | -140\* (Verify sportsbook >= -170) | $0.00 (Cap Overflow) |
 | 01:00 PM ET | CBB | Pennsylvania Quakers vs Monmouth Hawks | Over 148.5 (-3.0 buy) | LEAN · STARTED | -141 | $0.00 (LEAN: no Wave 1 straight) |
-| 02:00 PM ET | CBB | Chattanooga Mocs vs Mercer Bears | Over 155.5 (-3.0 buy) | LEAN | -155 | $0.00 (LEAN: no Wave 1 straight) |
-| 02:00 PM ET | CBB | Stetson Hatters vs Abilene Christian Wildcats | Over 147.5 (-3.0 buy) | LEAN | -155 | $0.00 (LEAN: no Wave 1 straight) |
-| 02:00 PM ET | CBB | Temple Owls vs Wright State Raiders | Over 148.5 (-3.0 buy) | LEAN | -155 | $0.00 (LEAN: no Wave 1 straight) |
+| 02:00 PM ET | CBB | Chattanooga Mocs vs Mercer Bears | Over 155.5 (-3.0 buy) | LEAN · STARTED | -155 | $0.00 (LEAN: no Wave 1 straight) |
+| 02:00 PM ET | CBB | Stetson Hatters vs Abilene Christian Wildcats | Over 147.5 (-3.0 buy) | LEAN · STARTED | -155 | $0.00 (LEAN: no Wave 1 straight) |
+| 02:00 PM ET | CBB | Temple Owls vs Wright State Raiders | Over 148.5 (-3.0 buy) | LEAN · STARTED | -155 | $0.00 (LEAN: no Wave 1 straight) |
 | 03:00 PM ET | CBB | Georgia Tech Yellow Jackets vs Butler Bulldogs | Over 160.5 (-3.0 buy) | LEAN | -156 | $0.00 (LEAN: no Wave 1 straight) |
 | 03:00 PM ET | CBB | Southern Miss Golden Eagles vs James Madison Dukes | Over 147.5 (-3.0 buy) | LEAN | -160 | $0.00 (LEAN: no Wave 1 straight) |
 | 03:30 PM ET | CBB | UNLV Rebels vs SMU Mustangs | Over 153.5 (-3.0 buy) | LEAN | -148 | $0.00 (LEAN: no Wave 1 straight) |
@@ -117,9 +118,6 @@ CBB, NBA, and CFB three-point buy-down alternate totals require a price of -170 
 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
-| 02:00 PM | CBB | Stetson Hatters vs Abilene Christian Wildcats | Over 147.5 (-3.0 buy) | LEAN | 64.0%\* | -155 |
-| 02:00 PM | CBB | Temple Owls vs Wright State Raiders | Over 148.5 (-3.0 buy) | LEAN | 64.0%\* | -155 |
-| 02:00 PM | CBB | Chattanooga Mocs vs Mercer Bears | Over 155.5 (-3.0 buy) | LEAN | 64.0%\* | -155 |
 | 03:00 PM | CBB | Southern Miss Golden Eagles vs James Madison Dukes | Over 147.5 (-3.0 buy) | LEAN | 64.0%\* | -160 |
 | 03:00 PM | CBB | Georgia Tech Yellow Jackets vs Butler Bulldogs | Over 160.5 (-3.0 buy) | LEAN | 64.0%\* | -156 |
 | 03:30 PM | CFB | Boise State @ Texas | Over 48.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | -140\* (Verify sportsbook >= -170) |
@@ -147,7 +145,6 @@ CBB, NBA, and CFB three-point buy-down alternate totals require a price of -170 
 
 | Sport | Matchup | Selection | Rating | Edge | Odds | Decision |
 |---|---|---|---|---:|---:|---|
-| CBB | Ohio Bobcats vs Buffalo Bulls | Over 150.5 (-3.0 buy) | TOP PRIORITY | +3.93 | -175 | Pass (Juice > -170) |
 | CBB | Fresno State Bulldogs vs Sacramento State Hornets | Over 150.5 (-3.0 buy) | TOP PRIORITY | +3.59 | -180 | Pass (Juice > -170) |
 | CBB | Utah Utes vs Sam Houston Bearkats | Over 145.5 (-3.0 buy) | STRONG LEAN | +3.09 | -175 | Pass (Juice > -170) |
 
