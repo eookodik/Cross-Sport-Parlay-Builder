@@ -1,4 +1,4 @@
-"""Publish a bankroll-aware report from the NFL, NBA, CBB, and NHL model repositories."""
+"""Publish a bankroll-aware report from the NFL, CFB, NBA, CBB, and NHL model repositories."""
 import csv
 import io
 import json
@@ -138,6 +138,43 @@ def nfl(day):
             continue
         result.append(leg("NFL", row["matchup"], kickoff, "Over", line, tier,
                           None, edge=row.get("edge"), main_total=row.get("fd_main")))
+    return result
+
+
+def cfb(day):
+    data = contents("CFB", "data/daily_market_log.csv", raw=True)
+    reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
+    required = {"kickoff", "home_team", "away_team", "tier", "current_total",
+                "buydown_total", "alternate_available", "edge", "buydown_edge", "flags"}
+    if not required.issubset(reader.fieldnames or ()):
+        raise ValueError("CFB market log is missing required columns")
+    result = []
+    for row in reader:
+        kickoff = instant(row["kickoff"])
+        if kickoff.date().isoformat() != day:
+            continue
+        tier = row["tier"].strip().upper()
+        flags = set(row["flags"].split("|"))
+        if tier not in {"TOP PRIORITY", "STRONG LEAN"} or flags.intersection(
+                {"QB_OUT", "ANTI_STEAM", "BLOWOUT", "HIGH_WIND", "GAME_LOCK", "RETROSPECTIVE"}):
+            continue
+        main_total = numeric(row["current_total"])
+        offered = row["alternate_available"].strip().lower()
+        if main_total is None or offered not in {"yes", "no", "unknown"}:
+            raise ValueError("qualifying CFB pick has an invalid total or alternate availability")
+        if offered == "yes":
+            line = numeric(row["buydown_total"])
+            if line is None or Decimal(str(main_total)) - Decimal(str(line)) != 3:
+                raise ValueError("qualifying CFB pick has an invalid buy-down total")
+            edge = row["buydown_edge"]
+        else:
+            if "BUY-DOWN" in flags:
+                raise ValueError("CFB buy-down tier has no offered alternate")
+            line, edge = main_total, row["edge"]
+        if not row["away_team"].strip() or not row["home_team"].strip():
+            raise ValueError("qualifying CFB pick has missing teams")
+        result.append(leg("CFB", f"{row['away_team']} @ {row['home_team']}", kickoff,
+                          "Over", line, tier, None, edge=edge, main_total=main_total))
     return result
 
 
@@ -288,13 +325,13 @@ def probability(row):
 def price(row):
     if row[7] is not None:
         return row[7]
-    if row[0] in {"CBB", "NBA"}:
+    if row[0] in {"CBB", "NBA", "CFB"}:
         return ESTIMATED_ODDS
     raise ValueError(f"{row[0]} selection has no verified price")
 
 
 def max_juice(row):
-    if row[0] in {"CBB", "NBA"} and row[4] is not None and row[9] is not None:
+    if row[0] in {"CBB", "NBA", "CFB"} and row[4] is not None and row[9] is not None:
         adjustment = Decimal(str(row[4])) - Decimal(str(row[9]))
         if (row[3] == "Over" and adjustment == -3) or (row[3] == "Under" and adjustment == 3):
             return ALT_TOTAL_MAX_JUICE
@@ -303,7 +340,8 @@ def max_juice(row):
 
 def price_text(row):
     if row[7] is None:
-        return rf"{price(row):+d}\* (Verify FanDuel >= {max_juice(row)})"
+        book = "sportsbook" if row[0] == "CFB" else "FanDuel"
+        return rf"{price(row):+d}\* (Verify {book} >= {max_juice(row)})"
     return f"{row[7]:+.0f}"
 
 
@@ -434,7 +472,7 @@ def under_locks(now, previous_report):
     for line in previous_report.splitlines():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         for i, cell in enumerate(cells):
-            if cell in {"NFL", "NBA", "CBB", "NHL"} and i + 2 < len(cells):
+            if cell in {"NFL", "CFB", "NBA", "CBB", "NHL"} and i + 2 < len(cells):
                 if cells[i + 2].startswith("Under "):
                     locks[(cell, cells[i + 1])] = cells[i + 2]
                 break
@@ -443,7 +481,7 @@ def under_locks(now, previous_report):
 
 def sync_audit(legs, missing, source_reads, cbb_watchlist):
     entries = []
-    for sport in ("NBA", "NFL", "CBB", "NHL"):
+    for sport in ("NBA", "NFL", "CFB", "CBB", "NHL"):
         files = "; ".join(f"{path} read {when.isoformat(timespec='microseconds')}"
                           for path, when in source_reads.get(sport, ())) or "no file read"
         if sport in missing:
@@ -473,14 +511,14 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     paper_unders = [row for row in candidates if row[0] == "NBA" and row[3] == "Under"]
     candidates = [row for row in candidates if row not in paper_unders]
     expensive = [row for row in candidates if row[7] is not None and row[7] < max_juice(row)]
-    unpriced = [row for row in candidates if row[7] is None and row[0] not in {"CBB", "NBA"}]
-    active = sorted((row for row in candidates if (row[7] is None and row[0] in {"CBB", "NBA"})
+    unpriced = [row for row in candidates if row[7] is None and row[0] not in {"CBB", "NBA", "CFB"}]
+    active = sorted((row for row in candidates if (row[7] is None and row[0] in {"CBB", "NBA", "CFB"})
                      or (row[7] is not None and row[7] >= max_juice(row))),
                     key=ranking)
     started = started_entries(now, previous_report)
     tier_name, _ = bankroll_tier(bankroll["challenge_balance"])
     stakes = straight_stakes(active)
-    by_sport = {"NFL": [], "NBA": [], "CBB": [], "NHL": []}
+    by_sport = {"NFL": [], "CFB": [], "NBA": [], "CBB": [], "NHL": []}
     for sport in by_sport:
         seen_games = set()
         for row in active:
@@ -514,7 +552,8 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
             allocated[id(row)] = amount
             initial_risk += amount
     for row in wave2:
-        allocated[id(row)] = 25 if row[5] == "TOP PLAY" else 15
+        allocated[id(row)] = 25 if row[5] == "TOP PLAY" or (
+            row[0] == "CFB" and row[5] == "TOP PRIORITY") else 15
     if snapshot is not None:
         snapshot.update(active=active, allocated=allocated,
                         parlays=[(1, core, core_stake), (2, card, card_stake)])
@@ -551,7 +590,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                   "|---:|---|---|---|---|---|---:|---:|---:|---:|"])
     lines.extend(wave_rows(wave2, len(wave1) + 1))
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
-                  "Wave 2 stakes are conditional $15 suggestions ($25 for TOP PLAY), not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
+                  "Wave 2 stakes are conditional $15 suggestions ($25 for TOP PLAY or CFB TOP PRIORITY), not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
                   "NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
     if overflow:
         lines.extend(["## Early Slate Cap Overflow ($0)", "",
@@ -615,7 +654,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                 lines.append(f"| {target}+ legs hit | {hit_probability(combined, target)} |")
         lines.append(f"| All legs hit ({len(combined)} legs) | {hit_probability(combined, len(combined))} |")
 
-    lines.extend(["", "CBB and NBA three-point buy-down alternate totals require a price of -170 or better; all other selections require -145 or better. Unpriced NBA and CBB selections use an assumed -140, not an actual quote: verify the exact FanDuel line and its applicable price limit before placing any straight or parlay. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
+    lines.extend(["", "CBB, NBA, and CFB three-point buy-down alternate totals require a price of -170 or better; all other selections require -145 or better. Unpriced NBA, CBB, and CFB selections use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
     lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
     lines.extend(["", "</details>"])
@@ -662,7 +701,7 @@ def main():
     day = now.date().isoformat()
     legs, missing, cbb_watchlist = [], [], []
     SOURCE_READS.clear()
-    for sport, loader in (("NFL", nfl), ("NBA", nba), ("CBB", cbb), ("NHL", nhl)):
+    for sport, loader in (("NFL", nfl), ("CFB", cfb), ("NBA", nba), ("CBB", cbb), ("NHL", nhl)):
         try:
             loaded = loader(day)
             if sport == "CBB":
@@ -675,7 +714,7 @@ def main():
             detail = str(error) if isinstance(error, ValueError) and str(error).startswith("GitHub API ") else type(error).__name__
             print(f"{sport} source unavailable ({detail}).")
             missing.append(sport)
-    if len(missing) == 4:
+    if len(missing) == 5:
         raise SystemExit("No current source was readable. Check secret access and source publications.")
     output = Path("results/README.md")
     output.parent.mkdir(exist_ok=True)

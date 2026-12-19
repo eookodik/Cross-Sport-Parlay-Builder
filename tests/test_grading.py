@@ -116,6 +116,14 @@ class TrackingTest(unittest.TestCase):
         self.assertEqual((day, missing), ("2026-12-16", ("NBA", "NHL")))
         self.assertEqual(snapshot["active"][0][7], None)
 
+    def test_cfb_report_reconstruction_and_missing_source(self):
+        cfb = leg("CFB", "A @ B", self.now + timedelta(hours=2), "Over", 47,
+                  "TOP PRIORITY", None, None, 5, 50)
+        text = report(self.now, [cfb], ["CFB"], self.bankroll)
+        _, snapshot, missing = parse_report(text, self.now)
+        self.assertEqual(missing, ("CFB",))
+        self.assertEqual((snapshot["active"][0][0], snapshot["active"][0][7]), ("CFB", None))
+
 
 class GradingTest(unittest.TestCase):
     def setUp(self):
@@ -137,6 +145,16 @@ class GradingTest(unittest.TestCase):
         self.assertIsNone(match_final(self.nba, [good, good], "2026-12-16"))
         self.assertIsNone(match_final(self.nba, [event("A", "B", (110, 110), completed=False)], "2026-12-16"))
         self.assertIsNone(match_final(self.nba, [good], "2026-12-17"))
+
+    def test_cfb_recommendations_grade_and_appear_in_performance(self):
+        cfb = snapshot_leg(leg("CFB", "A @ B", self.start, "Over", 47,
+                               "TOP PRIORITY", None, None))
+        row = self.straight(cfb)
+        self.assertEqual(grade_rows([row], "2026-12-17",
+                                    lambda sport, day: [event("A", "B", (24, 24))]), [])
+        self.assertEqual(row["result"], "WIN")
+        self.assertIn("| CFB | Unavailable |", performance([row], upstream_rows=[]))
+        self.assertIn("| CFB | 1-0-0 |", performance([row]))
 
     def test_grading_push_parlay_profit_and_idempotence(self):
         rows = [self.straight(self.nba), self.straight(self.nhl),

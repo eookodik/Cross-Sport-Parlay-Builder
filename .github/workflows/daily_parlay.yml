@@ -56,24 +56,25 @@ jobs:
               os.environ["GH_TOKEN"],
           )["workflow_runs"]
           last_build = timestamp(workflow[0]["run_started_at"]) if workflow else None
-          sources = ("NBA", "NFL", "CBB", "NHL")
+          sources = ("NBA", "NFL", "CFB", "CBB", "NHL")
           newest = None
           for sport in sources:
+              path = "data/daily_market_log.csv" if sport == "CFB" else "results/README.md"
               commits = get_json(
                   f"https://api.github.com/repos/eookodik/{sport}-Scoring-Model/"
-                  "commits?path=results/README.md&per_page=1",
+                  f"commits?path={path}&per_page=1",
                   os.environ["GH_PAT"],
               )
               if not commits:
-                  raise RuntimeError(f"No commit found for {sport} results/README.md")
+                  raise RuntimeError(f"No commit found for {sport} {path}")
               committed = timestamp(commits[0]["commit"]["committer"]["date"])
               newest = max(newest, committed) if newest else committed
 
           changed = last_build is None or newest > last_build
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"changed={str(changed).lower()}\n")
-          print(f"Last successful build: {last_build}; newest upstream README commit: {newest}")
-          print("Rebuilding." if changed else "No upstream README is newer; skipping report build.")
+          print(f"Last successful build: {last_build}; newest upstream source commit: {newest}")
+          print("Rebuilding." if changed else "No upstream source is newer; skipping report build.")
           PY
       - name: Build report
         if: github.event_name != 'schedule' || steps.freshness.outputs.changed == 'true'

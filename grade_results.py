@@ -19,8 +19,8 @@ from report_history import committed_reports, reconstruct
 ET = ZoneInfo("America/New_York")
 PERFORMANCE = Path("results/PERFORMANCE.md")
 SPORT_PATHS = {"NBA": "basketball/nba", "CBB": "basketball/mens-college-basketball",
-               "NHL": "hockey/nhl", "NFL": "football/nfl"}
-SPORT_URLS = {"NBA": "nba", "CBB": "mens-college-basketball", "NHL": "nhl", "NFL": "nfl"}
+               "NHL": "hockey/nhl", "NFL": "football/nfl", "CFB": "football/college-football"}
+SPORT_URLS = {"NBA": "nba", "CBB": "mens-college-basketball", "NHL": "nhl", "NFL": "nfl", "CFB": "college-football"}
 UNIT = Decimal("15")
 CENT = Decimal(".01")
 BASELINE = "2026-12-16"
@@ -222,6 +222,8 @@ def fetch_scoreboard(sport, day):
     params = {"dates": day.replace("-", ""), "limit": 1000}
     if sport == "CBB":
         params["groups"] = 50
+    elif sport == "CFB":
+        params["groups"] = 80
     url = f"https://site.api.espn.com/apis/site/v2/sports/{SPORT_PATHS[sport]}/scoreboard?{urlencode(params)}"
     with urlopen(Request(url, headers={"User-Agent": "Cross-Sport-Parlay-Builder"}), timeout=30) as response:
         payload = json.load(response)
@@ -383,9 +385,9 @@ def performance(rows, run_at=None, upstream_rows=None):
              "| Sport | Upstream Model Record | Upstream Win % | Parlay Builder Selected Record | Selected Win % | Delta (+/- %) |",
              "|---|---:|---:|---:|---:|---:|"])
     tracked_straights = [row for row in settled if row["kind"] == "straight"]
-    for sport in ("CBB", "NBA", "NHL", "NFL"):
+    for sport in ("CBB", "NBA", "NHL", "NFL", "CFB"):
         selected = [row for row in tracked_straights if row["sport"] == sport]
-        if upstream_rows is None:
+        if upstream_rows is None or sport == "CFB":
             lines.append(f"| {sport} | Unavailable | — | {record(selected)} | — |")
             continue
         upstream = [row for row in upstream_rows if row["sport"] == sport
@@ -415,7 +417,7 @@ def performance(rows, run_at=None, upstream_rows=None):
              f"| Overall straights | {record(straight)} |"])
     if run_at is not None:
         lines[2:2] = [f"**Last grading run** · {run_at:%Y-%m-%d %I:%M %p %Z}", ""]
-    for sport in ("CBB", "NBA", "NHL", "NFL"):
+    for sport in ("CBB", "NBA", "NHL", "NFL", "CFB"):
         lines.append(f"| {sport} | {record([row for row in straight if row['sport'] == sport])} |")
     for tier in ("TOP PRIORITY", "TOP PLAY", "STRONG LEAN"):
         lines.append(f"| {tier} | {record([row for row in straight if row['tier'] == tier])} |")

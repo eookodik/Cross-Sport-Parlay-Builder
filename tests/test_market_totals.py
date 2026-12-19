@@ -5,10 +5,40 @@ from datetime import datetime
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from build_parlay import ET, cbb, leg, nba, nfl, nhl, report, selection
+from build_parlay import ET, cbb, cfb, leg, nba, nfl, nhl, report, selection
 
 
 class MarketTotalTest(unittest.TestCase):
+    def test_cfb_loads_current_date_qualifying_totals_and_guardrails(self):
+        source = (
+            "kickoff,home_team,away_team,tier,current_total,buydown_total,"
+            "alternate_available,edge,buydown_edge,flags\n"
+            "2026-12-14T20:00:00-05:00,B,A,TOP PRIORITY,50,47,yes,2,5,BUY-DOWN\n"
+            "2026-12-14T21:00:00-05:00,D,C,STRONG LEAN,55,52,no,3,6,\n"
+            "2026-12-14T21:00:00-05:00,F,E,LEAN,55,52,yes,2,5,\n"
+            "2026-12-14T21:00:00-05:00,H,G,TOP PRIORITY,55,52,yes,5,8,HIGH_WIND\n"
+            "2026-12-15T21:00:00-05:00,J,I,TOP PRIORITY,55,52,yes,5,8,\n"
+        ).encode()
+        with patch("build_parlay.contents", return_value=source) as get:
+            picks = cfb("2026-12-14")
+        get.assert_called_once_with("CFB", "data/daily_market_log.csv", raw=True)
+        self.assertEqual([(p[1], p[5], selection(p), p[8]) for p in picks], [
+            ("A @ B", "TOP PRIORITY", "Over 47 (-3.0 buy)", 5),
+            ("C @ D", "STRONG LEAN", "Over 55 (Main)", 3),
+        ])
+
+    def test_cfb_rejects_bad_qualifying_alt_and_schema(self):
+        header = ("kickoff,home_team,away_team,tier,current_total,buydown_total,"
+                  "alternate_available,edge,buydown_edge,flags\n")
+        for row in ("2026-12-14T20:00:00-05:00,B,A,TOP PRIORITY,50,48,yes,2,4,BUY-DOWN\n",
+                    "2026-12-14T20:00:00-05:00,B,A,TOP PRIORITY,50,47,no,2,5,BUY-DOWN\n"):
+            with self.subTest(row=row), patch("build_parlay.contents", return_value=(header + row).encode()):
+                with self.assertRaises(ValueError):
+                    cfb("2026-12-14")
+        with patch("build_parlay.contents", return_value=b"kickoff,tier\n"):
+            with self.assertRaises(ValueError):
+                cfb("2026-12-14")
+
     def test_selection_formats_signed_adjustment_main_and_missing(self):
         start = datetime(2026, 12, 14, 20, tzinfo=ET)
         for side, target, main, expected in (

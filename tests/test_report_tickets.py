@@ -22,6 +22,33 @@ class ReportTicketsTest(unittest.TestCase):
         self.nhl1 = leg("NHL", "E @ F", self.start, "Under", 6.5, "PLAY", 0.6, -120)
         self.nhl2 = leg("NHL", "G @ H", self.start, "Over", 5.5, "PLAY", 0.55, -110)
 
+    def test_cfb_waves_parlays_audit_and_juice_cap(self):
+        early = leg("CFB", "A @ B", self.start, "Over", 47, "TOP PRIORITY", None, None, 5, 50)
+        late_top = leg("CFB", "C @ D", datetime(2026, 12, 14, 21, tzinfo=ET),
+                       "Over", 47, "TOP PRIORITY", None, None, 5, 50)
+        late_strong = leg("CFB", "E @ F", datetime(2026, 12, 14, 21, tzinfo=ET),
+                          "Over", 52, "STRONG LEAN", None, -170, 4, 55)
+        expensive = leg("CFB", "G @ H", self.start, "Over", 47, "TOP PRIORITY", None, -171, 5, 50)
+        snapshot = {}
+        text = report(self.now, [early, late_top, late_strong, expensive, self.nba1], [],
+                      self.bankroll, source_reads={"CFB": [("data/daily_market_log.csv",
+                                                            datetime.now(timezone.utc))]},
+                      snapshot=snapshot)
+        wave1 = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        wave2 = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
+        self.assertIn("CFB (3 TOP PRIORITY, 1 STRONG LEAN; data/daily_market_log.csv read", text)
+        self.assertIn(r"Verify sportsbook >= -170", wave1)
+        self.assertEqual(snapshot["allocated"][id(early)], 25)
+        self.assertEqual(snapshot["allocated"][id(late_top)], 25)
+        self.assertEqual(snapshot["allocated"][id(late_strong)], 15)
+        self.assertIn("C @ D", wave2)
+        self.assertNotIn(expensive, snapshot["active"])
+        self.assertIn("Pass (Juice > -170)", text)
+        self.assertIn(early, snapshot["parlays"][0][1])
+        self.assertLessEqual(sum(snapshot["allocated"][id(row)] for row in snapshot["active"]
+                                 if row[2].hour < 21) +
+                             sum(stake for _, _, stake in snapshot["parlays"]), 100)
+
     def test_sync_audit_counts_all_ingested_and_warns_on_failure(self):
         timestamp = datetime(2026, 12, 14, 17, 1, 2, 123456, tzinfo=timezone.utc)
         reads = {
@@ -67,6 +94,7 @@ class ReportTicketsTest(unittest.TestCase):
                  patch("build_parlay.load_bankroll", return_value=self.bankroll), \
                  patch("build_parlay.Path", return_value=output), \
                  patch("build_parlay.nfl", return_value=[]), \
+                 patch("build_parlay.cfb", return_value=[]), \
                  patch("build_parlay.nba", side_effect=BadZipFile("invalid artifact")), \
                  patch("build_parlay.cbb", return_value=([], [])), \
                  patch("build_parlay.nhl", return_value=[]):

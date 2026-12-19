@@ -17,7 +17,7 @@ def report_leg(day, cells):
     start = datetime.strptime(f"{day} {start_text}", "%Y-%m-%d %I:%M %p").replace(tzinfo=ET)
     match = re.match(r"^(Over|Under)\s+(\d+(?:\.\d+)?)", selection)
     odds = re.match(r"^([+-]\d+)", cells[6])
-    if sport not in {"CBB", "NBA", "NHL", "NFL"} or not match or not odds:
+    if sport not in {"CBB", "NBA", "NHL", "NFL", "CFB"} or not match or not odds:
         raise ValueError(f"Unrecognized report selection: {cells}")
     price = None if "*" in cells[6] else float(odds[1])
     if price is None and int(odds[1]) != -140:
@@ -33,7 +33,7 @@ def parse_report(text, published):
     if day < BASELINE or published.astimezone(ET).date().isoformat() != day:
         return None
     missing_match = re.search(r"\*\*INCOMPLETE BOARD\*\* · Missing current source data for ([^.]+)\.", text)
-    missing = tuple(re.findall(r"\b(?:CBB|NBA|NHL|NFL)\b", missing_match[1])) if missing_match else ()
+    missing = tuple(re.findall(r"\b(?:CBB|NBA|NHL|NFL|CFB)\b", missing_match[1])) if missing_match else ()
     wave1 = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
     wave2 = text.split("## Wave 2", 1)[1].split("## Straight Bets", 1)[0]
     active, allocated = [], {}
