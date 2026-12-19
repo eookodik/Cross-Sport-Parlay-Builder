@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-19 · Updated 2026-12-19 12:43 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 STRONG LEAN; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_slate.md read 2026-12-19T17:43:57.973569+00:00; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_market_log.csv read 2026-12-19T17:43:57.973635+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-19T17:43:55.277687+00:00; results/README.md read 2026-12-19T17:43:55.447813+00:00) | CFB (1 TOP PRIORITY, 1 STRONG LEAN; data/daily_market_log.csv read 2026-12-19T17:43:55.602804+00:00) | CBB (3 TOP PRIORITY, 2 STRONG LEAN, 18 LEAN; 1 watchlist only; results/README.md read 2026-12-19T17:43:58.194602+00:00; results/2026-12-19/50515193764/v16-shadow-predictions/v16_today.csv read 2026-12-19T17:43:58.417132+00:00) | NHL (2 PLAY; archive/2026-12-19-50516912823.csv read 2026-12-19T17:43:58.844118+00:00)<br>
+**Report date** · 2026-12-19 · Updated 2026-12-19 01:34 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 STRONG LEAN; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_slate.md read 2026-12-19T18:34:54.602027+00:00; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_market_log.csv read 2026-12-19T18:34:54.602089+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-19T18:34:53.810018+00:00; results/README.md read 2026-12-19T18:34:53.934907+00:00) | CFB (1 TOP PRIORITY, 1 STRONG LEAN; data/daily_market_log.csv read 2026-12-19T18:34:54.043701+00:00) | CBB (3 TOP PRIORITY, 2 STRONG LEAN, 18 LEAN; 1 watchlist only; results/README.md read 2026-12-19T18:34:54.735106+00:00; results/2026-12-19/50515193764/v16-shadow-predictions/v16_today.csv read 2026-12-19T18:34:54.855215+00:00) | NHL (2 PLAY; archive/2026-12-19-50516912823.csv read 2026-12-19T18:34:55.148991+00:00)<br>
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -44,7 +44,7 @@ These pre-9:00 PM ET selections exceed the Wave 1 risk cap and are not Wave 2 be
 | 12:00 PM ET | CBB | Georgetown Hoyas vs Seton Hall Pirates | Over 140.5 (-3.0 buy) | LEAN · STARTED | -158 | $0.00 (LEAN: no Wave 1 straight) |
 | 12:00 PM ET | CBB | Ohio State Buckeyes vs Kansas Jayhawks | Over 157.5 (-3.0 buy) | STRONG LEAN · STARTED | -165 | $0.00 (Cap Overflow) |
 | 12:00 PM ET | CFB | Iowa @ Tennessee | Over 33.5 (-3.0 buy) | STRONG LEAN · STARTED | -140\* (Verify sportsbook >= -170) | $0.00 (Cap Overflow) |
-| 01:00 PM ET | CBB | Pennsylvania Quakers vs Monmouth Hawks | Over 148.5 (-3.0 buy) | LEAN | -141 | $0.00 (LEAN: no Wave 1 straight) |
+| 01:00 PM ET | CBB | Pennsylvania Quakers vs Monmouth Hawks | Over 148.5 (-3.0 buy) | LEAN · STARTED | -141 | $0.00 (LEAN: no Wave 1 straight) |
 | 02:00 PM ET | CBB | Chattanooga Mocs vs Mercer Bears | Over 155.5 (-3.0 buy) | LEAN | -155 | $0.00 (LEAN: no Wave 1 straight) |
 | 02:00 PM ET | CBB | Stetson Hatters vs Abilene Christian Wildcats | Over 147.5 (-3.0 buy) | LEAN | -155 | $0.00 (LEAN: no Wave 1 straight) |
 | 02:00 PM ET | CBB | Temple Owls vs Wright State Raiders | Over 148.5 (-3.0 buy) | LEAN | -155 | $0.00 (LEAN: no Wave 1 straight) |
@@ -117,7 +117,6 @@ CBB, NBA, and CFB three-point buy-down alternate totals require a price of -170 
 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
-| 01:00 PM | CBB | Pennsylvania Quakers vs Monmouth Hawks | Over 148.5 (-3.0 buy) | LEAN | 64.0%\* | -141 |
 | 02:00 PM | CBB | Stetson Hatters vs Abilene Christian Wildcats | Over 147.5 (-3.0 buy) | LEAN | 64.0%\* | -155 |
 | 02:00 PM | CBB | Temple Owls vs Wright State Raiders | Over 148.5 (-3.0 buy) | LEAN | 64.0%\* | -155 |
 | 02:00 PM | CBB | Chattanooga Mocs vs Mercer Bears | Over 155.5 (-3.0 buy) | LEAN | 64.0%\* | -155 |
