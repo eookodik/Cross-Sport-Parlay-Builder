@@ -261,6 +261,7 @@ def cbb_unavailable_in_report(readme):
             continue
         fields = dict(zip(headers, cells))
         if (fields.get("alt offered", "").strip().casefold() == "no"
+                or re.match(r"PASS\b", fields.get("decision", "").strip(), re.I)
                 or any(re.search(r"\bNO_ALT_LINE\b", cell, re.I) for cell in cells)):
             teams = re.split(r"\s+(?:@|vs\.?)\s+", fields["matchup"], flags=re.I)
             if len(teams) != 2 or not all(team.strip() for team in teams):
