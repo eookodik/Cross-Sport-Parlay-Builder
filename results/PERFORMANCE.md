@@ -1,6 +1,6 @@
 # Performance
 
-**Last grading run** · 2026-12-18 09:20 AM EST
+**Last grading run** · 2026-12-19 09:02 AM EST
 
 Recommendations, not confirmed placed bets; Wave 2 stakes are conditional. Baseline: December 16, 2026. Recommendations are reconstructed from committed pregame model reports. Estimated -140 prices and parlays containing them produce estimated profits. One unit is $15. Win rates exclude pushes.
 
@@ -10,9 +10,9 @@ A straight freezes at its scheduled start; a ticket freezes at its first leg's s
 
 | Category | W-L-P | Win % |
 |---|---:|---:|
-| All tracked recommendations | 8-4-0 | 66.7% |
-| Straights | 6-2-0 | 75.0% |
-| Parlays | 2-2-0 | 50.0% |
+| All tracked recommendations | 11-5-0 | 68.8% |
+| Straights | 8-3-0 | 72.7% |
+| Parlays | 3-2-0 | 60.0% |
 
 ## Model vs. Parlay Builder
 
@@ -20,10 +20,11 @@ Selected records include only settled straights in the saved log. A leak alert m
 
 | Sport | Upstream Model Record | Upstream Win % | Parlay Builder Selected Record | Selected Win % | Delta (+/- %) |
 |---|---:|---:|---:|---:|---:|
-| CBB | 5-0-0 | 100.0% | 5-0-0 | 100.0% | +0.0 pp |
-| NBA | 2-0-0 | 100.0% | 0-0-0 | — | — |
+| CBB | 5-1-0 | 83.3% | 5-1-0 | 83.3% | +0.0 pp |
+| NBA | 3-0-0 | 100.0% | 1-0-0 | 100.0% | +0.0 pp |
 | NHL | 1-2-0 | 33.3% | 1-2-0 | 33.3% | +0.0 pp |
 | NFL | 0-0-0 | — | 0-0-0 | — | — |
+| CFB | Unavailable | — | 1-0-0 | 100.0% | — |
 
 Upstream qualifying picks awaiting a final match: 3. Comparison uses the last available pregame upstream decision per game (per direction for NHL). Missing or unmatched games are excluded.
 
@@ -33,23 +34,24 @@ Era: **v2_live_rules** (December 16, 2026 onward).
 
 | Category | W-L-P | Win % |
 |---|---:|---:|
-| Overall (straights + parlays) | 8-4-0 | 66.7% |
-| Overall straights | 6-2-0 | 75.0% |
-| CBB | 5-0-0 | 100.0% |
-| NBA | 0-0-0 | — |
+| Overall (straights + parlays) | 11-5-0 | 68.8% |
+| Overall straights | 8-3-0 | 72.7% |
+| CBB | 5-1-0 | 83.3% |
+| NBA | 1-0-0 | 100.0% |
 | NHL | 1-2-0 | 33.3% |
 | NFL | 0-0-0 | — |
-| TOP PRIORITY | 1-0-0 | 100.0% |
+| CFB | 1-0-0 | 100.0% |
+| TOP PRIORITY | 2-0-0 | 100.0% |
 | TOP PLAY | 0-1-0 | 0.0% |
-| STRONG LEAN | 4-0-0 | 100.0% |
-| Parlays | 2-2-0 | 50.0% |
+| STRONG LEAN | 5-1-0 | 83.3% |
+| Parlays | 3-2-0 | 60.0% |
 
 | Settled recommendations | Stake | Net profit | ROI |
 |---|---:|---:|---:|
-| All (includes estimates) | $142.00 | $48.74 (+3.2493 units) | 34.32% |
-| Verified prices | $45.00 | $-18.28 (-1.2187 units) | -40.62% |
-| Estimated prices | $97.00 | $67.02 (+4.4680 units) | 69.09% |
+| All (includes estimates) | $200.00 | $68.34 (+4.5560 units) | 34.17% |
+| Verified prices | $60.00 | $-7.41 (-0.4940 units) | -12.35% |
+| Estimated prices | $140.00 | $75.75 (+5.0500 units) | 54.11% |
 
-Pending: 5. Reconstructed rows: 17.
+Pending: 5. Reconstructed rows: 21.
 Rows graded from ESPN final-score pages via search: 0; other grades use ESPN scoreboards.
 Final scores include overtime. Parlay pushes remove that leg; all-push tickets refund. Profits are rounded to cents per ticket. Game IDs are deterministic sport-and-team identifiers; parlay IDs identify daily ticket slots and versions. Pregame snapshots freeze when a game or the first parlay leg starts. Unmatched or unfinished games remain pending.
