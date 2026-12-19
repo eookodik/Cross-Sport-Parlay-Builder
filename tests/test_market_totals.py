@@ -257,6 +257,20 @@ class MarketTotalTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unavailable CBB matchup"):
                 cbb("2026-12-14")
 
+    def test_cbb_csv_pass_overrides_a_qualifying_priority(self):
+        readme = b"[today](2026-12-14/123/README.md)"
+        for decision in ("PASS", "PASS_SPREAD"):
+            source = (
+                "date,start,team_a,team_b,side,line,main_total,priority,decision,edge,alt_offered\n"
+                f"2026-12-14,2026-12-14T19:00:00-05:00,Furman,Western Carolina,"
+                f"OVER,140,143,PLAY,{decision},4,yes\n"
+            ).encode()
+            excluded = set()
+            with self.subTest(decision=decision), patch("build_parlay.contents", side_effect=[readme, source]):
+                picks, watchlist = cbb("2026-12-14", excluded_games=excluded)
+                self.assertEqual((picks, watchlist), ([], []))
+                self.assertIn(cbb_game("Furman", "Western Carolina"), excluded)
+
     def test_furman_paladins_vs_western_carolina_catamounts_alt_offered_no(self):
         bankroll = {"total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
                     "first_goal": 1000, "stretch_goal": 1500}

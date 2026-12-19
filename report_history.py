@@ -1,4 +1,5 @@
 """Reconstruct funded recommendations from committed pregame reports."""
+import json
 import re
 import subprocess
 import tempfile
@@ -99,7 +100,16 @@ def reconstruct(reports):
             if parsed is None:
                 continue
             _, snapshot, missing = parsed
-            update_snapshot(published.astimezone(ET), snapshot, missing, path)
+            marker = re.search(r"^<!-- cbb-unavailable: (.+) -->$", text, re.M)
+            unavailable = json.loads(marker[1]) if marker else []
+            if not isinstance(unavailable, list) or any(
+                not isinstance(game, list) or len(game) != 2
+                or not all(isinstance(team, str) and team for team in game)
+                for game in unavailable
+            ):
+                raise ValueError("Invalid CBB unavailable matchups in report")
+            update_snapshot(published.astimezone(ET), snapshot, missing, path,
+                            cbb_unavailable=unavailable)
             count += 1
         if not count:
             raise ValueError("No baseline report commits found")
