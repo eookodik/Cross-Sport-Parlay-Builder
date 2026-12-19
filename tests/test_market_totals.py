@@ -5,7 +5,7 @@ from datetime import datetime
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from build_parlay import ET, cbb, cfb, leg, nba, nfl, nhl, report, selection
+from build_parlay import ET, cbb, cbb_game, cfb, leg, nba, nfl, nhl, report, selection
 
 
 class MarketTotalTest(unittest.TestCase):
@@ -256,6 +256,67 @@ class MarketTotalTest(unittest.TestCase):
         with patch("build_parlay.contents", side_effect=[readme, b"date,team_a,team_b\n"]):
             with self.assertRaisesRegex(ValueError, "unavailable CBB matchup"):
                 cbb("2026-12-14")
+
+    def test_furman_paladins_vs_western_carolina_catamounts_alt_offered_no(self):
+        bankroll = {"total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
+                    "first_goal": 1000, "stretch_goal": 1500}
+        names = [
+            ("Furman Paladins", "Western Carolina Catamounts"),
+            ("Sacramento State Hornets", "Fresno State Bulldogs"),
+        ]
+        for marker in ("no | PLAY |", "yes | PASS |", "yes | PLAY | NO_ALT_LINE",
+                       "yes | PASS_SPREAD |"):
+            for hour in (16, 22):
+                with self.subTest(marker=marker, hour=hour):
+                    readme = (
+                        "[today](2026-12-14/123/README.md)\n"
+                        "| Matchup | Alt Offered | Decision | Reason |\n|---|---|---|---|\n"
+                        f"| Western Carolina @ Furman | {marker} |\n"
+                        f"| Fresno State @ Sacramento State | {marker} |\n"
+                    ).encode()
+                    source = (
+                        "date,start,team_a,team_b,side,line,main_total,decision,edge,alt_offered\n"
+                        + "".join(
+                            f"2026-12-14,2026-12-14T{hour}:00:00-05:00,{a},{b},OVER,140,143,PLAY,4,yes\n"
+                            for a, b in names + [("Furman Paladins", "Samford Bulldogs")]
+                        )
+                    ).encode()
+                    excluded = set()
+                    with patch("build_parlay.contents", side_effect=[readme, source]):
+                        picks, watchlist = cbb("2026-12-14", excluded_games=excluded)
+                    self.assertEqual([row[1] for row in picks], ["Furman Paladins vs Samford Bulldogs"])
+                    self.assertEqual(watchlist, [])
+                    cached = [
+                        leg("CBB", f"{a} vs {b}", datetime(2026, 12, 14, hour, tzinfo=ET),
+                            "Over", 140, "PLAY", .7, -110)
+                        for a, b in names
+                    ]
+                    nba_pick = leg("NBA", "Other @ Game", cached[0][2], "Over", 210, "PLAY", .7, -110)
+                    previous = report(datetime(2026, 12, 14, 13, tzinfo=ET),
+                                      cached + [nba_pick], [], bankroll)
+                    self.assertIn("Furman Paladins vs Western Carolina Catamounts", previous)
+                    for now_hour in (13, hour + 1):
+                        snapshot = {}
+                        text = report(datetime(2026, 12, 14, now_hour, tzinfo=ET),
+                                      picks + cached + [nba_pick], [], bankroll, previous,
+                                      cbb_unavailable=excluded, snapshot=snapshot)
+                        for a, b in names:
+                            self.assertNotIn(f"{a} vs {b}", text)
+                            self.assertTrue(all(row[1] != f"{a} vs {b}"
+                                                for _, ticket, _ in snapshot["parlays"] for row in ticket))
+                        if now_hour == 13:
+                            self.assertIn("Furman Paladins vs Samford Bulldogs", text)
+                            self.assertEqual(len(snapshot["parlays"][0][1]), 2)
+
+    def test_cbb_normalization_preserves_school_identity(self):
+        self.assertEqual(cbb_game("  FURMAN   Paladins ", "Western Carolina Catamounts"),
+                         cbb_game("Western Carolina", "Furman"))
+        self.assertEqual(cbb_game("Sacramento State Hornets", "Fresno State Bulldogs"),
+                         cbb_game("Fresno State", "Sacramento State"))
+        self.assertEqual(cbb_game("North Carolina Tar Heels", "Duke Blue Devils"),
+                         cbb_game("Duke", "North Carolina"))
+        self.assertNotEqual(cbb_game("North Carolina State Wolfpack", "Duke Blue Devils"),
+                            cbb_game("Duke", "North Carolina"))
 
     def test_cbb_watchlist_requires_cap_and_does_not_enter_bets(self):
         source = (

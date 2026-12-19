@@ -15,6 +15,8 @@ from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
+from picks_tracker import teams
+
 ET = ZoneInfo("America/New_York")
 BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "TOP PLAY": 0.68, "PLAY": 0.68, "STRONG LEAN": 0.64}
 TIERS = BASELINE_PROBABILITY.keys()
@@ -33,6 +35,37 @@ TEAM_NAMES = dict(zip(
     "ATL BOS BKN CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SAC SA TOR UTAH WSH".split(),
     "Hawks|Celtics|Nets|Hornets|Bulls|Cavaliers|Mavericks|Nuggets|Pistons|Warriors|Rockets|Pacers|Clippers|Lakers|Grizzlies|Heat|Bucks|Timberwolves|Pelicans|Knicks|Thunder|Magic|76ers|Suns|Trail Blazers|Kings|Spurs|Raptors|Jazz|Wizards".split("|"),
 ))
+CBB_MASCOTS = re.compile(
+    r"\s+(?:"
+    r"black bears|blue demons|blue devils|blue hose|blue jays|blue raiders|"
+    r"crimson tide|demon deacons|fighting camels|fighting hawks|fighting illini|fighting irish|"
+    r"golden bears|golden eagles|golden flashes|golden gophers|golden griffins|"
+    r"golden hurricane|golden lions|golden panthers|golden knights|hokies|"
+    r"nittany lions|orange|rainbow warriors|red flash|red foxes|"
+    r"purple aces|purple eagles|red dragons|red raiders|red storm|red wolves|"
+    r"runnin' bulldogs|runnin' rebels|scarlet knights|screaming eagles|"
+    r"tar heels|thundering herd|wolverines|"
+    r"aggies|anteaters|argonauts|aztecs|badgers|bearcats|bearkats|bears|"
+    r"beavers|bengals|billikens|bisons?|blazers|bobcats|boilermakers|"
+    r"braves|broncos|bruins|buc(s|caneers)|bulldogs|bulls|"
+    r"camels|cardinals|catamounts|cavaliers|chanticleers|colonels|"
+    r"colonials|commodores|cougars|cowboys|crimson|crusaders|"
+    r"cyclones|dons|dragons|ducks|dukes|eagles|explorers|falcons|"
+    r"flames|flyers|friars|gaels|gamecocks|gauchos|gators|"
+    r"hawks|highlanders|hilltoppers|hoosiers|horned frogs|hornets|hurricanes|huskies|"
+    r"jaguars|jaspers|jayhawks|knights|lakers|leathernecks|leopards|"
+    r"lions|lobos|longhorns|lumberjacks|mastodons|minutemen|"
+    r"mocs|mountaineers|musketeers|mustangs|midshipmen|ospreys|owls|"
+    r"paladins|panthers|patriots|peacocks|penguins|phoenix|pioneers|"
+    r"pirates|pride|quakers|racers|raiders|rams|rattlers|ravens|"
+    r"rebels|redhawks|retrievers|revolutionaries|roadrunners|rockets|"
+    r"royals|saints|salukis|seahawks|seminoles|sharks|shockers|"
+    r"skyhawks|sooners|spartans|spiders|stags|sun devils|sycamores|"
+    r"terrapins|texans|thunderbirds|tigers|titans|toreros|trojans|"
+    r"utes|vandals|vikings|volunteers|warhawks|warriors|waves|"
+    r"wildcats|wolf pack|wolfpack|wolves|yellow jackets|zips"
+    r")$", re.I,
+)
 
 
 def api(sport, path, *, binary=False):
@@ -242,7 +275,8 @@ def nba(day):
 
 
 def cbb_game(team_a, team_b):
-    return tuple(sorted(" ".join(team.casefold().split()) for team in (team_a, team_b)))
+    return tuple(sorted(CBB_MASCOTS.sub("", " ".join(team.casefold().split()))
+                        for team in (team_a, team_b)))
 
 
 def cbb_unavailable_in_report(readme):
@@ -261,22 +295,25 @@ def cbb_unavailable_in_report(readme):
             continue
         fields = dict(zip(headers, cells))
         if (fields.get("alt offered", "").strip().casefold() == "no"
-                or re.match(r"PASS\b", fields.get("decision", "").strip(), re.I)
+                or re.match(r"PASS(?:\b|_)", fields.get("decision", "").strip(), re.I)
                 or any(re.search(r"\bNO_ALT_LINE\b", cell, re.I) for cell in cells)):
-            teams = re.split(r"\s+(?:@|vs\.?)\s+", fields["matchup"], flags=re.I)
-            if len(teams) != 2 or not all(team.strip() for team in teams):
-                raise ValueError("unavailable CBB matchup could not be parsed")
-            unavailable.add(cbb_game(*teams))
+            try:
+                matchup_teams = teams(fields["matchup"])
+            except ValueError:
+                raise ValueError("unavailable CBB matchup could not be parsed") from None
+            unavailable.add(cbb_game(*matchup_teams))
     return unavailable
 
 
-def cbb(day):
+def cbb(day, *, excluded_games=None):
     latest = contents("CBB", "results/README.md", raw=True).decode()
+    unavailable = cbb_unavailable_in_report(latest)
+    if excluded_games is not None:
+        excluded_games.update(unavailable)
     pointer = re.search(r"\]\((" + re.escape(day) + r"/\d+)/README\.md\)", latest)
     if not pointer:
         raise ValueError("today's published CBB report is missing")
     data = rows(contents("CBB", f"results/{pointer[1]}/v16-shadow-predictions/v16_today.csv", raw=True))
-    unavailable = cbb_unavailable_in_report(latest)
     for row in data:
         if row["date"] != day:
             continue
@@ -285,6 +322,8 @@ def cbb(day):
                 or any(re.search(r"\bNO_ALT_LINE\b", value or "", re.I)
                        for value in row.values() if isinstance(value, str))):
             unavailable.add(cbb_game(row["team_a"], row["team_b"]))
+    if excluded_games is not None:
+        excluded_games.update(unavailable)
     result, watchlist = [], []
     for row in data:
         if row["date"] != day or cbb_game(row["team_a"], row["team_b"]) in unavailable:
@@ -535,7 +574,13 @@ def sync_audit(legs, missing, source_reads, cbb_watchlist):
 
 
 def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), source_reads=None,
-           snapshot=None):
+           snapshot=None, cbb_unavailable=()):
+    def excluded(sport, matchup):
+        return (sport == "CBB" and bool(cbb_unavailable)
+                and cbb_game(*teams(matchup)) in cbb_unavailable)
+
+    legs = [row for row in legs if not excluded(row[0], row[1])]
+    cbb_watchlist = [row for row in cbb_watchlist if not excluded("CBB", row[1])]
     candidates = [row for row in legs if row[2] > now and
                   (row[5] in TIERS or (row[0] == "CBB" and row[5] == "LEAN"
                                        and row[8] is not None and row[8] >= 2.5))]
@@ -553,7 +598,8 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     active = sorted((row for row in candidates if (row[7] is None and row[0] in {"CBB", "NBA", "CFB"})
                      or (row[7] is not None and row[7] >= max_juice(row))),
                     key=ranking)
-    started = started_entries(now, previous_report)
+    started = [row for row in started_entries(now, previous_report)
+               if not excluded(row["sport"], row["matchup"])]
     tier_name, _ = bankroll_tier(bankroll["challenge_balance"])
     stakes = straight_stakes(active)
     by_sport = {"NFL": [], "CFB": [], "NBA": [], "CBB": [], "NHL": []}
@@ -629,7 +675,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     lines.extend(wave_rows(wave2, len(wave1) + 1))
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
                   "Wave 2 stakes are conditional $15 suggestions ($25 for TOP PLAY or CFB TOP PRIORITY), not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
-                  "Within each rating tier, earlier start times rank first. CBB games marked as having no alternate line in either source are excluded. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
+                  "Within each rating tier, earlier start times rank first. CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups, including picks cached in an earlier report. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
     if overflow:
         lines.extend(["## Early Slate Cap Overflow ($0)", "",
                       "These pre-9:00 PM ET selections exceed the Wave 1 risk cap and are not Wave 2 bets.", ""])
@@ -738,10 +784,11 @@ def main():
     now = datetime.now(ET)
     day = now.date().isoformat()
     legs, missing, cbb_watchlist = [], [], []
+    cbb_unavailable = set()
     SOURCE_READS.clear()
     for sport, loader in (("NFL", nfl), ("CFB", cfb), ("NBA", nba), ("CBB", cbb), ("NHL", nhl)):
         try:
-            loaded = loader(day)
+            loaded = loader(day, excluded_games=cbb_unavailable) if sport == "CBB" else loader(day)
             if sport == "CBB":
                 picks, cbb_watchlist = loaded
                 legs.extend(picks)
@@ -759,7 +806,7 @@ def main():
     previous_report = output.read_text(encoding="utf-8") if output.exists() else ""
     now = datetime.now(ET)
     text = report(now, legs, missing, bankroll, previous_report, cbb_watchlist,
-                  SOURCE_READS)
+                  SOURCE_READS, cbb_unavailable=cbb_unavailable)
     output.write_text(text, encoding="utf-8")
 
 

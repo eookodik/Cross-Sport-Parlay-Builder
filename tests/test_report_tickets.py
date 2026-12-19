@@ -103,6 +103,34 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("NBA (WARNING: source read or parse failed; count unavailable", audit)
         self.assertIn("NFL (0 picks;", audit)
 
+    def test_main_removes_cached_cbb_game_even_when_csv_read_fails(self):
+        cached = leg("CBB", "Furman Paladins vs Western Carolina Catamounts",
+                     self.start, "Over", 140, "PLAY", .7, -110)
+        previous = report(self.now, [cached, self.nhl1], [], self.bankroll)
+        readme = (
+            b"[today](2026-12-14/123/README.md)\n"
+            b"| Matchup | Alt Offered |\n|---|---|\n"
+            b"| Western Carolina @ Furman | no |\n"
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "README.md"
+            output.write_text(previous, encoding="utf-8")
+            with patch.dict("os.environ", {"GH_PAT": "test"}), \
+                 patch("build_parlay.load_bankroll", return_value=self.bankroll), \
+                 patch("build_parlay.Path", return_value=output), \
+                 patch("build_parlay.datetime", wraps=datetime) as clock, \
+                 patch("build_parlay.nfl", return_value=[]), \
+                 patch("build_parlay.cfb", return_value=[]), \
+                 patch("build_parlay.nba", return_value=[]), \
+                 patch("build_parlay.nhl", return_value=[]), \
+                 patch("build_parlay.contents", side_effect=[readme, OSError("CSV unavailable")]):
+                clock.now.return_value = datetime(2026, 12, 14, 20, tzinfo=ET)
+                main()
+            text = output.read_text(encoding="utf-8")
+        self.assertNotIn(cached[1], text)
+        self.assertIn("E @ F", text)
+        self.assertIn("CBB (WARNING:", text)
+
     def test_secondary_requires_two_distinct_leftover_legs(self):
         for legs in ([self.nba1, self.nhl1], [self.nba1, self.nba2, self.nhl1]):
             with self.subTest(legs=len(legs)):
