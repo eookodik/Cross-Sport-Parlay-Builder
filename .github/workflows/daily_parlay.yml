@@ -1,8 +1,14 @@
 name: Daily cross-sport parlay
 
 on:
+  push:
+    branches: [main]
+    paths: [build_parlay.py]
   schedule:
     - cron: '45 10 * * *'
+      timezone: America/New_York
+    # Catch morning NBA and NHL releases after the first build.
+    - cron: '10 11 * * *'
       timezone: America/New_York
     - cron: '0 14 * * *'
       timezone: America/New_York
