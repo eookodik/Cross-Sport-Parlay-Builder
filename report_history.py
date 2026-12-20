@@ -47,12 +47,18 @@ def parse_report(text, published):
         end = re.search(r"^## ", text[heading.end():], re.M)
         section = text[heading.end():heading.end() + end.start()] if end else text[heading.end():]
         for line in section.splitlines():
-            if not re.match(r"^\|\s*#\d+\s*\|", line):
-                continue
             cells = [cell.strip() for cell in line.strip("|").split("|")]
-            if len(cells) not in (9, 10):
+            if re.match(r"^#\d+$", cells[0]):
+                if len(cells) not in (9, 10):
+                    raise ValueError(f"Unrecognized wave row: {line}")
+                cells = cells[1:]
+            elif not re.match(r"^\d\d:\d\d [AP]M$", cells[0]):
+                continue
+            elif len(cells) != 8:
                 raise ValueError(f"Unrecognized wave row: {line}")
-            row = report_leg(day, [*cells[1:6], "", cells[-2]])
+            if cells[1] == "Soccer":
+                continue
+            row = report_leg(day, [*cells[:5], "", cells[-2]])
             stake_match = re.match(r"^\$(\d+(?:\.\d+)?)", cells[-1])
             if not stake_match:
                 raise ValueError(f"Unrecognized wave stake: {line}")

@@ -94,7 +94,7 @@ class NewSlateTests(unittest.TestCase):
         wave1, rest = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)
         wave2 = rest.split("## Wave 3", 1)[0]
         self.assertIn("A @ B", wave1)
-        self.assertIn("Soccer ranked parlay", wave1)
+        self.assertNotIn("See ticket below", wave1)
         self.assertIn("C @ D", wave2)
         self.assertIn("G @ H", text.split("## Soccer ranked Over 2.5 parlay", 1)[1])
         with patch("build_parlay.contents", return_value=source.replace("Over 3.5", "Under 3.5", 1).encode()):
@@ -114,8 +114,8 @@ class NewSlateTests(unittest.TestCase):
         wave1, remainder = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)
         wave2, wave3 = remainder.split("## Wave 3", 1)
         self.assertIn("First", wave1)
-        self.assertIn("Second", wave2)
-        self.assertIn("Third", wave3)
+        self.assertIn("Second", wave1)
+        self.assertIn("Third", wave2)
         self.assertNotIn(picks[-1], snapshot["active"])
         self.assertIn("Pass (NHL Under: paper only)", text)
 

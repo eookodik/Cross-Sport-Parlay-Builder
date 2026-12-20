@@ -44,7 +44,7 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("C @ D", wave2)
         self.assertNotIn(expensive, snapshot["active"])
         self.assertIn("Pass (Juice > -170)", text)
-        self.assertIn(early, snapshot["parlays"][0][1])
+        self.assertEqual(snapshot["parlays"][0][1], [])
         self.assertLessEqual(sum(snapshot["allocated"][id(row)] for row in snapshot["active"]
                                  if row[2].hour < 21) +
                              sum(stake for _, _, stake in snapshot["parlays"]), 100)
@@ -132,38 +132,82 @@ class ReportTicketsTest(unittest.TestCase):
                 main()
             text = output.read_text(encoding="utf-8")
         self.assertNotIn(cached[1], text)
-        self.assertIn("E @ F", text)
+        self.assertNotIn("E @ F", text)
         self.assertIn("CBB (WARNING:", text)
 
-    def test_secondary_requires_two_distinct_leftover_legs(self):
-        for legs in ([self.nba1, self.nhl1], [self.nba1, self.nba2, self.nhl1]):
-            with self.subTest(legs=len(legs)):
-                text = report(self.now, legs, [], self.bankroll)
-                self.assertNotIn("## Ticket 2", text)
-                self.assertNotIn("## Combined Ladder Reference", text)
+    def test_primary_and_secondary_include_all_qualifying_legs(self):
+        primary = [
+            leg("NBA", "First", self.start, "Over", 210, "TOP PRIORITY", .7, -110),
+            leg("NHL", "Second", self.start.replace(hour=20), "Over", 5.5, "TOP PLAY", .6, -110),
+            leg("NBA", "Third", self.start.replace(hour=21), "Over", 210, "STRONG LEAN", .6, -110),
+        ]
+        lean = leg("CBB", "Fourth", self.start.replace(hour=22), "Over", 140, "LEAN", .6, -110, 3)
+        snapshot = {}
+        text = report(self.now, [lean, *reversed(primary), self.nba1], [], self.bankroll, snapshot=snapshot)
+        self.assertEqual(snapshot["parlays"][0][1], primary)
+        self.assertEqual(snapshot["parlays"][1][1], [primary[0], self.nba1, *primary[1:], lean])
+        self.assertIn("Primary Cross-Sport Multi-Leg Parlay (3 legs)", text)
+        self.assertIn("Secondary All-Qualifiers Parlay (5 legs)", text)
+        self.assertNotIn("Combined Ladder Reference", text)
+        self.assertNotIn("## Ticket 2", report(self.now, primary, [], self.bankroll))
 
-        text = report(self.now, [self.nba1, self.nba2, self.nhl1, self.nhl2],
-                      [], self.bankroll)
-        self.assertIn("## Ticket 2 · Zero-Overlap Secondary Card (2 legs)", text)
-        secondary = text.split("## Ticket 2", 1)[1].split("## Combined Ladder", 1)[0]
-        self.assertIn("C @ D", secondary)
-        self.assertIn("G @ H", secondary)
-        self.assertNotIn("A @ B", secondary)
-        self.assertNotIn("E @ F", secondary)
-        self.assertIn("**Parlay Stake** · $3.00", secondary)
+    def test_primary_accepts_more_than_six_and_soccer_follows_tickets(self):
+        primary = [
+            leg("NBA" if i % 2 else "NHL", f"Game {i}", self.start.replace(hour=19 + i // 2),
+                "Over", 5.5, "STRONG LEAN", .6, -110)
+            for i in range(7)
+        ]
+        soccer = [
+            leg("Soccer", f"Match {i}", self.start.replace(hour=20 + i),
+                "Over", 2.5, "PARLAY LEG", None, -200, main_total=2.5)
+            for i in range(3)
+        ]
+        snapshot = {}
+        text = report(self.now, list(reversed(primary)), [], self.bankroll,
+                      snapshot=snapshot, soccer_parlay=soccer)
+        self.assertEqual(len(snapshot["parlays"][0][1]), 7)
+        self.assertIn("Primary Cross-Sport Multi-Leg Parlay (7 legs)", text)
+        self.assertLess(text.index("## Ticket 1"), text.index("## Soccer ranked Over 2.5 parlay"))
+        self.assertLess(text.index("## Soccer ranked Over 2.5 parlay"), text.index("## Player prop"))
 
-    def test_started_picks_survive_old_and_new_table_headings(self):
+    def test_schedule_uses_local_eastern_time_every_day(self):
+        workflow = Path(".github/workflows/daily_parlay.yml").read_text(encoding="utf-8")
+        for cron in ("45 10 * * *", "0 14 * * *", "35 18 * * *"):
+            self.assertIn(f"- cron: '{cron}'\n      timezone: America/New_York", workflow)
+        self.assertEqual(workflow.count("- cron:"), 3)
+
+    def test_wave_boundaries_chronology_and_single_board_rows(self):
+        now = datetime(2026, 12, 14, 8, tzinfo=ET)
+        picks = [
+            leg("NBA", "At 9", now.replace(hour=9), "Over", 210, "PLAY", .7, -110, 3.598),
+            leg("NHL", "At 230", now.replace(hour=14, minute=30), "Over", 5.5, "PLAY", .7, -110),
+            leg("NBA", "At 231", now.replace(hour=14, minute=31), "Over", 210, "PLAY", .7, -110),
+            leg("NHL", "At 659", now.replace(hour=18, minute=59), "Over", 5.5, "PLAY", .7, -110),
+            leg("NBA", "At 7", now.replace(hour=19), "Over", 210, "PLAY", .7, -110),
+        ]
+        text = report(now, list(reversed(picks)), [], self.bankroll)
+        wave1, rest = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)
+        wave2, wave3 = rest.split("## Wave 3", 1)
+        for wave, names in ((wave1, ("At 9", "At 230")), (wave2, ("At 231", "At 659")),
+                            (wave3, ("At 7",))):
+            self.assertTrue(all(f"| {name} |" in wave for name in names))
+            if len(names) == 2:
+                self.assertLess(wave.index(f"| {names[0]} |"), wave.index(f"| {names[1]} |"))
+        self.assertIn("+3.6 pts", wave1)
+        self.assertNotIn("See ticket below", text)
+        self.assertNotIn("Straight Bets & Exact Stake Sizing", text)
+        self.assertNotIn("Full qualifying board", text)
+        for pick in picks:
+            self.assertEqual(text.count(f"| {pick[1]} |"), 1)
+
+    def test_started_picks_leave_the_slate(self):
         text = report(self.now, [self.nhl1], [], self.bankroll)
         self.assertLess(text.index("## Wave 1"),
                         text.index("## Cross-sport tickets"))
-        for previous in (text, text.replace("## Straight Bets & Exact Stake Sizing",
-                                           "## Play Table")):
-            with self.subTest(legacy="## Play Table" in previous):
-                refreshed = report(datetime(2026, 12, 14, 20, tzinfo=ET), [],
-                                   [], self.bankroll, previous)
-                self.assertIn("| NHL | E @ F | Over 6.5 (main total unavailable) | PLAY · STARTED | -120 | $15.00 |",
-                              refreshed)
-                self.assertIn("**Initial pre-9 PM risk** · $0.00", refreshed)
+        refreshed = report(datetime(2026, 12, 14, 20, tzinfo=ET), [],
+                           [], self.bankroll, text)
+        self.assertNotIn("E @ F", refreshed)
+        self.assertIn("**Initial pre-9 PM risk** · $0.00", refreshed)
 
     def test_stake_ratings_do_not_skip_strong_leans(self):
         top = [leg(sport, f"{sport} @ team", self.start, "Over", 40, "TOP PRIORITY", .7)
@@ -184,10 +228,10 @@ class ReportTicketsTest(unittest.TestCase):
                      "Over", 210.5, "PLAY", .7, -110)
         text = report(later, [future], [], self.bankroll, previous)
         table = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
-        self.assertIn("| NBA | M @ N | Over 210.5 (main total unavailable) | PLAY | 70.0% | Unavailable | -110 | $15.00 |", table)
+        self.assertIn("| NBA | M @ N | Over 210.5 (main total unavailable) | PLAY | Unavailable | -110 | $15.00 |", table)
         self.assertNotIn("E @ F", table)
         self.assertIn("**Initial pre-9 PM risk** · $0.00", text)
-        self.assertIn("PLAY · STARTED", text)
+        self.assertNotIn("PLAY · STARTED", text)
 
     def test_nba_unders_are_paper_only_in_both_waves_and_parlays(self):
         early = leg("NBA", "Early Paper @ Team", self.start, "Under", 220, "TOP PRIORITY", .8, -110)
@@ -214,7 +258,7 @@ class ReportTicketsTest(unittest.TestCase):
         snapshot = {}
         text = report(self.now, [top], [], self.bankroll, snapshot=snapshot)
         wave2 = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
-        self.assertIn("| TOP PLAY | 60.0% | Unavailable | -120 | $25.00 |", wave2)
+        self.assertIn("| TOP PLAY | Unavailable | -120 | $25.00 |", wave2)
         self.assertEqual(snapshot["allocated"][id(top)], 25)
         self.assertIn("**Initial pre-9 PM risk** · $0.00", text)
 
@@ -226,16 +270,12 @@ class ReportTicketsTest(unittest.TestCase):
                       [], self.bankroll)
         wave1 = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         wave2 = text.split("## Wave 2", 1)[1].split("## Wave 3", 1)[0]
-        self.assertIn("| #1 | 07:00 PM | NFL | K @ L", wave1)
-        self.assertIn("| #2 | 07:00 PM | NBA | A @ B", wave1)
-        self.assertIn("| #3 | 07:00 PM | NBA | M @ N", wave1)
-        self.assertIn("| #4 | 07:00 PM | NBA | C @ D", wave1)
-        self.assertIn("| #5 | 07:00 PM | NHL | E @ F", wave1)
-        self.assertNotIn("I @ J", wave1)
-        self.assertIn("I @ J", text.split("## Early Slate Cap Overflow ($0)", 1)[1])
-        self.assertIn("**Initial pre-9 PM risk** · $91.00 ($85.00 straights + $6.00 parlays", wave1)
+        for name in ("K @ L", "A @ B", "M @ N", "C @ D", "E @ F", "I @ J"):
+            self.assertIn(name, wave1)
+        self.assertIn("I @ J | Over 40 (main total unavailable) | STRONG LEAN | Unavailable | -110 | $15.00", wave1)
+        self.assertIn("**Initial pre-9 PM risk** · $100.00 ($100.00 straights + $0.00 parlays", wave1)
         self.assertNotIn("I @ J", wave2)
-        self.assertIn("**Parlay Stake** · $3.00", text)
+        self.assertNotIn("**Parlay Stake**", text)
 
     def test_earlier_starts_break_rating_ties_before_probability_and_edge(self):
         now = datetime(2026, 12, 14, 13, tzinfo=ET)
@@ -249,23 +289,28 @@ class ReportTicketsTest(unittest.TestCase):
         top = leg("NBA", "Higher Tier", self.start, "Over", 210, "TOP PRIORITY", .5, -110)
         snapshot = {}
         text = report(now, [later, evening, late, early, top], [], self.bankroll, snapshot=snapshot)
-        afternoon = text.split("## Wave 2", 1)[1].split("## Wave 3", 1)[0]
+        afternoon = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
         evening_wave = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         self.assertIn("Early", afternoon)
         self.assertLess(evening_wave.index("| Higher Tier |"), evening_wave.index("| Evening |"))
         self.assertLess(evening_wave.index("| Late |"), evening_wave.index("| Later |"))
-        self.assertIn(early, snapshot["parlays"][0][1])
-        self.assertNotIn(evening, snapshot["parlays"][0][1])
+        self.assertEqual(snapshot["parlays"][0][1], [])
 
     def test_one_sport_cannot_fund_a_cross_sport_parlay(self):
         text = report(self.now, [self.nba1, self.nba2], [], self.bankroll)
-        self.assertIn("Requires qualifying legs from at least two sports.", text)
+        self.assertIn("Requires at least three qualifying priority/strong-lean legs from two sports.", text)
         self.assertIn("**Initial pre-9 PM risk** · $30.00 ($30.00 straights + $0.00 parlays", text)
         self.assertNotIn("**Parlay Stake**", text)
 
     def test_partial_parlay_funding_respects_balance(self):
         bankroll = dict(self.bankroll, challenge_balance=3)
-        text = report(self.now, [self.nba1, self.nba2, self.nhl1, self.nhl2], [], bankroll)
+        picks = [
+            leg("NBA", "A", self.start, "Over", 210, "TOP PRIORITY", .7, -110),
+            leg("NBA", "B", self.start, "Over", 210, "STRONG LEAN", .7, -110),
+            leg("NHL", "C", self.start, "Over", 5.5, "TOP PLAY", .7, -110),
+            leg("CBB", "D", self.start, "Over", 140, "LEAN", .7, -110, 3),
+        ]
+        text = report(self.now, picks, [], bankroll)
         self.assertIn("**Initial pre-9 PM risk** · $3.00 ($0.00 straights + $3.00 parlays", text)
         self.assertIn("**Parlays not funded: the challenge balance is insufficient.**", text)
         self.assertIn("**Parlay Stake** · $3.00", text)
@@ -280,20 +325,14 @@ class ReportTicketsTest(unittest.TestCase):
         after = leg("NHL", "Late @ Game", datetime(2026, 12, 14, 22, tzinfo=ET),
                     "Over", 6.5, "STRONG LEAN", .6, -120)
         text = report(self.now, [after, at_cutoff, *early], [], self.bankroll)
-        wave1 = text.split("## Wave 3", 1)[1].split("## Early Slate Cap Overflow", 1)[0]
+        wave1 = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         wave2 = wave1
-        self.assertNotIn("Early4 @ B", wave1)
-        self.assertNotIn("$0.00 (Cap Overflow)", wave1)
-        overflow = text.split("## Early Slate Cap Overflow ($0)", 1)[1].split("## Straight Bets", 1)[0]
-        self.assertIn("Early4 @ B", overflow)
-        self.assertIn("$0.00 (Cap Overflow)", overflow)
-        self.assertNotIn("At @ Nine", overflow)
-        self.assertNotIn("Late @ Game", overflow)
-        self.assertNotIn("Early4 @ B", wave2)
+        self.assertIn("Early4 @ B", wave1)
+        self.assertIn("$0.00 (Cap Overflow)", wave1)
         self.assertIn("**Initial pre-9 PM risk** · $78.00", wave1)
-        self.assertIn("| #4 | 09:00 PM | NBA | At @ Nine", wave2)
-        self.assertIn("| TOP PRIORITY | 95.0% | Unavailable | -110 | $15.00 |", wave2)
-        self.assertIn("| #5 | 10:00 PM | NHL | Late @ Game", wave2)
+        self.assertIn("| 09:00 PM | NBA | At @ Nine", wave2)
+        self.assertIn("| TOP PRIORITY | Unavailable | -110 | $15.00 |", wave2)
+        self.assertIn("| 10:00 PM | NHL | Late @ Game", wave2)
 
     def test_juice_cap_and_unpriced_picks_are_not_on_any_ticket(self):
         picks = [
@@ -316,14 +355,10 @@ class ReportTicketsTest(unittest.TestCase):
         text = report(self.now, [cbb, self.nhl1], [], self.bankroll)
         flag = r"-140\* (Verify FanDuel >= -145)"
         wave = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
-        straight = text.split("## Straight Bets", 1)[1].split("## Cross-sport tickets", 1)[0]
-        ticket = text.split("## Ticket 1", 1)[1].split("<details>", 1)[0]
-        self.assertNotIn("CBB @ Team", wave)
-        for section in (straight, ticket):
-            self.assertIn("CBB @ Team", section)
-            self.assertIn(flag, section)
-        self.assertIn("$0.00 (LEAN: no Wave 1 straight)", straight)
-        self.assertIn(r"**Combined Odds** · +214 (3.14 decimal)\*", ticket)
+        self.assertIn("CBB @ Team", wave)
+        self.assertIn(flag, wave)
+        self.assertIn("$0.00 (LEAN: no initial straight)", wave)
+        self.assertIn("Requires at least three", text)
         self.assertNotIn("Pass (Price unavailable)", text)
 
     def test_cbb_known_expensive_price_is_not_replaced_by_estimate(self):
@@ -383,12 +418,11 @@ class ReportTicketsTest(unittest.TestCase):
         text = report(self.now, picks, [], self.bankroll)
         wave = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         self.assertIn("Strong", wave)
-        self.assertNotIn("Large", wave)
-        self.assertNotIn("Small", wave)
-        reference = text.split("<summary>Full qualifying board", 1)[1]
-        self.assertLess(reference.index("Large"), reference.index("Small"))
+        self.assertIn("Large", wave)
+        self.assertIn("Small", wave)
+        self.assertLess(wave.index("Large"), wave.index("Small"))
         self.assertNotIn("Below", text)
-        self.assertIn("Ticket 1 · Primary Cross-Sport Core (2 legs)", text)
+        self.assertIn("Ticket 2 · Secondary All-Qualifiers Parlay (3 legs)", text)
 
     def test_edges_in_both_waves_use_source_units_and_missing_values(self):
         early = leg("NFL", "Early", self.start, "Over", 40, "TOP PRIORITY", .7, -110, 3.8)
@@ -397,10 +431,10 @@ class ReportTicketsTest(unittest.TestCase):
         text = report(self.now, [early, late, self.nba1], [], self.bankroll)
         wave1 = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         wave2 = wave1
-        self.assertIn("| Win % | Edge | Odds |", wave1)
-        self.assertIn("| 70.0% | +3.8 pts | -110 | $25.00 |", wave1)
-        self.assertIn("| 70.0% | Unavailable | -110 | $15.00 |", wave1)
-        self.assertIn("| 60.0% | +3.797 pp | -120 | $25.00 |", wave2)
+        self.assertIn("| Rating | Edge | Odds |", wave1)
+        self.assertIn("| TOP PRIORITY | +3.8 pts | -110 | $25.00 |", wave1)
+        self.assertIn("| PLAY | Unavailable | -110 | $15.00 |", wave1)
+        self.assertIn("| TOP PLAY | +3.8 pp | -120 | $25.00 |", wave2)
 
 
 if __name__ == "__main__":

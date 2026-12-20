@@ -72,10 +72,10 @@ class NHLPlayStakesTest(unittest.TestCase):
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET),
                           [picks[0], picks[2], nba], [], bankroll)
         wave1 = rendered.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
-        self.assertIn("| NHL | A @ B | Over 6.5 (Main) | TOP PLAY | 60.0% | +3.797 pp | -110 | $25.00 |", wave1)
+        self.assertIn("| NHL | A @ B | Over 6.5 (Main) | TOP PLAY | +3.8 pp | -110 | $25.00 |", wave1)
         self.assertLess(wave1.index("A @ B"), wave1.index("X @ Y"))
         ticket = rendered.split("## Ticket 1", 1)[1]
-        self.assertIn("| NHL | A @ B |", ticket)
+        self.assertIn("Requires at least three", ticket)
 
     def test_nhl_edge_uses_push_adjusted_model_minus_break_even(self):
         csv_data = (
@@ -96,7 +96,7 @@ class NHLPlayStakesTest(unittest.TestCase):
         }
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), [picks[0]], [], bankroll)
         wave = rendered.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
-        self.assertIn("+16.666666666666664 pp", wave)
+        self.assertIn("+16.7 pp", wave)
 
     def test_top_play_respects_wave1_cap_at_25_dollars(self):
         start = datetime(2026, 12, 14, 19, tzinfo=ET)
@@ -108,7 +108,7 @@ class NHLPlayStakesTest(unittest.TestCase):
         }
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), picks, [], bankroll)
         self.assertIn("**Initial pre-9 PM risk** · $100.00", rendered)
-        self.assertIn("Team4 @ B", rendered.split("## Early Slate Cap Overflow ($0)", 1)[1])
+        self.assertIn("Team4 @ B | Over 5.5 (main total unavailable) | TOP PLAY | Unavailable | -110 | $0.00 (Cap Overflow)", rendered)
 
 
 if __name__ == "__main__":

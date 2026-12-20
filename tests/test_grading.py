@@ -60,38 +60,41 @@ class TrackingTest(unittest.TestCase):
         self.assertEqual(era("2026-12-15"), "v1_setup_bugs")
 
     def test_parlay_freezes_then_later_suggestion_gets_new_key(self):
-        nba = leg("NBA", "A @ B", self.now + timedelta(hours=1), "Over", 210, "PLAY", .7, -110)
-        nhl = leg("NHL", "C @ D", self.now + timedelta(hours=3), "Over", 5.5, "PLAY", .7, -120)
-        late = leg("NBA", "E @ F", self.now + timedelta(hours=4), "Over", 220, "PLAY", .7, -110)
-        rows = self.snapshot(self.now, [nba, nhl])
+        nba = leg("NBA", "A @ B", self.now + timedelta(hours=1), "Over", 210, "TOP PRIORITY", .7, -110)
+        nhl = leg("NHL", "C @ D", self.now + timedelta(hours=3), "Over", 5.5, "TOP PRIORITY", .7, -120)
+        late = leg("NBA", "E @ F", self.now + timedelta(hours=4), "Over", 220, "STRONG LEAN", .7, -110)
+        later = leg("NBA", "G @ H", self.now + timedelta(hours=5), "Over", 220, "STRONG LEAN", .7, -110)
+        rows = self.snapshot(self.now, [nba, nhl, late, later])
         first = next(row for row in rows if row["kind"] == "parlay")
-        self.snapshot(self.now + timedelta(minutes=10), [nba, nhl])
-        rows = self.snapshot(self.now + timedelta(hours=2), [nhl, late])
+        self.snapshot(self.now + timedelta(minutes=10), [nba, nhl, late, later])
+        rows = self.snapshot(self.now + timedelta(hours=2), [nhl, late, later])
         tickets = [row for row in rows if row["kind"] == "parlay"]
         self.assertEqual(len(tickets), 2)
         self.assertEqual(first, next(row for row in tickets if row["game_id"] == first["game_id"]))
         self.assertEqual(len({row["game_id"] for row in tickets}), 2)
-        self.snapshot(self.now + timedelta(hours=2, minutes=5), [nhl, late])
+        self.snapshot(self.now + timedelta(hours=2, minutes=5), [nhl, late, later])
         self.assertEqual(len([row for row in load_log(self.path) if row["kind"] == "parlay"]), 2)
 
     def test_unavailable_cbb_purges_open_cache_even_with_missing_source(self):
         cbb = leg("CBB", "Furman Paladins vs Western Carolina Catamounts",
-                  self.now + timedelta(hours=2), "Over", 140, "PLAY", .7, -110)
-        nba = leg("NBA", "A @ B", self.now + timedelta(hours=3), "Over", 210, "PLAY", .7, -110)
-        rows = self.snapshot(self.now, [cbb, nba])
-        self.assertEqual(len(rows), 3)
+                  self.now + timedelta(hours=2), "Over", 140, "TOP PRIORITY", .7, -110)
+        nba = leg("NBA", "A @ B", self.now + timedelta(hours=3), "Over", 210, "TOP PRIORITY", .7, -110)
+        nba2 = leg("NBA", "C @ D", self.now + timedelta(hours=3), "Over", 210, "STRONG LEAN", .7, -110)
+        rows = self.snapshot(self.now, [cbb, nba, nba2])
+        self.assertEqual(len(rows), 4)
         unavailable = [("western carolina", "furman")]
         state = {}
-        report(self.now, [cbb, nba], ["CBB"], self.bankroll, snapshot=state)
+        report(self.now, [cbb, nba, nba2], ["CBB"], self.bankroll, snapshot=state)
         update_snapshot(self.now, state, ["CBB"], self.path, cbb_unavailable=unavailable)
         rows = load_log(self.path)
-        self.assertEqual([(row["kind"], row["sport"]) for row in rows], [("straight", "NBA")])
+        self.assertEqual([(row["kind"], row["sport"]) for row in rows], [("straight", "NBA")] * 2)
 
     def test_file_purge_preserves_started_other_days_and_unrelated_teams(self):
         cbb = leg("CBB", "Furman New Mascot vs Western Carolina Catamounts",
-                  self.now + timedelta(hours=2), "Over", 140, "PLAY", .7, -110)
-        nba = leg("NBA", "A @ B", self.now + timedelta(hours=3), "Over", 210, "PLAY", .7, -110)
-        rows = self.snapshot(self.now, [cbb, nba])
+                  self.now + timedelta(hours=2), "Over", 140, "TOP PRIORITY", .7, -110)
+        nba = leg("NBA", "A @ B", self.now + timedelta(hours=3), "Over", 210, "TOP PRIORITY", .7, -110)
+        nba2 = leg("NBA", "C @ D", self.now + timedelta(hours=3), "Over", 210, "STRONG LEAN", .7, -110)
+        rows = self.snapshot(self.now, [cbb, nba, nba2])
         previous = dict(next(row for row in rows if row["sport"] == "CBB"), date="2026-12-15")
         started = dict(previous, date=self.now.date().isoformat(), game_id="started",
                        start_et=(self.now - timedelta(minutes=1)).isoformat())
@@ -110,7 +113,7 @@ class TrackingTest(unittest.TestCase):
         remaining = load_log(self.path)
         self.assertEqual({row["game_id"] for row in remaining}, {
             previous["game_id"], "started", "settled", "started-ticket",
-            next(row["game_id"] for row in rows if row["sport"] == "NBA")})
+            *(row["game_id"] for row in rows if row["sport"] == "NBA")})
         self.assertEqual([row["matchup"] for row in json.loads(upstream_path.read_text())], ["Furman vs Samford"])
 
     def test_replay_applies_unavailable_marker_when_source_is_incomplete(self):
@@ -132,7 +135,7 @@ class TrackingTest(unittest.TestCase):
         update_snapshot(self.now, state, path=self.path)
         rows = load_log(self.path)
         self.assertEqual(len(rows), 4)
-        self.assertIn("A4 vs B4", text.split("## Early Slate Cap Overflow", 1)[1])
+        self.assertIn("A4 vs B4 | Over 140 (main total unavailable) | TOP PRIORITY | Unavailable | -110 | $0.00 (Cap Overflow)", text)
         self.assertNotIn("A4 vs B4", {r["matchup"] for r in rows})
 
     def test_committed_report_replay_freezes_and_rejects_started_legs(self):
@@ -184,6 +187,23 @@ class TrackingTest(unittest.TestCase):
         reconstructed = reconstruct([(now, text)])
         self.assertEqual({row["matchup"] for row in reconstructed if row["kind"] == "straight"},
                          {"A vs B", "C @ D", "E @ F"})
+
+    def test_reconstructs_overlapping_multileg_tickets(self):
+        picks = [
+            leg("NBA", "A @ B", self.now + timedelta(hours=1), "Over", 210, "TOP PRIORITY", .7, -110),
+            leg("NHL", "C @ D", self.now + timedelta(hours=2), "Over", 5.5, "TOP PLAY", .7, -110),
+            leg("NBA", "E @ F", self.now + timedelta(hours=3), "Over", 210, "STRONG LEAN", .7, -110),
+            leg("CBB", "G vs H", self.now + timedelta(hours=4), "Over", 140, "LEAN", .6, -110, 3),
+        ]
+        state = {}
+        text = report(self.now, picks, [], self.bankroll, snapshot=state)
+        _, replayed, _ = parse_report(text, self.now)
+        self.assertEqual([[row[1] for row in ticket] for _, ticket, _ in replayed["parlays"]],
+                         [[row[1] for row in ticket] for _, ticket, _ in state["parlays"]])
+        rows = reconstruct([(self.now, text)])
+        tickets = [row for row in rows if row["kind"] == "parlay"]
+        self.assertEqual(sorted(len(json.loads(row["legs"])) for row in tickets), [3, 4])
+        self.assertEqual([row["stake"] for row in tickets], ["3.00", "3.00"])
 
     def test_props_source_failure_is_not_a_scoring_model_failure(self):
         text = ("**Report date** · 2026-12-16\n"

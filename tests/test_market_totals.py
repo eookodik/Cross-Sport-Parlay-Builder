@@ -128,7 +128,7 @@ class MarketTotalTest(unittest.TestCase):
         self.assertIn("Clippers @ Hornets", wave)
         self.assertIn(r"-140\* (Verify FanDuel >= -170)", wave)
         self.assertIn("Cavaliers @ Magic", wave)
-        self.assertIn(r"| STRONG LEAN | 58.5% | +6.4 pts | -140\* (Verify FanDuel >= -170) | $15.00 |", wave)
+        self.assertIn(r"| STRONG LEAN | +6.4 pts | -140\* (Verify FanDuel >= -170) | $15.00 |", wave)
         self.assertIn("-145", wave)
         self.assertNotIn("Hawks @ Celtics", wave)
         self.assertIn("Pass (Juice > -170)", text)
@@ -165,8 +165,8 @@ class MarketTotalTest(unittest.TestCase):
                     "first_goal": 1000, "stretch_goal": 1500}
         text = report(datetime(2026, 12, 14, 17, tzinfo=ET), [picks[1], picks[3]], [], bankroll)
         wave = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
-        self.assertIn("| #1 | 08:00 PM | CBB | Troy vs B |", wave)
-        self.assertIn(r"| TOP PRIORITY | 68.0%\* | +3.77 pts | -140\* (Verify FanDuel >= -170) | $25.00 |", wave)
+        self.assertIn("| 08:00 PM | CBB | Troy vs B |", wave)
+        self.assertIn(r"| TOP PRIORITY | +3.8 pts | -140\* (Verify FanDuel >= -170) | $25.00 |", wave)
 
     def test_nfl_main_and_nhl_main_are_taken_from_source(self):
         slate = {"games": [{"kickoff": "2026-12-14T20:15:00-05:00", "decision": "PLAY",
@@ -278,8 +278,7 @@ class MarketTotalTest(unittest.TestCase):
         self.assertIn("Available vs F", text)
         self.assertIn("Unknown vs G", text)
         self.assertEqual(len(snapshot["parlays"]), 2)
-        self.assertTrue(all(any(row[0] == "CBB" for row in ticket)
-                            for _, ticket, _ in snapshot["parlays"]))
+        self.assertTrue(all(not ticket for _, ticket, _ in snapshot["parlays"]))
         for name in ("Report Home", "Reason Home", "Watch Home", "Passed Home",
                      "Csv No", "Csv Reason", "Duplicate"):
             self.assertNotIn(name, text)
@@ -354,7 +353,7 @@ class MarketTotalTest(unittest.TestCase):
                                                 for _, ticket, _ in snapshot["parlays"] for row in ticket))
                         if now_hour == 13:
                             self.assertIn("Furman Paladins vs Samford Bulldogs", text)
-                            self.assertEqual(len(snapshot["parlays"][0][1]), 2)
+                            self.assertEqual(snapshot["parlays"][0][1], [])
 
     def test_cbb_normalization_preserves_school_identity(self):
         self.assertEqual(cbb_game("  FURMAN   Paladins ", "Western Carolina Catamounts"),
@@ -412,7 +411,7 @@ class MarketTotalTest(unittest.TestCase):
         ticket_text = report(datetime(2026, 12, 14, 17, tzinfo=ET),
                              [next(row for row in promoted if row[1] == "Limit vs B"), nba_pick], [], bankroll)
         ticket = ticket_text.split("## Ticket 1", 1)[1].split("## Ticket 2", 1)[0]
-        self.assertIn("Limit vs B", ticket)
+        self.assertIn("Requires at least three", ticket)
         self.assertNotIn("Boundary", section)
         self.assertNotIn("Exact", section)
         self.assertNotIn("Above", section)
