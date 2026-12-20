@@ -172,9 +172,9 @@ class ReportTicketsTest(unittest.TestCase):
 
     def test_schedule_uses_local_eastern_time_every_day(self):
         workflow = Path(".github/workflows/daily_parlay.yml").read_text(encoding="utf-8")
-        for cron in ("45 10 * * *", "0 14 * * *", "35 18 * * *"):
+        for cron in ("45 10 * * *", "10 11 * * *", "0 14 * * *", "35 18 * * *"):
             self.assertIn(f"- cron: '{cron}'\n      timezone: America/New_York", workflow)
-        self.assertEqual(workflow.count("- cron:"), 3)
+        self.assertEqual(workflow.count("- cron:"), 4)
 
     def test_wave_boundaries_chronology_and_single_board_rows(self):
         now = datetime(2026, 12, 14, 8, tzinfo=ET)
