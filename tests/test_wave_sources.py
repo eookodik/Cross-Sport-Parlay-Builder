@@ -1,0 +1,49 @@
+import unittest
+from unittest.mock import patch
+from datetime import datetime
+import build_parlay as b
+from grade_results import match_final
+from report_history import reconstruct
+
+
+class WaveSources(unittest.TestCase):
+    def test_missing_artifact(self):
+        source = """# NBA daily picks · 2026-12-20
+## PLAY and STRONG LEAN
+- **PLAY** · Pistons @ Celtics Over 210.5 · 64.2%
+## Full slate
+| Tip ET | Matchup | Market Total | Over Rating | Actual Alt Price |
+|---|---|---|---|---|
+| 8:00 PM | Pistons @ Celtics | 213.5 | PLAY | — |
+"""
+        with patch.object(b, "nba_artifact", side_effect=OSError), patch.object(b, "contents", return_value=source.encode()):
+            row, = b.nba("2026-12-20")
+            self.assertEqual((row[2].hour, row[4], row[7]), (20, 210.5, None))
+            self.assertAlmostEqual(row[6], .642)
+            with self.assertRaises(b.PendingReport):
+                b.nba("2026-12-21")
+
+    def test_missing_archive(self):
+        source = """# NHL V2.5 picks — 2026-12-20
+| Start ET | Matchup | Side | FanDuel odds | 3-Way Win % | Decision |
+|---|---|---|---|---|---|
+| 5:00 PM | DAL @ WPG | Over 5.5 | -122 | 55.29% | PLAY |
+"""
+        with patch.object(b, "nhl_archive", side_effect=ValueError), patch.object(b, "contents", return_value=source.encode()):
+            row, = b.nhl("2026-12-20")
+            self.assertEqual((row[2].hour, row[4], row[7]), (17, 5.5, -122))
+            with self.assertRaises(b.PendingReport):
+                b.nhl("2026-12-21")
+
+    def test_soccer_straights_follow_cap_and_grade(self):
+        now = datetime(2026, 12, 20, 10, tzinfo=b.ET)
+        rows = [b.leg("Soccer", name, now.replace(hour=hour), "Over", 2.5, "STRONG LEAN", None, -240, main_total=2.5)
+                for hour, name in [(11, "Napoli @ Atalanta BC"), (15, "C @ D")]]
+        text = b.report(now, rows, [], dict(b.load_bankroll(), challenge_balance=9))
+        entry, = reconstruct([(now, text)])
+        self.assertEqual(entry["stake"], "5.00")
+        event = dict(date="2026-12-20T16:00:00Z", id=1, competitions=[dict(
+            competitors=[dict(team=dict(displayName=name), score=score)
+                         for name, score in [("Atalanta", 2), ("Napoli", 1)]],
+            status=dict(type=dict(completed=True, name="STATUS_FULL_TIME")))])
+        self.assertEqual(match_final(entry, [event], entry["date"])[0], "WIN")
