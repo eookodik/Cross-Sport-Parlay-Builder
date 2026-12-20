@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-20 · Updated 2026-12-20 11:01 AM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_slate.md read 2026-12-20T16:01:12.472096+00:00; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_market_log.csv read 2026-12-20T16:01:12.472217+00:00) | NFL (2 TOP PRIORITY, 1 STRONG LEAN; results/nfl_slate.json read 2026-12-20T16:01:10.964778+00:00; results/README.md read 2026-12-20T16:01:11.123480+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-20T16:01:11.355190+00:00) | CBB (1 TOP PRIORITY, 3 LEAN; results/README.md read 2026-12-20T16:01:12.663625+00:00; results/2026-12-20/50644578875/v16-shadow-predictions/v16_today.csv read 2026-12-20T16:01:12.860333+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-20-50647103954.csv read 2026-12-20T16:01:13.300889+00:00) | Soccer (2 STRONG LEAN; results/README.md read 2026-12-20T16:01:13.488128+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-20T16:01:13.674954+00:00; data/daily_props_log.csv read 2026-12-20T16:01:13.853581+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-20T16:01:14.021049+00:00; data/daily_props_log.csv read 2026-12-20T16:01:14.270095+00:00) | NFL props (read; results/README.md read 2026-12-20T16:01:14.434043+00:00; data/daily_props_log.csv read 2026-12-20T16:01:14.708533+00:00)<br>
+**Report date** · 2026-12-20 · Updated 2026-12-20 11:34 AM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_slate.md read 2026-12-20T16:34:31.731492+00:00; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_market_log.csv read 2026-12-20T16:34:31.731572+00:00) | NFL (2 TOP PRIORITY, 1 STRONG LEAN; results/nfl_slate.json read 2026-12-20T16:34:30.431111+00:00; results/README.md read 2026-12-20T16:34:30.563549+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-20T16:34:30.701035+00:00) | CBB (1 TOP PRIORITY, 3 LEAN; results/README.md read 2026-12-20T16:34:31.887114+00:00; results/2026-12-20/50644578875/v16-shadow-predictions/v16_today.csv read 2026-12-20T16:34:32.041090+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-20-50647103954.csv read 2026-12-20T16:34:32.372397+00:00) | Soccer (2 STRONG LEAN; results/README.md read 2026-12-20T16:34:32.525015+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-20T16:34:32.700928+00:00; data/daily_props_log.csv read 2026-12-20T16:34:32.890567+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-20T16:34:33.057333+00:00; data/daily_props_log.csv read 2026-12-20T16:34:33.369667+00:00) | NFL props (read; results/README.md read 2026-12-20T16:34:33.490809+00:00; data/daily_props_log.csv read 2026-12-20T16:34:33.735596+00:00)<br>
 <!-- cbb-unavailable: [["alcorn state","minnesota"],["arizona state","san diego"],["army black","rutgers"],["bethune-cookman","north texas mean green"],["boston college","new haven chargers"],["boston university terriers","umass lowell river"],["bryant","delaware blue hens"],["cal state fullerton","utah tech trailblazers"],["california","southern"],["central connecticut","fordham"],["colgate","siena"],["dartmouth big green","sacred heart"],["duquesne","niagara"],["fairleigh dickinson","nebraska cornhuskers"],["florida international","lehigh mountain"],["gardner-webb","georgia"],["harvard","northern kentucky norse"],["hawai'i","uc irvine"],["howard","utep miners"],["idaho state","north dakota state"],["jackson state","saint louis"],["kent state","omaha mavericks"],["loyola chicago ramblers","nevada"],["manhattan","new hampshire"],["marist","tennessee"],["montana state","north dakota"],["northwestern","oklahoma state"],["oregon","portland state"],["robert morris","vermont"]] -->
 **Total account** · $540.00
 **Safe Reserve** · $340.00
@@ -14,7 +14,6 @@
 
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
-| 11:30 AM | Soccer | Manchester United @ Arsenal | Over 2.5 (Main) | STRONG LEAN | Unavailable | -225 | $0.00 (Cap Overflow, $5.00 if room) |
 | 01:00 PM | NFL | CIN @ CAR | Over 52.5 (-3.0 buy) | TOP PRIORITY | +5.0 pts | -140\* (Verify FanDuel >= -170) | $25.00 |
 | 01:00 PM | CBB | Florida State Seminoles vs Houston Cougars | Over 146.5 (-3.0 buy) | LEAN | +6.5 pts | -154 | $0.00 (LEAN: no initial straight) |
 
@@ -85,20 +84,6 @@ Stake allocation prioritizes rating, then earlier start times within each tier. 
 **Parlay Stake** · $3.00
 
 **All-Legs Hit Probability** · 1.8726%\*
-
-## Soccer ranked Over 2.5 parlay · source reference
-
-Unfunded reference; prices may be from different sportsbooks.
-
-| Start ET | Matchup | Selection | Odds |
-|---|---|---|---:|
-| 2026-12-20 11:30 AM | TSG Hoffenheim @ Union Berlin | Over 2.5 | -260 |
-| 2026-12-20 11:30 AM | Manchester United @ Arsenal | Over 2.5 | -225 |
-| 2026-12-20 02:45 PM | Napoli @ Atalanta BC | Over 2.5 | -240 |
-| 2026-12-20 03:00 PM | Real Madrid @ Deportivo La Coruña | Over 2.5 | -320 |
-| 2026-12-21 03:00 PM | Aston Villa @ Chelsea | Over 2.5 | -196 |
-
-**Combined Odds** · +462 (5.62 decimal)
 
 ## Player prop parlay research
 
