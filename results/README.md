@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-20 · Updated 2026-12-20 09:15 AM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; no file read) | NFL (2 TOP PRIORITY, 1 STRONG LEAN; results/nfl_slate.json read 2026-12-20T14:15:08.285247+00:00; results/README.md read 2026-12-20T14:15:08.498960+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-20T14:15:08.710804+00:00) | CBB (1 TOP PRIORITY, 3 LEAN; results/README.md read 2026-12-20T14:15:09.211722+00:00; results/2026-12-20/50634865240/v16-shadow-predictions/v16_today.csv read 2026-12-20T14:15:09.441234+00:00) | NHL (WARNING: source read or parse failed; count unavailable; no file read) | Soccer (WARNING: source read or parse failed; count unavailable; no file read) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-20T14:15:10.140563+00:00; data/daily_props_log.csv read 2026-12-20T14:15:10.342128+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-20T14:15:10.662659+00:00; data/daily_props_log.csv read 2026-12-20T14:15:11.022118+00:00) | NFL props (WARNING: source read or parse failed; results/README.md read 2026-12-20T14:15:11.252357+00:00; data/daily_props_log.csv read 2026-12-20T14:15:11.520255+00:00)<br>
+**Report date** · 2026-12-20 · Updated 2026-12-20 09:27 AM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; no file read) | NFL (2 TOP PRIORITY, 1 STRONG LEAN; results/nfl_slate.json read 2026-12-20T14:27:46.851463+00:00; results/README.md read 2026-12-20T14:27:46.967685+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-20T14:27:47.079527+00:00) | CBB (1 TOP PRIORITY, 3 LEAN; results/README.md read 2026-12-20T14:27:47.370765+00:00; results/2026-12-20/50634865240/v16-shadow-predictions/v16_today.csv read 2026-12-20T14:27:47.500259+00:00) | NHL (WARNING: source read or parse failed; count unavailable; no file read) | Soccer (WARNING: source read or parse failed; count unavailable; no file read) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-20T14:27:47.836928+00:00; data/daily_props_log.csv read 2026-12-20T14:27:47.927337+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-20T14:27:48.042284+00:00; data/daily_props_log.csv read 2026-12-20T14:27:48.148630+00:00) | NFL props (WARNING: source read or parse failed; results/README.md read 2026-12-20T14:27:48.310259+00:00; data/daily_props_log.csv read 2026-12-20T14:27:48.408690+00:00)<br>
 <!-- cbb-unavailable: [["alcorn state","minnesota"],["arizona state","san diego"],["army black","rutgers"],["bethune-cookman","north texas mean green"],["boston college","new haven chargers"],["boston university terriers","umass lowell river"],["bryant","delaware blue hens"],["cal state fullerton","utah tech trailblazers"],["california","southern"],["central connecticut","fordham"],["colgate","siena"],["dartmouth big green","sacred heart"],["duquesne","niagara"],["fairleigh dickinson","nebraska cornhuskers"],["florida international","lehigh mountain"],["gardner-webb","georgia"],["harvard","northern kentucky norse"],["hawai'i","uc irvine"],["howard","utep miners"],["idaho state","north dakota state"],["jackson state","saint louis"],["kent state","omaha mavericks"],["loyola chicago ramblers","nevada"],["manhattan","new hampshire"],["marist","tennessee"],["montana state","north dakota"],["northwestern","oklahoma state"],["oregon","portland state"],["robert morris","vermont"]] -->
 **Total account** · $540.00
 **Safe Reserve** · $340.00
@@ -14,19 +14,24 @@
 
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
+| #1 | 01:00 PM | NFL | CIN @ CAR | Over 52.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | +5.0 pts | -140\* (Verify FanDuel >= -170) | $25.00 |
+| — | 01:00 PM | Parlay | Ticket 1 | See ticket below | — | — | — | — | — |
+| — | 01:00 PM | Parlay | Ticket 2 | See ticket below | — | — | — | — | — |
 
 ## Wave 2 — Afternoon (2:00 PM–5:59 PM ET)
 
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
 | #1 | 03:00 PM | CBB | Virginia Cavaliers vs UConn Huskies | Over 140.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | +3.598012973514386 pts | -156 | $25.00 |
+| #2 | 04:25 PM | NFL | DAL @ LA | Over 48.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | +5.0 pts | -140\* (Verify FanDuel >= -170) | $25.00 |
+| #3 | 04:25 PM | NFL | DEN @ LV | Over 41.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +3.511888277077759 pts | -140\* (Verify FanDuel >= -170) | $15.00 |
 
 ## Wave 3 — Evening / Night (6:00 PM+ ET)
 
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
 
-**Initial pre-9 PM risk** · $25.00 ($25.00 straights + $0.00 parlays; cap $100.00)
+**Initial pre-9 PM risk** · $96.00 ($90.00 straights + $6.00 parlays; cap $100.00)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -39,7 +44,10 @@ Within each rating tier, earlier start times rank first. CBB games marked PASS, 
 | Tip-off (America/New_York) | Sport | Matchup | Selection | Decision | Odds | Dollar Stake |
 |---|---|---|---|---|---:|---:|
 | 01:00 PM ET | CBB | Florida State Seminoles vs Houston Cougars | Over 145.5 (-3.0 buy) | LEAN | -158 | $0.00 (LEAN: no Wave 1 straight) |
+| 01:00 PM ET | NFL | CIN @ CAR | Over 52.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify FanDuel >= -170) | $25.00 |
 | 03:00 PM ET | CBB | Virginia Cavaliers vs UConn Huskies | Over 140.5 (-3.0 buy) | TOP PRIORITY | -156 | $25.00 |
+| 04:25 PM ET | NFL | DAL @ LA | Over 48.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify FanDuel >= -170) | $25.00 |
+| 04:25 PM ET | NFL | DEN @ LV | Over 41.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel >= -170) | $15.00 |
 | 06:00 PM ET | CBB | Florida Atlantic Owls vs Colorado State Rams | Over 154.5 (-3.0 buy) | LEAN | -158 | $0.00 (LEAN: no Wave 1 straight) |
 | 07:30 PM ET | CBB | Missouri Tigers vs Illinois Fighting Illini | Over 167.5 (-3.0 buy) | LEAN | -152 | $0.00 (LEAN: no Wave 1 straight) |
 
@@ -63,31 +71,58 @@ No eligible three-leg ticket or current source unavailable.
 
 No eligible three-leg ticket or current source unavailable.
 
-## Ticket 1 · Primary Cross-Sport Core (1 leg)
+## Ticket 1 · Primary Cross-Sport Core (2 legs)
 
-Requires qualifying legs from at least two sports.
+| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
+|---|---|---|---|---|---:|---:|
+| 01:00 PM | NFL | CIN @ CAR | Over 52.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | -140\* (Verify FanDuel >= -170) |
+| 03:00 PM | CBB | Virginia Cavaliers vs UConn Huskies | Over 140.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | -156 |
 
-CBB, NBA, and CFB three-point buy-down alternate totals require a price of -170 or better; all other selections require -145 or better. Unpriced NBA, CBB, and CFB selections use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.
+**Combined Odds** · +181 (2.81 decimal)\*
+**Parlay Stake** · $3.00
+
+**All-Legs Hit Probability** · 46.2400%\*
+
+## Ticket 2 · Zero-Overlap Secondary Card (2 legs)
+
+| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
+|---|---|---|---|---|---:|---:|
+| 01:00 PM | CBB | Florida State Seminoles vs Houston Cougars | Over 145.5 (-3.0 buy) | LEAN | 64.0%\* | -158 |
+| 04:25 PM | NFL | DAL @ LA | Over 48.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | -140\* (Verify FanDuel >= -170) |
+
+**Combined Odds** · +180 (2.80 decimal)\*
+**Parlay Stake** · $3.00
+
+**All-Legs Hit Probability** · 43.5200%\*
+
+## Combined Ladder Reference
+
+**Combined Odds** · +687 (7.87 decimal)\*
+
+### Hit Probability Breakdown
+
+| Outcome | Probability |
+|---|---:|
+| 3+ legs hit | 59.8531%\* |
+| 4+ legs hit | 20.1236%\* |
+| All legs hit (4 legs) | 20.1236%\* |
+
+CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY or STRONG LEAN three-point buy-down overs require a price of -170 or better; all other selections require -145 or better. Unpriced NBA, CBB, and CFB selections and qualifying NFL buy-down overs use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.
 
 <details>
 <summary>Full qualifying board (reference only)</summary>
 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
+| 01:00 PM | NFL | CIN @ CAR | Over 52.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | -140\* (Verify FanDuel >= -170) |
 | 01:00 PM | CBB | Florida State Seminoles vs Houston Cougars | Over 145.5 (-3.0 buy) | LEAN | 64.0%\* | -158 |
 | 03:00 PM | CBB | Virginia Cavaliers vs UConn Huskies | Over 140.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | -156 |
+| 04:25 PM | NFL | DAL @ LA | Over 48.5 (-3.0 buy) | TOP PRIORITY | 68.0%\* | -140\* (Verify FanDuel >= -170) |
+| 04:25 PM | NFL | DEN @ LV | Over 41.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify FanDuel >= -170) |
 | 06:00 PM | CBB | Florida Atlantic Owls vs Colorado State Rams | Over 154.5 (-3.0 buy) | LEAN | 64.0%\* | -158 |
 | 07:30 PM | CBB | Missouri Tigers vs Illinois Fighting Illini | Over 167.5 (-3.0 buy) | LEAN | 64.0%\* | -152 |
 
 </details>
-
-## Passed selections
-
-| Sport | Matchup | Selection | Rating | Edge | Odds | Decision |
-|---|---|---|---|---:|---:|---|
-| NFL | CIN @ CAR | Over 52.5 (-3.0 buy) | TOP PRIORITY | +5.00 | Unavailable | Pass (Price unavailable) |
-| NFL | DAL @ LA | Over 48.5 (-3.0 buy) | TOP PRIORITY | +5.00 | Unavailable | Pass (Price unavailable) |
-| NFL | DEN @ LV | Over 41.5 (-3.0 buy) | STRONG LEAN | +3.51 | Unavailable | Pass (Price unavailable) |
 
 ## 3. CBB High-Edge Watchlist (4.00 < edge <= 4.50 pts — Manual Review)
 
