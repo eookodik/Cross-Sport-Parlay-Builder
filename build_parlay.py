@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
-from picks_tracker import cbb_matches, purge_cached_files, teams
+from picks_tracker import cbb_matches, normalize, purge_cached_files, teams
 import prop_parlay
 
 ET = ZoneInfo("America/New_York")
@@ -26,6 +26,7 @@ MAX_JUICE = -145
 ALT_TOTAL_MAX_JUICE = -170
 NFL_RANK = {}
 SOURCE_READS = {}
+GAME_ENVIRONMENTS = {}
 STAKE_TIERS = (
     (400, {"top_first": 30, "top_other": 25, "strong_lean": 15, "nhl_play": 15, "parlay": 3, "top_parlay": 5}),
     (600, {"top_first": 45, "top_other": 35, "strong_lean": 20, "parlay": 5, "top_parlay": 10}),
@@ -124,6 +125,12 @@ def numeric(value):
     return result if math.isfinite(result) else None
 
 
+def context_total(value):
+    if str(value).strip().upper() in {"N/A", "NA", "-"}:
+        return None
+    return numeric(value)
+
+
 def leg(sport, matchup, start, side, line, tier, prob, odds=None, edge=None, main_total=None):
     probability = numeric(prob)
     price = numeric(odds)
@@ -160,11 +167,14 @@ def nfl(day):
     NFL_RANK.clear()
     for rank, matchup in re.findall(r"\|\s*#(\d+)\s*\|\s*([^|]+?)\s*\|", readme):
         NFL_RANK[matchup.strip()] = int(rank)
-    result = []
+    result, environments = [], []
     for row in slate["games"]:
         kickoff = instant(row["kickoff"])
         if kickoff.date().isoformat() != day:
             continue
+        if context_total(row.get("fd_main")) is not None:
+            environments.append(leg("NFL", row["matchup"], kickoff, "", None, "CONTEXT",
+                                    None, main_total=row["fd_main"]))
         tier = (row.get("decision") or "").strip().upper()
         if tier not in {"TOP PRIORITY", "PLAY", "STRONG LEAN", "LEAN"}:
             continue
@@ -180,6 +190,7 @@ def nfl(day):
                 raise ValueError("Invalid NFL buy-down price")
         result.append(leg("NFL", row["matchup"], kickoff, "Over", line, tier,
                           None, odds=quote, edge=row.get("edge"), main_total=row.get("fd_main")))
+    GAME_ENVIRONMENTS["NFL"] = environments
     return result
 
 
@@ -276,6 +287,22 @@ def daily_fallback(sport, day):
             start = datetime.strptime(day + " " + game["Start ET"].removesuffix(" (locked)"), "%Y-%m-%d %I:%M %p").replace(tzinfo=ET)
             result.append(leg(sport, game["Matchup"], start, side, line, tier,
                               float(game["3-Way Win %"].rstrip("%"))/100, game["FanDuel odds"], main_total=line))
+    if sport == "NBA":
+        environments = [
+            leg(sport, game["Matchup"],
+                datetime.strptime(day + " " + game["Tip ET"], "%Y-%m-%d %I:%M %p").replace(tzinfo=ET),
+                "", None, "CONTEXT", None, main_total=game["Market Total"])
+            for game in games if context_total(game.get("Market Total")) is not None
+        ]
+    else:
+        environments = [
+            leg(sport, game["Matchup"],
+                datetime.strptime(day + " " + game["Start ET"].removesuffix(" (locked)"),
+                                  "%Y-%m-%d %I:%M %p").replace(tzinfo=ET),
+                "", None, "CONTEXT", None, main_total=game["Side"].split()[-1])
+            for game in board if game.get("Side") and context_total(game["Side"].split()[-1]) is not None
+        ]
+    GAME_ENVIRONMENTS[sport] = environments
     return result
 
 
@@ -356,12 +383,29 @@ def nba_artifact(day):
             edge = delta if side == "Over" else -delta
         result.append(leg("NBA", matchup, instant(row["tip_et"]), side, line, tier, float(prob) / 100,
                           odds, edge=edge, main_total=market_totals.get(matchup)))
+    GAME_ENVIRONMENTS["NBA"] = [
+        leg("NBA", matchup, instant(row["tip_et"]), "", None, "CONTEXT", None, main_total=row["fd_total"])
+        for matchup, row in index.items() if context_total(row.get("fd_total")) is not None
+    ]
     return result
 
 
 def cbb_game(team_a, team_b):
     return tuple(sorted(CBB_MASCOTS.sub("", " ".join(team.casefold().split()))
                         for team in (team_a, team_b)))
+
+
+def matchup_key(sport, matchup):
+    try:
+        sides = teams(matchup)
+    except ValueError:
+        return sport, (normalize(matchup),)
+    if sport == "CBB":
+        sides = cbb_game(*sides)
+    aliases = {normalize(name): normalize(code) for code, name in TEAM_NAMES.items()} if sport == "NBA" else {}
+    if sport == "NFL":
+        aliases = {"lar": "la", "lvr": "lv"}
+    return sport, tuple(sorted(aliases.get(normalize(side), normalize(side)) for side in sides))
 
 
 def cbb_unavailable_in_report(readme):
@@ -475,6 +519,12 @@ def nhl_archive(day):
                                   row["line"], tier, row[f"{side}_three_way_win_probability"],
                                   odds, edge=edge,
                                   main_total=row["line"]))
+    GAME_ENVIRONMENTS["NHL"] = [
+        leg("NHL", f"{row['away']} @ {row['home']}", instant(row["start_et"]), "", None,
+            "CONTEXT", None, main_total=row["line"])
+        for row in data if row["date"] == day and row["market"] == "fanduel_main"
+        and context_total(row.get("line")) is not None
+    ]
     return result
 
 
@@ -729,7 +779,7 @@ def sync_audit(legs, missing, source_reads, cbb_watchlist):
 
 
 def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), source_reads=None,
-           snapshot=None, cbb_unavailable=(), soccer_parlay=(), prop_tickets=None):
+           snapshot=None, cbb_unavailable=(), soccer_parlay=(), prop_tickets=None, game_context=()):
     prop_tickets = prop_tickets or {}
     def excluded(sport, matchup):
         return (sport == "CBB" and bool(cbb_unavailable)
@@ -762,12 +812,18 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
         (row for row in cross if row[5] in {"TOP PRIORITY", "TOP PLAY", "STRONG LEAN"}),
         key=lambda row: row[2],
     )
-    all_candidates = sorted(cross, key=lambda row: row[2])
     core = primary_candidates if parlay_stake(primary_candidates) else []
-    card = (all_candidates if any(row[5] == "LEAN" for row in all_candidates)
-            and parlay_stake(all_candidates) else [])
+    used_games = {matchup_key(row[0], row[1]) for row in core}
+    card = []
+    for row in sorted(cross, key=ranking):
+        game = matchup_key(row[0], row[1])
+        if row[5] == "LEAN" and game not in used_games:
+            card.append(row)
+            used_games.add(game)
+    if len(card) < 2:
+        card = []
     core_stake = parlay_stake(core)
-    card_stake = parlay_stake(card)
+    card_stake = 3 if card else 0
     parlay_total = core_stake + card_stake
     allocated = {id(row): stakes[id(row)][0] for row in active}
     straight_total = sum(allocated[id(row)] for row in active if row[0] != "Soccer")
@@ -852,7 +908,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     else:
         lines.extend(["Requires at least three qualifying priority/strong-lean legs from two sports.", ""])
     if card:
-        lines.extend([f"## Ticket 2 · Secondary All-Qualifiers Parlay ({len(card)} legs)", "",
+        lines.extend([f"## Ticket 2 · Secondary Non-Overlapping LEAN Parlay ({len(card)} legs)", "",
                       *ticket_table(card), "", f"**Combined Odds** · {odds(card)}",
                       f"**Parlay Stake** · ${card_stake:.2f}", "",
                       f"**All-Legs Hit Probability** · {hit_probability(card, len(card))}", ""])
@@ -878,25 +934,28 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
             lines.extend([f"## {sport} 3-Leg Parlay · unfunded reference", "",
                           "Top three eligible distinct games by rating and start time.", "",
                           *ticket_table(ticket), "", f"**Combined Odds** · {odds(ticket)}", ""])
-    lines.extend(["## Player prop parlay research", "",
-                  "Unfunded references, not guarantees. Only source top individual plays are eligible; "
-                  "playing time and snap share are role proxies, not confirmed starter status.", ""])
-    for sport in ("NBA", "NHL", "NFL"):
-        ticket = prop_tickets.get(sport, [])
-        lines.extend([f"### {sport} player props", ""])
-        if f"{sport} props" in missing:
-            lines.extend(["Player prop data pending. Game totals are checked separately.", ""])
-            continue
-        if not ticket:
-            lines.extend(["No eligible three-leg ticket.", ""])
-            continue
-        lines.extend(["| Start ET | Matchup | Player | Market | Over | Projection | Price |",
-                      "|---|---|---|---|---:|---:|---:|"])
+    ticket = prop_parlay.recommend(
+        [pick for picks in prop_tickets.values() for pick in picks if pick["start"] > now],
+        [*legs, *game_context])
+    lines.extend(["## Recommended Zero-Overlap Player Prop Parlay", "",
+                  "Unfunded reference, not a guarantee. Ranked by relative projection cushion and available "
+                  "game-total/Over signals, with at most one player per game. Missing game context is neutral. "
+                  "Eligible source plays must meet playing-time or snap-share floors; NHL props also require "
+                  "a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.", ""])
+    missing_props = [sport for sport in ("NBA", "NHL", "NFL") if f"{sport} props" in missing]
+    if missing_props:
+        lines.extend([f"**Incomplete prop board** · {', '.join(missing_props)} data unavailable.", ""])
+    if ticket:
+        lines.extend(["| Start ET | Sport | Matchup | Player | Market | Over | Projection | Price | Game context |",
+                      "|---|---|---|---|---|---:|---:|---:|---|"])
         for pick in sorted(ticket, key=lambda pick: pick["start"]):
-            lines.append(f"| {pick['start']:%I:%M %p} | {pick['matchup']} | {pick['player']} | "
-                         f"{pick['market']} | {pick['line']:g} | {pick['projection']:g} | {pick['price']:+g} |")
+            lines.append(f"| {pick['start']:%I:%M %p} | {pick['sport']} | {pick['matchup']} | {pick['player']} | "
+                         f"{pick['market']} | {pick['line']:g} | {pick['projection']:g} | {pick['price']:+g} | "
+                         f"{pick['game_context']} |")
         lines.append("")
-    lines.extend(["CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, STRONG LEAN, or LEAN three-point buy-down overs require a price of -170 or better; soccer requires -240 or better, and all remaining selections require -145 or better. Unpriced NBA, CBB, and CFB selections and qualifying NFL buy-down overs use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes. The secondary ticket overlaps the primary and includes all eligible PLAY and LEAN picks.", ""])
+    else:
+        lines.extend(["No eligible parlay with at least three distinct games.", ""])
+    lines.extend(["CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, STRONG LEAN, or LEAN three-point buy-down overs require a price of -170 or better; soccer requires -240 or better, and all remaining selections require -145 or better. Unpriced NBA, CBB, and CFB selections and qualifying NFL buy-down overs use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes. The secondary ticket contains only unique LEAN games absent from the primary.", ""])
     if expensive or unpriced or blocked_direction or paper_unders:
         lines.extend(["", "## Passed selections", "",
                       "| Sport | Matchup | Selection | Rating | Edge | Odds | Decision |",
@@ -942,6 +1001,7 @@ def main():
     legs, missing, cbb_watchlist, soccer_parlay = [], [], [], []
     cbb_unavailable = set()
     SOURCE_READS.clear()
+    GAME_ENVIRONMENTS.clear()
     for sport, loader in (("NFL", nfl), ("CFB", cfb), ("NBA", nba), ("CBB", cbb), ("NHL", nhl), ("Soccer", soccer)):
         try:
             loaded = loader(day, excluded_games=cbb_unavailable) if sport == "CBB" else loader(day)
@@ -980,7 +1040,8 @@ def main():
     now = datetime.now(ET)
     text = report(now, legs, missing, bankroll, previous_report, cbb_watchlist,
                   SOURCE_READS, cbb_unavailable=cbb_unavailable, soccer_parlay=soccer_parlay,
-                  prop_tickets=prop_tickets)
+                  prop_tickets=prop_tickets,
+                  game_context=[row for games in GAME_ENVIRONMENTS.values() for row in games])
     purge_cached_files(now, cbb_unavailable)
     output.write_text(text, encoding="utf-8")
 

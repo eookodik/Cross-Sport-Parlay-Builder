@@ -80,7 +80,13 @@ def select(sport, report, data, now):
             eligible = (row["side"].casefold() == "over" and minutes is not None and minutes >= 19
                         and line is not None and (
                             market in {"player_shots_on_goal", "player_shots_on_goal_alternate"} and line >= 2.5
-                            or market in {"player_points", "player_points_alternate"} and line == 0.5))
+                            or market in {"player_points", "player_points_alternate"} and line == 0.5
+                            and projection is not None and projection >= 1))
+            sample = numeric(row.get("sample_games"))
+            season_average = numeric(row.get("season_average"))
+            eligible = (eligible and sample is not None and sample >= 20
+                        and season_average is not None
+                        and season_average >= (3 if "shots_on_goal" in market else 0.9))
             edge = numeric(row["edge"])
             matchup = f"{row['team']} vs {row['opponent']}"
         else:
@@ -107,13 +113,44 @@ def select(sport, report, data, now):
         choices.append({"sport": sport, "player": player, "matchup": matchup, "start": start,
                         "market": market, "line": line, "price": price, "projection": projection,
                         "probability": probability, "edge": edge})
-    choices.sort(key=lambda pick: (-(pick["probability"] if pick["probability"] is not None else pick["edge"]),
-                                   -pick["edge"], pick["start"], pick["player"]))
-    selected, used = [], set()
+    return choices
+
+
+def recommend(choices, game_legs):
+    from build_parlay import matchup_key
+
+    scales = {"NBA": (220, 15), "NFL": (44, 7), "NHL": (5.5, 1.5)}
+    ranked = []
     for pick in choices:
-        if pick["player"] not in used:
-            selected.append(pick)
-            used.add(pick["player"])
+        game = matchup_key(pick["sport"], pick["matchup"])
+        matches = [row for row in game_legs if matchup_key(row[0], row[1]) == game
+                   and abs((row[2] - pick["start"]).total_seconds()) <= 3600]
+        context = "Unavailable"
+        environment = 0
+        if matches:
+            row = max(matches, key=lambda row: (row[9] is not None, row[9] or 0, row[3] == "Over"))
+            total = row[9]
+            if total is not None:
+                baseline, spread = scales[pick["sport"]]
+                environment = max(-1, min(1, (total - baseline) / spread))
+                context = f"Market total {total:g}"
+            if row[3] == "Over":
+                environment += 0.25
+                context = f"{context}; Over signal" if total is not None else "Over signal"
+            elif row[3] == "Under":
+                environment -= 0.25
+                context = f"{context}; Under signal" if total is not None else "Under signal"
+        cushion = min(0.6, (pick["projection"] - pick["line"]) / pick["line"])
+        ranked.append((cushion + 0.6 * environment, pick, game, context))
+    ranked.sort(key=lambda item: (-item[0], item[1]["start"], item[1]["player"]))
+    selected, used_games, used_players = [], set(), set()
+    for _, pick, game, context in ranked:
+        player = (pick["sport"], pick["player"].casefold())
+        if game in used_games or player in used_players:
+            continue
+        selected.append({**pick, "game_context": context})
+        used_games.add(game)
+        used_players.add(player)
         if len(selected) == 5:
             break
     return selected if len(selected) >= 3 else []

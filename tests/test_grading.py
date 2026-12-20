@@ -191,12 +191,13 @@ class TrackingTest(unittest.TestCase):
         self.assertEqual({row["matchup"] for row in reconstructed if row["kind"] == "straight"},
                          {"A vs B", "C @ D", "E @ F"})
 
-    def test_reconstructs_overlapping_multileg_tickets(self):
+    def test_reconstructs_non_overlapping_multileg_tickets(self):
         picks = [
             leg("NBA", "A @ B", self.now + timedelta(hours=1), "Over", 210, "TOP PRIORITY", .7, -110),
             leg("NHL", "C @ D", self.now + timedelta(hours=2), "Over", 5.5, "TOP PLAY", .7, -110),
             leg("NBA", "E @ F", self.now + timedelta(hours=3), "Over", 210, "STRONG LEAN", .7, -110),
             leg("CBB", "G vs H", self.now + timedelta(hours=4), "Over", 140, "LEAN", .6, -110, 3),
+            leg("NFL", "I @ J", self.now + timedelta(hours=5), "Over", 37, "LEAN", .6, -110, 3),
         ]
         state = {}
         text = report(self.now, picks, [], self.bankroll, snapshot=state)
@@ -205,7 +206,7 @@ class TrackingTest(unittest.TestCase):
                          [[row[1] for row in ticket] for _, ticket, _ in state["parlays"]])
         rows = reconstruct([(self.now, text)])
         tickets = [row for row in rows if row["kind"] == "parlay"]
-        self.assertEqual(sorted(len(json.loads(row["legs"])) for row in tickets), [3, 4])
+        self.assertEqual(sorted(len(json.loads(row["legs"])) for row in tickets), [2, 3])
         self.assertEqual([row["stake"] for row in tickets], ["3.00", "3.00"])
 
     def test_props_source_failure_is_not_a_scoring_model_failure(self):

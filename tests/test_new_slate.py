@@ -6,7 +6,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 from build_parlay import ET, contents, leg, report, soccer
-from prop_parlay import select
+from prop_parlay import recommend, select
 
 
 SOCCER = """# Soccer Sharp Overs Slate — 2026-12-20 06:45 AM ET
@@ -120,14 +120,14 @@ class NewSlateTests(unittest.TestCase):
         self.assertIn("Pass (NHL Under: paper only)", text)
 
     def test_props_exclude_100_yard_milestones_and_low_snap_players(self):
-        names = ["One", "Two", "Three", "Milestone", "Backup"]
+        names = ["One", "Two", "Three", "Milestone", "HighAlternate", "Backup"]
         rows = []
         report = ["# NFL Player Props", "", "Updated: 2026-12-20 08:00 AM EST", "",
                   "## Top Individual Player Prop Plays", "",
                   "Kickoff | Player | Prop | Odds | Projection | Edge | Def. rank | Tier",
                   "--- | --- | --- | --- | --- | --- | --- | ---"]
         for name in names:
-            line = 99.5 if name == "Milestone" else 49.5
+            line = {"Milestone": 99.5, "HighAlternate": 100.5}.get(name, 49.5)
             snap = .3 if name == "Backup" else .85
             report.append(f"Sun Dec 20 01:00 PM ET | {name} (SEA) | Over {line} receiving yards | "
                           "-120 | 80 | +50% | 5 | TOP PRIORITY")
@@ -141,6 +141,69 @@ class NewSlateTests(unittest.TestCase):
         writer.writerows(rows)
         ticket = select("NFL", "\n".join(report), output.getvalue(), datetime(2026, 12, 20, 8, tzinfo=ET))
         self.assertEqual({row["player"] for row in ticket}, {"One", "Two", "Three"})
+
+    def test_nhl_point_props_require_established_scoring_floor(self):
+        source = """# NHL Player Props 2026-12-20
+## Top individual player prop plays
+| Player | Market | Over line | FanDuel price |
+|---|---|---|---|
+| Veteran | player_points_alternate | 0.5 | -172 |
+| Rookie | player_points_alternate | 0.5 | -172 |
+| No sample | player_points_alternate | 0.5 | -172 |
+"""
+        rows = []
+        for player, projection, sample in (("Veteran", 1.1, 30), ("Rookie", .92, 33),
+                                           ("No sample", 1.1, "")):
+            rows.append(dict(puck_drop="2026-12-21T00:00:00Z", player=player,
+                             market="player_points_alternate", point=.5, american_odds=-172,
+                             model_projection=projection, average_toi_minutes=20, model_probability=.7,
+                             recommendation="STRONG LEAN", side="Over", edge=.3, team="ANA",
+                             opponent="EDM", season_average=1.1, sample_games=sample))
+        data = io.StringIO()
+        writer = csv.DictWriter(data, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+        picks = select("NHL", source, data.getvalue(), datetime(2026, 12, 20, 8, tzinfo=ET))
+        self.assertEqual([pick["player"] for pick in picks], ["Veteran"])
+
+    def test_recommendation_weights_game_environment_and_limits_one_player_per_game(self):
+        start = datetime(2026, 12, 20, 19, tzinfo=ET)
+        def pick(sport, matchup, player, line, projection):
+            return dict(sport=sport, matchup=matchup, player=player, start=start,
+                        line=line, projection=projection, price=-120, market="points")
+
+        picks = [
+            pick("NFL", "CAR vs CIN", "High", 100, 125),
+            pick("NFL", "CIN vs CAR", "Same game", 100, 120),
+            pick("NFL", "BAL vs PIT", "Grinder", 100, 140),
+            pick("NBA", "DET vs BOS", "Basketball", 20, 24),
+            pick("NHL", "WPG vs DAL", "Hockey", 2.5, 3.2),
+            pick("NHL", "EDM vs ANA", "No context", 2.5, 3),
+            pick("NFL", "SEA vs SF", "Extra", 100, 120),
+        ]
+        games = [
+            leg("NFL", "CIN @ CAR", start, "Over", 52.5, "TOP PRIORITY", .7, -110, main_total=55.5),
+            leg("NFL", "BAL @ PIT", start, "Over", 36.5, "LEAN", .6, -110, main_total=39.5),
+            leg("NBA", "Pistons @ Celtics", start, "Over", 210.5, "PLAY", .7, -110, main_total=225),
+            leg("NHL", "DAL @ WPG", start, "Over", 5.5, "TOP PRIORITY", .7, -110, main_total=6.5),
+        ]
+        ticket = recommend(picks, games)
+        self.assertEqual(len(ticket), 5)
+        players = [pick["player"] for pick in ticket]
+        self.assertIn("High", players)
+        self.assertNotIn("Same game", players)
+        self.assertNotIn("Grinder", players)
+        self.assertIn("Market total 225; Over signal",
+                      next(pick["game_context"] for pick in ticket if pick["player"] == "Basketball"))
+        self.assertEqual(next(pick["game_context"] for pick in ticket if pick["player"] == "No context"),
+                         "Unavailable")
+        self.assertEqual(recommend(picks[:2], games), [])
+        text = report(datetime(2026, 12, 20, 8, tzinfo=ET), games, ["NFL props"], self.bankroll,
+                      prop_tickets={"all": picks})
+        self.assertIn("## Recommended Zero-Overlap Player Prop Parlay", text)
+        self.assertIn("**Incomplete prop board** · NFL data unavailable.", text)
+        self.assertNotIn("### NFL player props", text)
+        self.assertNotIn("| Same game |", text)
 
 
 if __name__ == "__main__":

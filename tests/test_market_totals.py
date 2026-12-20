@@ -5,7 +5,7 @@ from datetime import datetime
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from build_parlay import ET, cbb, cbb_game, cfb, leg, nba, nfl, nhl, report, selection
+from build_parlay import ET, GAME_ENVIRONMENTS, cbb, cbb_game, cfb, leg, nba, nfl, nhl, report, selection
 
 
 class MarketTotalTest(unittest.TestCase):
@@ -186,6 +186,23 @@ class MarketTotalTest(unittest.TestCase):
                 [{"name": "2026-12-14-1.csv", "path": "archive/slate.csv"}], csv_data]):
             picks = nhl("2026-12-14")
         self.assertEqual(selection(picks[0]), "Under 6.5 (Main)")
+
+    def test_nonqualifying_games_supply_market_context_without_becoming_picks(self):
+        slate = {"games": [{"kickoff": "2026-12-14T20:15:00-05:00", "decision": "PASS",
+                            "matchup": "PIT @ JAX", "fd_main": 37.5}]}
+        with patch("build_parlay.contents", side_effect=[json.dumps(slate).encode(), b""]):
+            self.assertEqual(nfl("2026-12-14"), [])
+        self.assertEqual([(row[1], row[9]) for row in GAME_ENVIRONMENTS["NFL"]], [("PIT @ JAX", 37.5)])
+
+        csv_data = (
+            "date,market,away,home,start_et,line,over_tier,under_tier\n"
+            "2026-12-14,fanduel_main,A,B,2026-12-14T19:00:00-05:00,6.5,PASS,PASS\n"
+            "2026-12-14,hypothetical,C,D,2026-12-14T19:00:00-05:00,7.5,PASS,PASS\n"
+        ).encode()
+        with patch("build_parlay.contents", side_effect=[
+                [{"name": "2026-12-14-1.csv", "path": "archive/slate.csv"}], csv_data]):
+            self.assertEqual(nhl("2026-12-14"), [])
+        self.assertEqual([(row[1], row[9]) for row in GAME_ENVIRONMENTS["NHL"]], [("A @ B", 6.5)])
 
     def test_nfl_buydown_fallback_and_explicit_quotes(self):
         slate = {"games": [
