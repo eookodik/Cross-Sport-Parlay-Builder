@@ -18,9 +18,9 @@ from report_history import committed_reports, reconstruct
 
 ET = ZoneInfo("America/New_York")
 PERFORMANCE = Path("results/PERFORMANCE.md")
-SPORT_PATHS = {"NBA": "basketball/nba", "CBB": "basketball/mens-college-basketball",
+SPORT_PATHS = {"Soccer": "soccer/all", "NBA": "basketball/nba", "CBB": "basketball/mens-college-basketball",
                "NHL": "hockey/nhl", "NFL": "football/nfl", "CFB": "football/college-football"}
-SPORT_URLS = {"NBA": "nba", "CBB": "mens-college-basketball", "NHL": "nhl", "NFL": "nfl", "CFB": "college-football"}
+SPORT_URLS = {"Soccer": "soccer", "NBA": "nba", "CBB": "mens-college-basketball", "NHL": "nhl", "NFL": "nfl", "CFB": "college-football"}
 UNIT = Decimal("15")
 CENT = Decimal(".01")
 BASELINE = "2026-12-16"
@@ -253,6 +253,11 @@ def match_final(leg, events, day):
         if len(competitors) != 2:
             continue
         options = [aliases(competitor["team"]) for competitor in competitors]
+        if leg["sport"] == "Soccer":
+            wanted = ["atalanta" if name == "atalantabc" else name for name in wanted]
+            for names in options:
+                if "atalantabc" in names:
+                    names.add("atalanta")
         if not leg.get("espn_id") and not (
                 (wanted[0] in options[0] and wanted[1] in options[1])
                 or (wanted[0] in options[1] and wanted[1] in options[0])):
@@ -262,7 +267,8 @@ def match_final(leg, events, day):
         return None
     event, competition, competitors = matches[0]
     status = competition.get("status", event.get("status", {})).get("type", {})
-    if not status.get("completed") or status.get("name") != "STATUS_FINAL":
+    final = {"STATUS_FINAL", "STATUS_FULL_TIME"} if leg["sport"] == "Soccer" else {"STATUS_FINAL"}
+    if not status.get("completed") or status.get("name") not in final:
         return None
     scores = [Decimal(str(competitor["score"])) for competitor in competitors]
     if any(not score.is_finite() or score < 0 for score in scores):
@@ -276,6 +282,8 @@ def match_final(leg, events, day):
     score = " + ".join(f"{competitor['team']['displayName']} {value}"
                        for competitor, value in zip(competitors, scores))
     url = event.get("source_url") or f"https://www.espn.com/{SPORT_URLS[leg['sport']]}/game/_/gameId/{event['id']}"
+    if leg["sport"] == "Soccer":
+        url = url.replace("/soccer/game/", "/soccer/match/")
     return result, score, url
 
 
@@ -385,9 +393,9 @@ def performance(rows, run_at=None, upstream_rows=None):
              "| Sport | Upstream Model Record | Upstream Win % | Parlay Builder Selected Record | Selected Win % | Delta (+/- %) |",
              "|---|---:|---:|---:|---:|---:|"])
     tracked_straights = [row for row in settled if row["kind"] == "straight"]
-    for sport in ("CBB", "NBA", "NHL", "NFL", "CFB"):
+    for sport in ("CBB", "NBA", "NHL", "NFL", "CFB", "Soccer"):
         selected = [row for row in tracked_straights if row["sport"] == sport]
-        if upstream_rows is None or sport == "CFB":
+        if upstream_rows is None or sport in {"Soccer", "CFB"}:
             lines.append(f"| {sport} | Unavailable | — | {record(selected)} | — |")
             continue
         upstream = [row for row in upstream_rows if row["sport"] == sport
@@ -417,7 +425,7 @@ def performance(rows, run_at=None, upstream_rows=None):
              f"| Overall straights | {record(straight)} |"])
     if run_at is not None:
         lines[2:2] = [f"**Last grading run** · {run_at:%Y-%m-%d %I:%M %p %Z}", ""]
-    for sport in ("CBB", "NBA", "NHL", "NFL", "CFB"):
+    for sport in ("CBB", "NBA", "NHL", "NFL", "CFB", "Soccer"):
         lines.append(f"| {sport} | {record([row for row in straight if row['sport'] == sport])} |")
     for tier in ("TOP PRIORITY", "TOP PLAY", "STRONG LEAN"):
         lines.append(f"| {tier} | {record([row for row in straight if row['tier'] == tier])} |")
