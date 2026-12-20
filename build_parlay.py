@@ -76,7 +76,7 @@ def api(sport, path, *, binary=False):
                  "User-Agent": "Cross-Sport-Parlay-Builder"},
     )
     # Do not forward the repository credential to signed artifact download URLs.
-    request.add_unredirected_header("Authorization", f"Bearer {os.environ['GH_PAT']}")
+    request.add_unredirected_header("Authorization", f"token {os.environ['GH_PAT']}")
     try:
         with urlopen(request, timeout=45) as response:
             data = response.read()
@@ -94,9 +94,12 @@ def contents(sport, path, raw=False):
             f"https://api.github.com/repos/eookodik/{sport}-Scoring-Model/{endpoint}",
             headers={"Accept": accept, "User-Agent": "Cross-Sport-Parlay-Builder"},
         )
-        request.add_unredirected_header("Authorization", f"Bearer {os.environ['GH_PAT']}")
-        with urlopen(request, timeout=45) as response:
-            data = response.read()
+        request.add_unredirected_header("Authorization", f"token {os.environ['GH_PAT']}")
+        try:
+            with urlopen(request, timeout=45) as response:
+                data = response.read()
+        except HTTPError as error:
+            raise ValueError(f"GitHub API {endpoint.split('?', 1)[0]} returned HTTP {error.code}") from None
         record_source_read(sport, path)
         return data
     return api(sport, endpoint)

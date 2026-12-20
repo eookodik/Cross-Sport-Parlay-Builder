@@ -40,10 +40,10 @@ jobs:
           def get_json(url, token):
               request = Request(url, headers={
                   "Accept": "application/vnd.github+json",
-                  "Authorization": f"Bearer {token}",
                   "X-GitHub-Api-Version": "2022-11-28",
                   "User-Agent": "Cross-Sport-Parlay-Builder",
               })
+              request.add_unredirected_header("Authorization", f"token {token}")
               with urlopen(request, timeout=30) as response:
                   return json.load(response)
 

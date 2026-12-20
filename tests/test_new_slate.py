@@ -3,8 +3,9 @@ import csv
 import io
 from datetime import datetime
 from unittest.mock import patch
+from urllib.error import HTTPError
 
-from build_parlay import ET, leg, report, soccer
+from build_parlay import ET, contents, leg, report, soccer
 from prop_parlay import select
 
 
@@ -38,6 +39,28 @@ class NewSlateTests(unittest.TestCase):
         with patch("build_parlay.contents", return_value=SOCCER.replace("-360", "-361").encode()):
             with self.assertRaises(ValueError):
                 soccer("2026-12-20")
+
+    def test_soccer_fetch_uses_authenticated_github_raw_api(self):
+        with patch.dict("os.environ", {"GH_PAT": "test-token"}), \
+             patch("build_parlay.urlopen", return_value=io.BytesIO(SOCCER.encode())) as fetch:
+            plays, ticket = soccer("2026-12-20")
+        request = fetch.call_args.args[0]
+        self.assertEqual(request.full_url,
+                         "https://api.github.com/repos/eookodik/Soccer-Scoring-Model/contents/results/README.md?ref=main")
+        self.assertEqual(request.get_header("Accept"), "application/vnd.github.raw+json")
+        self.assertEqual(request.unredirected_hdrs["Authorization"], "token test-token")
+        self.assertNotIn("Authorization", request.headers)
+        self.assertEqual((len(plays), len(ticket)), (1, 3))
+
+    def test_soccer_fetch_reports_http_status_without_recording_read(self):
+        reads = {}
+        error = HTTPError("https://api.github.com/", 404, "Not Found", {}, None)
+        with patch.dict("os.environ", {"GH_PAT": "test-token"}), \
+             patch("build_parlay.SOURCE_READS", reads), \
+             patch("build_parlay.urlopen", side_effect=error):
+            with self.assertRaisesRegex(ValueError, "GitHub API contents/results/README.md returned HTTP 404"):
+                contents("Soccer", "results/README.md", raw=True)
+        self.assertEqual(reads, {})
 
     def test_soccer_current_table_and_separate_parlay_tables(self):
         source = """# Soccer Sharp Overs Slate — 2026-12-20 06:45 AM ET
