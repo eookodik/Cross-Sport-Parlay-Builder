@@ -839,9 +839,10 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                   "Stake allocation prioritizes rating, then earlier start times within each tier. CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the ticket win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
     if parlay_stake(core) + parlay_stake(card) > parlay_total:
         lines.extend(["**Parlays not funded: the challenge balance is insufficient.**", ""])
-    if missing:
-        lines.extend(["**INCOMPLETE BOARD** · Missing current source data for " + ", ".join(missing) + ".", ""])
-    if not core and not card and not missing:
+    missing_totals = [name for name in missing if not name.endswith(" props")]
+    if missing_totals:
+        lines.extend(["**INCOMPLETE BOARD** · Missing current source data for " + ", ".join(missing_totals) + ".", ""])
+    if not core and not card and not missing_totals:
         lines.extend(["**NO PARLAY TODAY**", ""])
     lines.extend([f"## Cross-sport tickets · {now.date()}", ""])
     lines.extend([f"## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay ({len(core)} legs)", ""])
@@ -869,8 +870,11 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     for sport in ("NBA", "NHL", "NFL"):
         ticket = prop_tickets.get(sport, [])
         lines.extend([f"### {sport} player props", ""])
+        if f"{sport} props" in missing:
+            lines.extend(["Player prop data pending. Game totals are checked separately.", ""])
+            continue
         if not ticket:
-            lines.extend(["No eligible three-leg ticket or current source unavailable.", ""])
+            lines.extend(["No eligible three-leg ticket.", ""])
             continue
         lines.extend(["| Start ET | Matchup | Player | Market | Over | Projection | Price |",
                       "|---|---|---|---|---:|---:|---:|"])
