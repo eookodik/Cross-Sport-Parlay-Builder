@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-20 · Updated 2026-12-20 12:48 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_slate.md read 2026-12-20T17:48:31.238607+00:00; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_market_log.csv read 2026-12-20T17:48:31.238714+00:00) | NFL (1 TOP PRIORITY, 1 STRONG LEAN; results/nfl_slate.json read 2026-12-20T17:48:30.377575+00:00; results/README.md read 2026-12-20T17:48:30.504895+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-20T17:48:30.610741+00:00) | CBB (1 TOP PRIORITY, 3 LEAN; results/README.md read 2026-12-20T17:48:31.376753+00:00; results/2026-12-20/50644578875/v16-shadow-predictions/v16_today.csv read 2026-12-20T17:48:31.523486+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-20-50658610315.csv read 2026-12-20T17:48:31.897444+00:00) | Soccer (0 picks; results/README.md read 2026-12-20T17:48:32.025290+00:00) | NBA props (read; results/README.md read 2026-12-20T17:48:32.152362+00:00; data/daily_props_log.csv read 2026-12-20T17:48:32.270755+00:00) | NHL props (read; results/README.md read 2026-12-20T17:48:32.426939+00:00; data/daily_props_log.csv read 2026-12-20T17:48:32.672776+00:00) | NFL props (read; results/README.md read 2026-12-20T17:48:32.854007+00:00; data/daily_props_log.csv read 2026-12-20T17:48:33.070325+00:00)<br>
+**Report date** · 2026-12-20 · Updated 2026-12-20 02:28 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_slate.md read 2026-12-20T19:28:55.061159+00:00; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_market_log.csv read 2026-12-20T19:28:55.061244+00:00) | NFL (1 TOP PRIORITY, 1 STRONG LEAN; results/nfl_slate.json read 2026-12-20T19:28:53.458180+00:00; results/README.md read 2026-12-20T19:28:53.633417+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-20T19:28:53.823353+00:00) | CBB (1 TOP PRIORITY, 3 LEAN; results/README.md read 2026-12-20T19:28:55.252259+00:00; results/2026-12-20/50644578875/v16-shadow-predictions/v16_today.csv read 2026-12-20T19:28:55.481511+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-20-50658610315.csv read 2026-12-20T19:28:55.959961+00:00) | Soccer (0 picks; results/README.md read 2026-12-20T19:28:56.141169+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-20T19:28:56.293568+00:00; data/daily_props_log.csv read 2026-12-20T19:28:56.554084+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-20T19:28:56.717710+00:00; data/daily_props_log.csv read 2026-12-20T19:28:57.072329+00:00) | NFL props (read; results/README.md read 2026-12-20T19:28:57.297914+00:00; data/daily_props_log.csv read 2026-12-20T19:28:57.578056+00:00)<br>
 <!-- cbb-unavailable: [["alcorn state","minnesota"],["arizona state","san diego"],["army black","rutgers"],["bethune-cookman","north texas mean green"],["boston college","new haven chargers"],["boston university terriers","umass lowell river"],["bryant","delaware blue hens"],["cal state fullerton","utah tech trailblazers"],["california","southern"],["central connecticut","fordham"],["colgate","siena"],["dartmouth big green","sacred heart"],["duquesne","niagara"],["fairleigh dickinson","nebraska cornhuskers"],["florida international","lehigh mountain"],["gardner-webb","georgia"],["harvard","northern kentucky norse"],["hawai'i","uc irvine"],["howard","utep miners"],["idaho state","north dakota state"],["jackson state","saint louis"],["kent state","omaha mavericks"],["loyola chicago ramblers","nevada"],["manhattan","new hampshire"],["marist","tennessee"],["montana state","north dakota"],["northwestern","oklahoma state"],["oregon","portland state"],["robert morris","vermont"]] -->
 **Total account** · $540.00
 **Safe Reserve** · $340.00
@@ -14,7 +14,6 @@
 
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
-| 01:00 PM | CBB | Florida State Seminoles vs Houston Cougars | Over 146.5 (-3.0 buy) | LEAN | +6.5 pts | -154 | $0.00 (LEAN: parlay only) |
 
 **Wave 1 straight risk** · $0.00 ($0.00 paper tracked separately)
 
@@ -52,7 +51,7 @@ CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
 | Primary | 4 | +778 (8.78 decimal)\* | $3.00 | 16.3628%\* |
-| Secondary | 3 | +351 (4.51 decimal) | $3.00 | 26.2144%\* |
+| Secondary | 2 | +173 (2.73 decimal) | $3.00 | 40.9600%\* |
 
 ## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (4 legs)
 
@@ -68,18 +67,17 @@ CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot
 
 **All-Legs Hit Probability** · 16.3628%\*
 
-## Ticket 2 · Secondary Non-Overlapping LEAN Parlay (3 legs)
+## Ticket 2 · Secondary Non-Overlapping LEAN Parlay (2 legs)
 
 | Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
 |---:|---|---|---|---|---|---:|
-| 1 | 01:00 PM | CBB | Florida State Seminoles vs Houston Cougars | Over 146.5 (-3.0 buy) | LEAN | -154 |
-| 2 | 06:00 PM | CBB | Florida Atlantic Owls vs Colorado State Rams | Over 154.5 (-3.0 buy) | LEAN | -154 |
-| 3 | 07:30 PM | CBB | Missouri Tigers vs Illinois Fighting Illini | Over 167.5 (-3.0 buy) | LEAN | -152 |
+| 1 | 06:00 PM | CBB | Florida Atlantic Owls vs Colorado State Rams | Over 154.5 (-3.0 buy) | LEAN | -154 |
+| 2 | 07:30 PM | CBB | Missouri Tigers vs Illinois Fighting Illini | Over 167.5 (-3.0 buy) | LEAN | -152 |
 
-**Combined Odds** · +351 (4.51 decimal)
+**Combined Odds** · +173 (2.73 decimal)
 **Parlay Stake** · $3.00
 
-**All-Legs Hit Probability** · 26.2144%\*
+**All-Legs Hit Probability** · 40.9600%\*
 
 ## CBB 3-Leg Parlay · unfunded reference
 
@@ -87,23 +85,19 @@ Top three eligible distinct games by rating and start time.
 
 | Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
 |---:|---|---|---|---|---|---:|
-| 1 | 01:00 PM | CBB | Florida State Seminoles vs Houston Cougars | Over 146.5 (-3.0 buy) | LEAN | -154 |
-| 2 | 03:00 PM | CBB | Virginia Cavaliers vs UConn Huskies | Over 140.5 (-3.0 buy) | TOP PRIORITY | -156 |
-| 3 | 06:00 PM | CBB | Florida Atlantic Owls vs Colorado State Rams | Over 154.5 (-3.0 buy) | LEAN | -154 |
+| 1 | 03:00 PM | CBB | Virginia Cavaliers vs UConn Huskies | Over 140.5 (-3.0 buy) | TOP PRIORITY | -156 |
+| 2 | 06:00 PM | CBB | Florida Atlantic Owls vs Colorado State Rams | Over 154.5 (-3.0 buy) | LEAN | -154 |
+| 3 | 07:30 PM | CBB | Missouri Tigers vs Illinois Fighting Illini | Over 167.5 (-3.0 buy) | LEAN | -152 |
 
-**Combined Odds** · +346 (4.46 decimal)
+**Combined Odds** · +349 (4.49 decimal)
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
 Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
 
-| Start ET | Sport | Matchup | Player | Market | Over | Projection | Price | Game context |
-|---|---|---|---|---|---:|---:|---:|---|
-| 06:00 PM | NBA | CLE vs UTAH | Donovan Mitchell | assists | 4.5 | 6.63632 | -122 | Market total 238.5 |
-| 06:00 PM | NHL | LAK vs BUF | Alex Laferriere | player_points_alternate | 0.5 | 1.152 | -120 | Market total 6.5 |
-| 06:00 PM | NBA | SAC vs MIA | De'Andre Hunter | rebounds | 4.5 | 6.0827 | -110 | Market total 233.5 |
-| 07:00 PM | NHL | NSH vs NJD | Filip Forsberg | player_points_alternate | 0.5 | 1.069 | -172 | Market total 6.5 |
-| 08:00 PM | NBA | GS vs MIL | Stephen Curry | points | 24.5 | 34.8977 | -142 | Market total 232.5 |
+**Incomplete prop board** · NBA, NHL data unavailable.
+
+No eligible parlay with at least three distinct games.
 
 CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, STRONG LEAN, or LEAN three-point buy-down overs require a price of -170 or better; soccer requires -240 or better, and all remaining selections require -145 or better. Unpriced NBA, CBB, and CFB selections and qualifying NFL buy-down overs use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes. The secondary ticket contains only unique LEAN games absent from the primary.
 
