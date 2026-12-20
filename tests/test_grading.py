@@ -177,6 +177,9 @@ class TrackingTest(unittest.TestCase):
         evening = leg("NHL", "E @ F", now + timedelta(hours=11), "Over", 5.5, "TOP PRIORITY", .7, -110)
         paper = leg("Soccer", "G @ H", now + timedelta(hours=3), "Over", 2.5, "STRONG LEAN", None, -225)
         text = report(now, [early, afternoon, evening, paper], [], self.bankroll)
+        _, current, _ = parse_report(text, now)
+        self.assertEqual([current["allocated"][id(row)] for row in current["active"] if row[0] == "Soccer"], [5])
+        text = text.replace("$5.00 |", "$5.00 paper only |")
         text = text.replace("## Straight Bets & Exact Stake Sizing",
                             "## Other reference\n| #99 | 10:00 AM | NBA | Bad @ Row | Over 200 | PLAY | 70% | -110 | $15 |\n"
                             "## Straight Bets & Exact Stake Sizing")
@@ -210,7 +213,7 @@ class TrackingTest(unittest.TestCase):
                 "**INCOMPLETE BOARD** · Missing current source data for NBA props, Soccer.\n"
                 "## Wave 1\n## Wave 2\n## Wave 3\n## Straight Bets\n")
         _, _, missing = parse_report(text, self.now)
-        self.assertEqual(missing, ())
+        self.assertEqual(missing, ("Soccer",))
 
     def test_malformed_wave_sequence_is_rejected(self):
         text = "**Report date** · 2026-12-16\n## Wave 1\n## Wave 3\n"
