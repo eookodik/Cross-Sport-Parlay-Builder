@@ -39,6 +39,45 @@ class NewSlateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 soccer("2026-12-20")
 
+    def test_soccer_current_table_and_separate_parlay_tables(self):
+        source = """# Soccer Sharp Overs Slate — 2026-12-20 06:45 AM ET
+## Qualifying Half-Goal Plays
+| Rank | Time (ET) | League | Matchup | Selection / Pick | Market Price | Proj xG | Edge | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Sun 11:30 AM ET | EPL | A @ B | Over 2.5 | FanDuel -225 | 3.21 | -2.0% | STRONG LEAN |
+| 2 | Sun 02:45 PM ET | Serie A | C @ D | Over 3.5 | FanDuel +110 | 4.1 | +2.0% | CLEARS 3.5 (TOP PRIORITY) |
+| 3 | Sun 03:00 PM ET | La Liga | E @ F | Over 2.5 | FanDuel -320 | 3.48 | -2.5% | PARLAY LEG |
+| 4 | Mon 03:00 PM ET | EPL | G @ H | Over 2.5 | FanDuel -196 | 3.1 | -1.7% | STRONG LEAN |
+## Parlays
+### Pure Over 2.5 Slate Parlay
+| Leg # | Time (ET) | League | Matchup | Pick | Market Price | Proj xG |
+|---|---|---|---|---|---|---|
+| 1 | Sun 11:30 AM ET | EPL | A @ B | Over 2.5 | FanDuel -225 | 3.21 |
+| 2 | Sun 02:45 PM ET | Serie A | C @ D | Over 2.5 | FanDuel -240 | 3.27 |
+| 3 | Mon 03:00 PM ET | EPL | G @ H | Over 2.5 | FanDuel -196 | 3.1 |
+### Mixed Parlay
+| Different | Headers |
+|---|---|
+| ignored | ignored |
+"""
+        with patch("build_parlay.contents", return_value=source.encode()):
+            plays, ticket = soccer("2026-12-20")
+        self.assertEqual([(p[1], p[4], p[5], p[7]) for p in plays],
+                         [("A @ B", 2.5, "STRONG LEAN", -225),
+                          ("C @ D", 3.5, "TOP PRIORITY", 110)])
+        self.assertEqual([p[1] for p in ticket], ["A @ B", "C @ D", "G @ H"])
+        text = report(datetime(2026, 12, 20, 8, tzinfo=ET), plays, [], self.bankroll,
+                      soccer_parlay=ticket)
+        wave1, rest = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)
+        wave2 = rest.split("## Wave 3", 1)[0]
+        self.assertIn("A @ B", wave1)
+        self.assertIn("Soccer ranked parlay", wave1)
+        self.assertIn("C @ D", wave2)
+        self.assertIn("G @ H", text.split("## Soccer ranked Over 2.5 parlay", 1)[1])
+        with patch("build_parlay.contents", return_value=source.replace("Over 3.5", "Under 3.5", 1).encode()):
+            with self.assertRaises(ValueError):
+                soccer("2026-12-20")
+
     def test_waves_and_nhl_unders(self):
         now = datetime(2026, 12, 20, 8, tzinfo=ET)
         picks = [

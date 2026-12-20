@@ -170,8 +170,13 @@ def nfl(day):
             line = numeric(row.get("fd_main"))
         if line is None:
             continue
+        quote = row.get("buy_down_over_price") if numeric(row.get("buy_down_over")) is not None else None
+        if quote is not None:
+            quote = numeric(quote)
+            if quote is None or abs(quote) < 100:
+                raise ValueError("Invalid NFL buy-down price")
         result.append(leg("NFL", row["matchup"], kickoff, "Over", line, tier,
-                          None, edge=row.get("edge"), main_total=row.get("fd_main")))
+                          None, odds=quote, edge=row.get("edge"), main_total=row.get("fd_main")))
     return result
 
 
@@ -433,21 +438,29 @@ def soccer(day):
         straight_section = text.split("## Qualifying Half-Goal Plays", 1)[1].split("\n## ", 1)[0]
     except IndexError:
         raise ValueError("Soccer report sections missing") from None
-    parlay_section = (text.split("### Pure Over 2.5 Slate Parlay", 1)[1].split("\n## ", 1)[0]
+    parlay_section = (re.split(r"\n#{1,3} ", text.split("### Pure Over 2.5 Slate Parlay", 1)[1], maxsplit=1)[0]
                       if "### Pure Over 2.5 Slate Parlay" in text else "")
     plays = []
     for row in markdown_rows(straight_section):
-        tier = row["Decision"].upper()
-        if tier not in {"TOP PRIORITY", "STRONG LEAN"}:
+        if not ({"Verdict", "Selection / Pick", "Market Price"} <= row.keys() or
+                {"Decision", "Clearance Call", "Market O2.5", "Market O3.5"} <= row.keys()):
+            raise ValueError("Soccer qualifying table is missing required columns")
+        verdict = row.get("Verdict", row.get("Decision", "")).upper()
+        tier_match = re.search(r"\b(TOP PRIORITY|STRONG LEAN)\b", verdict)
+        if not tier_match:
             continue
-        clearance = re.search(r"CLEARS (2\.5|3\.5)", row["Clearance Call"])
-        if not clearance:
+        tier = tier_match[1]
+        selected = row.get("Selection / Pick")
+        selected = (re.fullmatch(r"Over (2\.5|3\.5)", selected, re.I) if selected is not None
+                    else re.search(r"CLEARS (2\.5|3\.5)", row["Clearance Call"]))
+        if not selected:
             raise ValueError("Qualifying soccer play has no clear total")
-        line = float(clearance[1])
+        line = float(selected[1])
         start = kickoff(row["Time (ET)"])
         if start.date() == base:
             plays.append(leg("Soccer", row["Matchup"], start, "Over", line, tier, None,
-                             market(row[f"Market O{line:g}"]), main_total=line))
+                             market(row["Market Price"] if "Market Price" in row else row[f"Market O{line:g}"]),
+                             main_total=line))
     parlay = []
     for row in markdown_rows(parlay_section):
         price = market(row["Market Price"])
@@ -473,15 +486,28 @@ def probability(row):
 def price(row):
     if row[7] is not None:
         return row[7]
-    if row[0] in {"CBB", "NBA", "CFB"}:
+    if estimated_price_available(row):
         return ESTIMATED_ODDS
     raise ValueError(f"{row[0]} selection has no verified price")
 
 
+def is_three_point_buydown(row):
+    if row[4] is None or row[9] is None:
+        return False
+    adjustment = Decimal(str(row[4])) - Decimal(str(row[9]))
+    return (row[3] == "Over" and adjustment == -3) or (row[3] == "Under" and adjustment == 3)
+
+
+def estimated_price_available(row):
+    return (row[0] in {"CBB", "NBA", "CFB"} or
+            (row[0] == "NFL" and row[3] == "Over" and
+             row[5] in {"TOP PRIORITY", "STRONG LEAN"} and is_three_point_buydown(row)))
+
+
 def max_juice(row):
-    if row[0] in {"CBB", "NBA", "CFB"} and row[4] is not None and row[9] is not None:
-        adjustment = Decimal(str(row[4])) - Decimal(str(row[9]))
-        if (row[3] == "Over" and adjustment == -3) or (row[3] == "Under" and adjustment == 3):
+    if (row[0] in {"CBB", "NBA", "CFB"} or
+            (row[0] == "NFL" and row[3] == "Over" and row[5] in {"TOP PRIORITY", "STRONG LEAN"})):
+        if is_three_point_buydown(row):
             return ALT_TOTAL_MAX_JUICE
     return MAX_JUICE
 
@@ -675,8 +701,8 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     soccer_paper = [row for row in candidates if row[0] == "Soccer"]
     candidates = [row for row in candidates if row[0] != "Soccer"]
     expensive = [row for row in candidates if row[7] is not None and row[7] < max_juice(row)]
-    unpriced = [row for row in candidates if row[7] is None and row[0] not in {"CBB", "NBA", "CFB"}]
-    active = sorted((row for row in candidates if (row[7] is None and row[0] in {"CBB", "NBA", "CFB"})
+    unpriced = [row for row in candidates if row[7] is None and not estimated_price_available(row)]
+    active = sorted((row for row in candidates if (row[7] is None and estimated_price_available(row))
                      or (row[7] is not None and row[7] >= max_juice(row))),
                     key=ranking)
     started = [row for row in started_entries(now, previous_report)
@@ -868,7 +894,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                 lines.append(f"| {target}+ legs hit | {hit_probability(combined, target)} |")
         lines.append(f"| All legs hit ({len(combined)} legs) | {hit_probability(combined, len(combined))} |")
 
-    lines.extend(["", "CBB, NBA, and CFB three-point buy-down alternate totals require a price of -170 or better; all other selections require -145 or better. Unpriced NBA, CBB, and CFB selections use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
+    lines.extend(["", "CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY or STRONG LEAN three-point buy-down overs require a price of -170 or better; all other selections require -145 or better. Unpriced NBA, CBB, and CFB selections and qualifying NFL buy-down overs use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.", "",
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
     lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
     lines.extend(["", "</details>"])

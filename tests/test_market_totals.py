@@ -187,6 +187,40 @@ class MarketTotalTest(unittest.TestCase):
             picks = nhl("2026-12-14")
         self.assertEqual(selection(picks[0]), "Under 6.5 (Main)")
 
+    def test_nfl_buydown_fallback_and_explicit_quotes(self):
+        slate = {"games": [
+            {"kickoff": "2026-12-20T13:00:00-05:00", "decision": tier, "matchup": matchup,
+             "fd_main": main, "buy_down_over": main - 3}
+            for matchup, main, tier in (("CIN @ CAR", 55.5, "TOP PRIORITY"),
+                                         ("DAL @ LA", 51.5, "TOP PRIORITY"),
+                                         ("DEN @ LV", 44.5, "STRONG LEAN"))
+        ]}
+        slate["games"].extend([
+            {"kickoff": "2026-12-20T16:00:00-05:00", "decision": "TOP PRIORITY",
+             "matchup": "Quoted", "fd_main": 50, "buy_down_over": 47, "buy_down_over_price": -171},
+            {"kickoff": "2026-12-20T16:00:00-05:00", "decision": "TOP PRIORITY",
+             "matchup": "Main", "fd_main": 50, "buy_down_over": None},
+            {"kickoff": "2026-12-20T16:00:00-05:00", "decision": "PLAY",
+             "matchup": "Play", "fd_main": 50, "buy_down_over": 47},
+        ])
+        with patch("build_parlay.contents", side_effect=[json.dumps(slate).encode(), b""]):
+            picks = nfl("2026-12-20")
+        bankroll = {"total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
+                    "first_goal": 1000, "stretch_goal": 1500}
+        text = report(datetime(2026, 12, 20, 8, tzinfo=ET), picks, [], bankroll)
+        active, passed = text.split("## Passed selections", 1)
+        for matchup in ("CIN @ CAR", "DAL @ LA", "DEN @ LV"):
+            self.assertIn(matchup, active)
+            self.assertNotIn(matchup, passed)
+        self.assertIn(r"-140\* (Verify FanDuel >= -170)", active)
+        self.assertIn("| NFL | Quoted | Over 47 (-3.0 buy) | TOP PRIORITY | — | -171 | Pass (Juice > -170) |", passed)
+        self.assertIn("| NFL | Main |", passed)
+        self.assertIn("| NFL | Play |", passed)
+        slate["games"][3]["buy_down_over_price"] = -50
+        with patch("build_parlay.contents", side_effect=[json.dumps(slate).encode(), b""]):
+            with self.assertRaises(ValueError):
+                nfl("2026-12-20")
+
     def test_cbb_loads_today_v16_and_filters_lean_edge(self):
         source = (
             "date,start,team_a,team_b,side,line,main_total,decision,edge,prob,price\n"
