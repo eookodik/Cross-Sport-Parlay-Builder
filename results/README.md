@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-20 · Updated 2026-12-20 11:00 AM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_slate.md read 2026-12-20T16:00:22.529996+00:00; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_market_log.csv read 2026-12-20T16:00:22.530091+00:00) | NFL (2 TOP PRIORITY, 1 STRONG LEAN; results/nfl_slate.json read 2026-12-20T16:00:21.132712+00:00; results/README.md read 2026-12-20T16:00:21.321881+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-20T16:00:21.483846+00:00) | CBB (1 TOP PRIORITY, 3 LEAN; results/README.md read 2026-12-20T16:00:22.721542+00:00; results/2026-12-20/50644578875/v16-shadow-predictions/v16_today.csv read 2026-12-20T16:00:22.930087+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-20-50647103954.csv read 2026-12-20T16:00:23.559807+00:00) | Soccer (2 STRONG LEAN; results/README.md read 2026-12-20T16:00:23.716245+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-20T16:00:23.950767+00:00; data/daily_props_log.csv read 2026-12-20T16:00:24.128696+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-20T16:00:24.311414+00:00; data/daily_props_log.csv read 2026-12-20T16:00:24.534134+00:00) | NFL props (read; results/README.md read 2026-12-20T16:00:24.746317+00:00; data/daily_props_log.csv read 2026-12-20T16:00:25.130213+00:00)<br>
+**Report date** · 2026-12-20 · Updated 2026-12-20 11:01 AM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_slate.md read 2026-12-20T16:01:12.472096+00:00; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_market_log.csv read 2026-12-20T16:01:12.472217+00:00) | NFL (2 TOP PRIORITY, 1 STRONG LEAN; results/nfl_slate.json read 2026-12-20T16:01:10.964778+00:00; results/README.md read 2026-12-20T16:01:11.123480+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-20T16:01:11.355190+00:00) | CBB (1 TOP PRIORITY, 3 LEAN; results/README.md read 2026-12-20T16:01:12.663625+00:00; results/2026-12-20/50644578875/v16-shadow-predictions/v16_today.csv read 2026-12-20T16:01:12.860333+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-20-50647103954.csv read 2026-12-20T16:01:13.300889+00:00) | Soccer (2 STRONG LEAN; results/README.md read 2026-12-20T16:01:13.488128+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-20T16:01:13.674954+00:00; data/daily_props_log.csv read 2026-12-20T16:01:13.853581+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-20T16:01:14.021049+00:00; data/daily_props_log.csv read 2026-12-20T16:01:14.270095+00:00) | NFL props (read; results/README.md read 2026-12-20T16:01:14.434043+00:00; data/daily_props_log.csv read 2026-12-20T16:01:14.708533+00:00)<br>
 <!-- cbb-unavailable: [["alcorn state","minnesota"],["arizona state","san diego"],["army black","rutgers"],["bethune-cookman","north texas mean green"],["boston college","new haven chargers"],["boston university terriers","umass lowell river"],["bryant","delaware blue hens"],["cal state fullerton","utah tech trailblazers"],["california","southern"],["central connecticut","fordham"],["colgate","siena"],["dartmouth big green","sacred heart"],["duquesne","niagara"],["fairleigh dickinson","nebraska cornhuskers"],["florida international","lehigh mountain"],["gardner-webb","georgia"],["harvard","northern kentucky norse"],["hawai'i","uc irvine"],["howard","utep miners"],["idaho state","north dakota state"],["jackson state","saint louis"],["kent state","omaha mavericks"],["loyola chicago ramblers","nevada"],["manhattan","new hampshire"],["marist","tennessee"],["montana state","north dakota"],["northwestern","oklahoma state"],["oregon","portland state"],["robert morris","vermont"]] -->
 **Total account** · $540.00
 **Safe Reserve** · $340.00
@@ -49,8 +49,6 @@
 
 Stakes from 9 PM onward are conditional suggestions and are not included in initial risk. Soccer straights qualify at -240 or better and count toward the cap at $5 each when funded. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.
 Stake allocation prioritizes rating, then earlier start times within each tier. CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the ticket win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
-
-**INCOMPLETE BOARD** · Missing current source data for NBA props, NHL props.
 
 ## Cross-sport tickets · 2026-12-20
 
@@ -108,11 +106,11 @@ Unfunded references, not guarantees. Only source top individual plays are eligib
 
 ### NBA player props
 
-No eligible three-leg ticket or current source unavailable.
+Player prop data pending. Game totals are checked separately.
 
 ### NHL player props
 
-No eligible three-leg ticket or current source unavailable.
+Player prop data pending. Game totals are checked separately.
 
 ### NFL player props
 
