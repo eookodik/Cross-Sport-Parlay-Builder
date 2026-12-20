@@ -166,7 +166,7 @@ def nfl(day):
         if kickoff.date().isoformat() != day:
             continue
         tier = (row.get("decision") or "").strip().upper()
-        if tier not in {"TOP PRIORITY", "PLAY", "STRONG LEAN"}:
+        if tier not in {"TOP PRIORITY", "PLAY", "STRONG LEAN", "LEAN"}:
             continue
         line = numeric(row.get("buy_down_over"))
         if line is None:
@@ -580,14 +580,14 @@ def is_three_point_buydown(row):
 def estimated_price_available(row):
     return (row[0] in {"CBB", "NBA", "CFB"} or
             (row[0] == "NFL" and row[3] == "Over" and
-             row[5] in {"TOP PRIORITY", "STRONG LEAN"} and is_three_point_buydown(row)))
+             row[5] in {"TOP PRIORITY", "STRONG LEAN", "LEAN"} and is_three_point_buydown(row)))
 
 
 def max_juice(row):
     if row[0] == "Soccer":
         return -240
     if (row[0] in {"CBB", "NBA", "CFB"} or
-            (row[0] == "NFL" and row[3] == "Over" and row[5] in {"TOP PRIORITY", "STRONG LEAN"})):
+            (row[0] == "NFL" and row[3] == "Over" and row[5] in {"TOP PRIORITY", "STRONG LEAN", "LEAN"})):
         if is_three_point_buydown(row):
             return ALT_TOTAL_MAX_JUICE
     return MAX_JUICE
@@ -640,12 +640,10 @@ def edge_text(row):
 
 
 def ticket_table(legs):
-    lines = ["| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |",
-             "|---|---|---|---|---|---:|---:|"]
-    for row in sorted(legs, key=lambda leg: leg[2]):
-        sport, matchup, start, side, line, tier, p, price, edge, main_total = row
-        win_text = percent(probability(row), p is None)
-        lines.append(f"| {start:%I:%M %p} | {sport} | {matchup} | {selection(row)} | {tier} | {win_text} | {price_text(row)} |")
+    lines = ["| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |",
+             "|---:|---|---|---|---|---|---:|"]
+    for number, row in enumerate(sorted(legs, key=lambda leg: leg[2]), 1):
+        lines.append(f"| {number} | {row[2].astimezone(ET):%I:%M %p} | {row[0]} | {row[1]} | {selection(row)} | {row[5]} | {price_text(row)} |")
     return lines
 
 
@@ -672,11 +670,14 @@ def load_bankroll(path="bankroll.json"):
 def straight_stakes(active):
     result = {}
     for row in active:
-        if row[0] == "Soccer":
+        if row[5] == "LEAN":
+            result[id(row)] = (0, row[5])
+        elif row[0] == "Soccer":
             result[id(row)] = (5, row[5])
-        elif row[5] in {"TOP PRIORITY", "TOP PLAY"}:
+        elif row[5] in {"TOP PRIORITY", "TOP PLAY"} or (
+                row[0] == "NHL" and row[3] == "Over" and row[4] == 5.5):
             result[id(row)] = (25, row[5])
-        elif row[5] in {"PLAY", "STRONG LEAN", "LEAN"}:
+        elif row[5] in {"PLAY", "STRONG LEAN"}:
             result[id(row)] = (15, row[5])
         else:
             raise ValueError(f"Unrecognized straight-bet rating: {row[5]}")
@@ -737,8 +738,9 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     legs = [row for row in legs if not excluded(row[0], row[1])]
     cbb_watchlist = [row for row in cbb_watchlist if not excluded("CBB", row[1])]
     candidates = [row for row in legs if row[2] > now and
-                  (row[5] in TIERS or (row[0] == "CBB" and row[5] == "LEAN"
-                                       and row[8] is not None and row[8] >= 2.5))]
+                  (row[5] in TIERS or (row[5] == "LEAN" and
+                   (row[0] == "NFL" or (row[0] == "CBB" and row[8] is not None and row[8] >= 2.5))))
+                  and (row[0] != "Soccer" or row[5] in {"TOP PRIORITY", "STRONG LEAN"})]
     locks = under_locks(now, previous_report)
     for row in candidates:
         if row[3] == "Under":
@@ -764,27 +766,16 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     core = primary_candidates if parlay_stake(primary_candidates) else []
     card = (all_candidates if any(row[5] == "LEAN" for row in all_candidates)
             and parlay_stake(all_candidates) else [])
-    initial_cap = min(100, bankroll["challenge_balance"])
-    core_stake = parlay_stake(core) if parlay_stake(core) <= initial_cap else 0
-    card_stake = parlay_stake(card) if core_stake + parlay_stake(card) <= initial_cap else 0
+    core_stake = parlay_stake(core)
+    card_stake = parlay_stake(card)
     parlay_total = core_stake + card_stake
-    early = [row for row in active if row[5] in TIERS and row[2].astimezone(ET).time() < time(21)]
-    late = [row for row in active if row[2].astimezone(ET).time() >= time(21)]
-    allocated = {}
-    initial_risk = parlay_total
-    for row in early:
-        amount = stakes[id(row)][0]
-        if initial_risk + amount > initial_cap:
-            allocated[id(row)] = 0
-        else:
-            allocated[id(row)] = amount
-            initial_risk += amount
-    for row in late:
-        allocated[id(row)] = 5 if row[0] == "Soccer" else 25 if row[5] == "TOP PLAY" or (
-            row[0] == "NHL" and row[5] == "TOP PRIORITY") or (
-            row[0] == "CFB" and row[5] == "TOP PRIORITY") else 15
+    allocated = {id(row): stakes[id(row)][0] for row in active}
+    straight_total = sum(allocated[id(row)] for row in active if row[0] != "Soccer")
+    paper_total = sum(allocated[id(row)] for row in active if row[0] == "Soccer")
+    total_risk = straight_total + parlay_total
     if snapshot is not None:
         snapshot.update(active=active, allocated=allocated,
+                        paper={id(row) for row in active if row[0] == "Soccer"},
                         parlays=[(1, core, core_stake), (2, card, card_stake)])
     lines = ["# Daily Challenge Bet Slip", "",
              f"**Report date** · {now.date()} · Updated {now:%Y-%m-%d %I:%M %p %Z}<br>",
@@ -802,13 +793,12 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
         for row in rows:
             displayed_price = price_text(row)
             amount = allocated.get(id(row), 0)
-            if amount:
+            if row[0] == "Soccer":
+                stake_text = f"${amount:.2f} paper tracked"
+            elif amount:
                 stake_text = f"${amount:.2f}"
             elif row[5] == "LEAN":
-                stake_text = "$0.00 (LEAN: no initial straight)"
-            else:
-                stake_text = ("$0.00 (Cap Overflow, $5.00 if room)" if row[0] == "Soccer"
-                              else "$0.00 (Cap Overflow)")
+                stake_text = "$0.00 (LEAN: parlay only)"
             yield (f"| {row[2].astimezone(ET):%I:%M %p} | {row[0]} | {row[1]} | {selection(row)} | "
                    f"{row[5]} | {edge_text(row)} | {displayed_price} | {stake_text} |")
 
@@ -823,8 +813,10 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                       "|---|---|---|---|---|---:|---:|---:|"])
         window_rows = [row for row in visible if begin <= row[2].astimezone(ET).time() < end]
         lines.extend(wave_rows(sorted(window_rows, key=lambda row: row[2])))
-        subtotal = sum(allocated.get(id(row), 0) for row in window_rows if row in early)
-        lines.extend(["", f"**{title[:6]} straight risk before 9 PM** · ${subtotal:.2f}", ""])
+        subtotal = sum(allocated[id(row)] for row in window_rows if row[0] != "Soccer")
+        paper_subtotal = sum(allocated[id(row)] for row in window_rows if row[0] == "Soccer")
+        lines.extend(["", f"**{title[:6]} straight risk** · ${subtotal:.2f} "
+                      f"(${paper_subtotal:.2f} paper tracked separately)", ""])
     before_waves = [row for row in visible if row[2].astimezone(ET).time() < time(9)]
     if before_waves:
         lines.extend(["## Before Wave 1 (before 9:00 AM ET)", "",
@@ -832,19 +824,26 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                       "|---|---|---|---|---|---:|---:|---:|"])
         lines.extend(wave_rows(sorted(before_waves, key=lambda row: row[2])))
         lines.append("")
-    lines.extend([f"**Initial pre-9 PM risk** · ${initial_risk:.2f} "
-                  f"(${initial_risk - parlay_total:.2f} straights + ${parlay_total:.2f} parlays; cap ${initial_cap:.2f})", ""])
+    lines.extend([f"**Total suggested risk** · ${total_risk:.2f} "
+                  f"(${straight_total:.2f} straights + ${parlay_total:.2f} parlays; "
+                  f"${paper_total:.2f} paper tracked separately; excludes reference tickets)", ""])
+    if total_risk > bankroll["challenge_balance"]:
+        lines.extend(["**WARNING: suggested risk exceeds the challenge balance; do not treat all stakes as funded.**", ""])
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
-                  "Stakes from 9 PM onward are conditional suggestions and are not included in initial risk. Soccer straights qualify at -240 or better and count toward the cap at $5 each when funded. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
-                  "Stake allocation prioritizes rating, then earlier start times within each tier. CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the ticket win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
-    if parlay_stake(core) + parlay_stake(card) > parlay_total:
-        lines.extend(["**Parlays not funded: the challenge balance is insufficient.**", ""])
+                  "Soccer straights qualify at -240 or better and are tracked separately as paper recommendations. These are suggestions, not records of bets placed; account for existing exposure before wagering.",
+                  "CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL TOP PLAY and qualifying Over 5.5 plays receive a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
     missing_totals = [name for name in missing if not name.endswith(" props")]
     if missing_totals:
         lines.extend(["**INCOMPLETE BOARD** · Missing current source data for " + ", ".join(missing_totals) + ".", ""])
     if not core and not card and not missing_totals:
         lines.extend(["**NO PARLAY TODAY**", ""])
     lines.extend([f"## Cross-sport tickets · {now.date()}", ""])
+    lines.extend(["| Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |",
+                  "|---|---:|---:|---:|---:|"])
+    for label, ticket, stake in (("Primary", core, core_stake), ("Secondary", card, card_stake)):
+        if ticket:
+            lines.append(f"| {label} | {len(ticket)} | {odds(ticket)} | ${stake:.2f} | {hit_probability(ticket, len(ticket))} |")
+    lines.append("")
     lines.extend([f"## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay ({len(core)} legs)", ""])
     if core:
         lines.extend([*ticket_table(core), "", f"**Combined Odds** · {odds(core)}",
@@ -864,6 +863,21 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
         for row in soccer_parlay:
             lines.append(f"| {row[2]:%Y-%m-%d %I:%M %p} | {row[1]} | Over 2.5 | {row[7]:+.0f} |")
         lines.extend(["", f"**Combined Odds** · {odds(soccer_parlay)}", ""])
+    for sport in ("NFL", "CBB"):
+        sport_picks = [row for row in active if row[0] == sport]
+        unique = []
+        seen = set()
+        for row in sport_picks:
+            game = tuple(sorted(part.strip().casefold() for part in re.split(
+                r"\s+(?:@|vs\.?)\s+", row[1], flags=re.I)))
+            if game not in seen:
+                unique.append(row)
+                seen.add(game)
+        if len(unique) >= 3:
+            ticket = unique[:3]
+            lines.extend([f"## {sport} 3-Leg Parlay · unfunded reference", "",
+                          "Top three eligible distinct games by rating and start time.", "",
+                          *ticket_table(ticket), "", f"**Combined Odds** · {odds(ticket)}", ""])
     lines.extend(["## Player prop parlay research", "",
                   "Unfunded references, not guarantees. Only source top individual plays are eligible; "
                   "playing time and snap share are role proxies, not confirmed starter status.", ""])
@@ -882,7 +896,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
             lines.append(f"| {pick['start']:%I:%M %p} | {pick['matchup']} | {pick['player']} | "
                          f"{pick['market']} | {pick['line']:g} | {pick['projection']:g} | {pick['price']:+g} |")
         lines.append("")
-    lines.extend(["CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY or STRONG LEAN three-point buy-down overs require a price of -170 or better; soccer requires -240 or better, and all remaining selections require -145 or better. Unpriced NBA, CBB, and CFB selections and qualifying NFL buy-down overs use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes. The secondary ticket overlaps the primary and includes all eligible PLAY and LEAN picks.", ""])
+    lines.extend(["CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, STRONG LEAN, or LEAN three-point buy-down overs require a price of -170 or better; soccer requires -240 or better, and all remaining selections require -145 or better. Unpriced NBA, CBB, and CFB selections and qualifying NFL buy-down overs use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes. The secondary ticket overlaps the primary and includes all eligible PLAY and LEAN picks.", ""])
     if expensive or unpriced or blocked_direction or paper_unders:
         lines.extend(["", "## Passed selections", "",
                       "| Sport | Matchup | Selection | Rating | Edge | Odds | Decision |",

@@ -300,7 +300,7 @@ def grade_rows(rows, today, get_events=fetch_scoreboard, source_method="espn_sco
         if row["date"] >= today or row["result"]:
             continue
         legs = json.loads(row["legs"]) if row["kind"] == "parlay" else [row]
-        if row["kind"] not in {"straight", "parlay"} or (row["kind"] == "parlay" and len(legs) < 2):
+        if row["kind"] not in {"straight", "parlay", "paper"} or (row["kind"] == "parlay" and len(legs) < 2):
             raise ValueError(f"Invalid ticket {row['game_id']}")
         grades = []
         for leg in legs:
@@ -369,12 +369,13 @@ def leak_alert(selected, upstream):
 
 def performance(rows, run_at=None, upstream_rows=None):
     current = [row for row in rows if row["era"] == "v2_live_rules" and row["date"] >= BASELINE]
-    settled = [row for row in current if row["result"] in {"WIN", "LOSS", "PUSH"}]
+    paper = [row for row in current if row["kind"] == "paper"]
+    settled = [row for row in current if row["kind"] != "paper" and row["result"] in {"WIN", "LOSS", "PUSH"}]
     all_settled = settled
     straight = [row for row in settled if row["kind"] == "straight"]
     parlays = [row for row in settled if row["kind"] == "parlay"]
     lines = ["# Performance", "",
-             "Recommendations, not confirmed placed bets; Wave 2 stakes are conditional. "
+             "Recommendations, not confirmed placed bets. "
              "Baseline: December 16, 2026. Recommendations are reconstructed from committed pregame model reports. "
              "Estimated -140 prices and parlays containing them produce estimated profits. "
              "One unit is $15. Win rates exclude pushes.", "",
@@ -442,7 +443,13 @@ def performance(rows, run_at=None, upstream_rows=None):
     pending = sum(not row["result"] for row in current)
     reconstructed = sum(row["provenance"] == "committed_report" for row in current)
     page_scores = sum(row["score_method"] == "espn_page_search" for row in current)
-    lines.extend(["", f"Pending: {pending}. Reconstructed rows: {reconstructed}.",
+    paper_settled = [row for row in paper if row["result"] in {"WIN", "LOSS", "PUSH"}]
+    lines.extend(["", "## Soccer paper tracking", "",
+                  "| Category | W-L-P | Win % |", "|---|---:|---:|",
+                  f"| Paper recommendations | {record(paper_settled)} |",
+                  f"Paper pending: {sum(not row['result'] for row in paper)}. "
+                  "Paper results are excluded from the funded recommendation and ROI totals.", "",
+                  f"Pending: {pending - sum(not row['result'] for row in paper)}. Reconstructed rows: {reconstructed}.",
                   f"Rows graded from ESPN final-score pages via search: {page_scores}; other grades use ESPN scoreboards.",
                   "Final scores include overtime. Parlay pushes remove that leg; all-push tickets refund. "
                   "Profits are rounded to cents per ticket. Game IDs are deterministic sport-and-team identifiers; "

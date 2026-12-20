@@ -193,7 +193,8 @@ class MarketTotalTest(unittest.TestCase):
              "fd_main": main, "buy_down_over": main - 3}
             for matchup, main, tier in (("CIN @ CAR", 55.5, "TOP PRIORITY"),
                                          ("DAL @ LA", 51.5, "TOP PRIORITY"),
-                                         ("DEN @ LV", 44.5, "STRONG LEAN"))
+                                         ("DEN @ LV", 44.5, "STRONG LEAN"),
+                                         ("BAL @ PIT", 39.5, "LEAN"))
         ]}
         slate["games"].extend([
             {"kickoff": "2026-12-20T16:00:00-05:00", "decision": "TOP PRIORITY",
@@ -209,14 +210,16 @@ class MarketTotalTest(unittest.TestCase):
                     "first_goal": 1000, "stretch_goal": 1500}
         text = report(datetime(2026, 12, 20, 8, tzinfo=ET), picks, [], bankroll)
         active, passed = text.split("## Passed selections", 1)
-        for matchup in ("CIN @ CAR", "DAL @ LA", "DEN @ LV"):
+        for matchup in ("CIN @ CAR", "DAL @ LA", "DEN @ LV", "BAL @ PIT"):
             self.assertIn(matchup, active)
             self.assertNotIn(matchup, passed)
         self.assertIn(r"-140\* (Verify FanDuel >= -170)", active)
         self.assertIn("| NFL | Quoted | Over 47 (-3.0 buy) | TOP PRIORITY | — | -171 | Pass (Juice > -170) |", passed)
         self.assertIn("| NFL | Main |", passed)
         self.assertIn("| NFL | Play |", passed)
-        slate["games"][3]["buy_down_over_price"] = -50
+        self.assertIn("BAL @ PIT | Over 36.5 (-3.0 buy) | LEAN | Unavailable |", active)
+        self.assertIn("$0.00 (LEAN: parlay only)", active)
+        slate["games"][4]["buy_down_over_price"] = -50
         with patch("build_parlay.contents", side_effect=[json.dumps(slate).encode(), b""]):
             with self.assertRaises(ValueError):
                 nfl("2026-12-20")

@@ -41,7 +41,7 @@ class NHLPlayStakesTest(unittest.TestCase):
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), [nhl], [], bankroll)
         self.assertIn("| NHL | EDM @ MTL | Under 6.5 (main total unavailable) | PLAY |", rendered)
         self.assertIn("Pass (NHL Under: paper only)", rendered)
-        self.assertIn("**Initial pre-9 PM risk** · $0.00", rendered)
+        self.assertIn("**Total suggested risk** · $0.00", rendered)
 
     def test_nhl_top_play_and_literal_top_priority_rank_before_play(self):
         csv_data = (
@@ -98,7 +98,7 @@ class NHLPlayStakesTest(unittest.TestCase):
         wave = rendered.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         self.assertIn("+16.7 pp", wave)
 
-    def test_top_play_respects_wave1_cap_at_25_dollars(self):
+    def test_top_play_has_no_cap(self):
         start = datetime(2026, 12, 14, 19, tzinfo=ET)
         picks = [leg("NHL", f"Team{i} @ B", start, "Over", 5.5, "TOP PLAY", .7, -110)
                  for i in range(5)]
@@ -107,8 +107,8 @@ class NHLPlayStakesTest(unittest.TestCase):
             "first_goal": 1000, "stretch_goal": 1500,
         }
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), picks, [], bankroll)
-        self.assertIn("**Initial pre-9 PM risk** · $100.00", rendered)
-        self.assertIn("Team4 @ B | Over 5.5 (main total unavailable) | TOP PLAY | Unavailable | -110 | $0.00 (Cap Overflow)", rendered)
+        self.assertIn("**Total suggested risk** · $125.00", rendered)
+        self.assertIn("Team4 @ B | Over 5.5 (main total unavailable) | TOP PLAY | Unavailable | -110 | $25.00", rendered)
 
 
 if __name__ == "__main__":

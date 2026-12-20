@@ -42,7 +42,7 @@ def parse_report(text, published):
              if heading.group(1).startswith("Wave ")]
     if waves not in (["1", "2"], ["1", "2", "3"]):
         raise ValueError("Report must contain ordered Wave 1 and Wave 2, with optional Wave 3")
-    active, allocated = [], {}
+    active, allocated, paper = [], {}, set()
     for heading in headings:
         end = re.search(r"^## ", text[heading.end():], re.M)
         section = text[heading.end():heading.end() + end.start()] if end else text[heading.end():]
@@ -56,7 +56,7 @@ def parse_report(text, published):
                 continue
             elif len(cells) != 8:
                 raise ValueError(f"Unrecognized wave row: {line}")
-            if cells[1] == "Soccer" and "paper" in cells[-1].lower():
+            if cells[1] == "Soccer" and "paper" in cells[-1].lower() and "paper tracked" not in cells[-1].lower():
                 continue
             row = report_leg(day, [*cells[:5], "", cells[-2]])
             stake_match = re.match(r"^\$(\d+(?:\.\d+)?)", cells[-1])
@@ -66,6 +66,8 @@ def parse_report(text, published):
                 continue
             active.append(row)
             allocated[id(row)] = float(stake_match[1])
+            if "paper tracked" in cells[-1].lower():
+                paper.add(id(row))
     parlays = []
     for slot in (1, 2):
         match = re.search(rf"^## Ticket {slot}\s*·[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
@@ -75,18 +77,20 @@ def parse_report(text, published):
         section = match[1]
         legs = []
         for line in section.split("**Combined Odds**", 1)[0].splitlines():
-            if not re.match(r"^\|\s*\d\d:\d\d [AP]M\s*\|", line):
+            if not re.match(r"^\|\s*(?:\d+\s*\|\s*)?\d\d:\d\d [AP]M\s*\|", line):
                 continue
             cells = [cell.strip() for cell in line.strip("|").split("|")]
             if len(cells) != 7:
                 raise ValueError(f"Unrecognized ticket row: {line}")
+            if cells[0].isdigit():
+                cells = [*cells[1:6], "", cells[6]]
             legs.append(report_leg(day, cells))
         stake = re.search(r"\*\*Parlay Stake\*\*\s*·\s*\$(\d+(?:\.\d+)?)", section)
         amount = float(stake[1]) if stake else 0
         if any(leg[2] <= published for leg in legs):
             legs, amount = [], 0
         parlays.append((slot, legs, amount))
-    return day, {"active": active, "allocated": allocated, "parlays": parlays}, missing
+    return day, {"active": active, "allocated": allocated, "paper": paper, "parlays": parlays}, missing
 
 
 def committed_reports():

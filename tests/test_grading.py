@@ -39,13 +39,13 @@ class TrackingTest(unittest.TestCase):
         update_snapshot(now, state, missing, self.path)
         return load_log(self.path)
 
-    def test_upsert_freeze_remove_overflow_and_failed_source(self):
+    def test_upsert_freeze_remove_and_failed_source(self):
         nba = leg("NBA", "A @ B", self.now + timedelta(hours=2), "Over", 210, "PLAY", .7, -150,
                   main_total=213)
         overflow = [leg("CBB", f"Team{i} vs TeamZ", self.now + timedelta(hours=2),
                         "Over", 140, "TOP PRIORITY", .7, -110) for i in range(5)]
         rows = self.snapshot(self.now, [nba, *overflow])
-        self.assertEqual(len([r for r in rows if r["kind"] == "straight"]), 4)
+        self.assertEqual(len([r for r in rows if r["kind"] == "straight"]), 6)
         self.assertTrue(all(r["era"] == "v2_live_rules" for r in rows))
         later_nba = leg("NBA", "A @ B", self.now + timedelta(hours=2), "Over", 211,
                         "PLAY", .7, -155, main_total=214)
@@ -134,9 +134,9 @@ class TrackingTest(unittest.TestCase):
         text = report(self.now, picks, [], self.bankroll, snapshot=state)
         update_snapshot(self.now, state, path=self.path)
         rows = load_log(self.path)
-        self.assertEqual(len(rows), 4)
-        self.assertIn("A4 vs B4 | Over 140 (main total unavailable) | TOP PRIORITY | Unavailable | -110 | $0.00 (Cap Overflow)", text)
-        self.assertNotIn("A4 vs B4", {r["matchup"] for r in rows})
+        self.assertEqual(len(rows), 5)
+        self.assertIn("A4 vs B4 | Over 140 (main total unavailable) | TOP PRIORITY | Unavailable | -110 | $25.00", text)
+        self.assertIn("A4 vs B4", {r["matchup"] for r in rows})
 
     def test_committed_report_replay_freezes_and_rejects_started_legs(self):
         def board(straight_line, ticket_rows, *, missing=""):
@@ -179,7 +179,7 @@ class TrackingTest(unittest.TestCase):
         text = report(now, [early, afternoon, evening, paper], [], self.bankroll)
         _, current, _ = parse_report(text, now)
         self.assertEqual([current["allocated"][id(row)] for row in current["active"] if row[0] == "Soccer"], [5])
-        text = text.replace("$5.00 |", "$5.00 paper only |")
+        text = text.replace("$5.00 paper tracked |", "$5.00 paper only |")
         text = text.replace("## Straight Bets & Exact Stake Sizing",
                             "## Other reference\n| #99 | 10:00 AM | NBA | Bad @ Row | Over 200 | PLAY | 70% | -110 | $15 |\n"
                             "## Straight Bets & Exact Stake Sizing")
