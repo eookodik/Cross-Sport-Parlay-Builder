@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-19 · Updated 2026-12-19 06:42 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 STRONG LEAN; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_slate.md read 2026-12-19T23:42:27.779093+00:00; artifact 17318180022 (2026-12-19T15:53:10Z)/reports/ppp/daily_market_log.csv read 2026-12-19T23:42:27.779209+00:00) | NFL (1 STRONG LEAN; results/nfl_slate.json read 2026-12-19T23:42:26.641294+00:00; results/README.md read 2026-12-19T23:42:26.817455+00:00) | CFB (1 STRONG LEAN; data/daily_market_log.csv read 2026-12-19T23:42:26.999153+00:00) | CBB (1 STRONG LEAN, 3 LEAN; 1 watchlist only; results/README.md read 2026-12-19T23:42:27.944917+00:00; results/2026-12-19/50540846570/v16-shadow-predictions/v16_today.csv read 2026-12-19T23:42:28.087063+00:00) | NHL (2 PLAY; archive/2026-12-19-50553091839.csv read 2026-12-19T23:42:28.411593+00:00)<br>
+**Report date** · 2026-12-19 · Updated 2026-12-19 07:03 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17337670290 (2026-12-19T23:53:20Z)/reports/ppp/daily_slate.md read 2026-12-20T00:03:34.074997+00:00; artifact 17337670290 (2026-12-19T23:53:20Z)/reports/ppp/daily_market_log.csv read 2026-12-20T00:03:34.075061+00:00) | NFL (1 STRONG LEAN; results/nfl_slate.json read 2026-12-20T00:03:32.740449+00:00; results/README.md read 2026-12-20T00:03:32.921425+00:00) | CFB (1 STRONG LEAN; data/daily_market_log.csv read 2026-12-20T00:03:33.095766+00:00) | CBB (1 STRONG LEAN, 3 LEAN; 1 watchlist only; results/README.md read 2026-12-20T00:03:34.231385+00:00; results/2026-12-19/50540846570/v16-shadow-predictions/v16_today.csv read 2026-12-20T00:03:34.380198+00:00) | NHL (2 PLAY; archive/2026-12-19-50555641205.csv read 2026-12-20T00:03:34.744597+00:00)<br>
 <!-- cbb-unavailable: [["alabama a&m","tennessee state"],["cal state bakersfield","loyola marymount"],["central arkansas","oral roberts"],["cincinnati","clemson"],["coastal carolina","troy"],["colorado buffaloes","purdue"],["creighton bluejays","villanova"],["dayton","liberty"],["depaul","st. john's"],["east texas a&m","se louisiana"],["fresno state","sacramento state"],["george washington","san francisco"],["gonzaga","michigan state"],["holy cross","tcu"],["houston christian","lsu new orleans privateers"],["incarnate word","nicholls"],["jacksonville dolphins","usc"],["lamar","texas a&m-corpus christi islanders"],["lipscomb","southeast missouri state"],["marquette","xavier"],["mcneese","northwestern state demons"],["morehead state","unc asheville"],["nc state","ole miss"],["north florida","ut arlington mavericks"],["old dominion monarchs","south alabama"],["portland pilots","wyoming"],["quinnipiac","ucla"],["sam houston","utah"],["samford","wofford terriers"],["seattle u","washington state"],["stephen f. austin","ut rio grande valley vaqueros"]] -->
 **Total account** · $540.00
 **Safe Reserve** · $340.00
@@ -14,17 +14,15 @@
 
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
-| #1 | 07:00 PM | NHL | MTL @ MIN | Over 5.5 (Main) | PLAY | 55.2% | -2.474352649967748 pp | -134 | $15.00 |
-| #2 | 07:00 PM | NHL | DAL @ WPG | Over 5.5 (Main) | PLAY | 53.3% | -4.512638392778179 pp | -124 | $15.00 |
-| #3 | 07:30 PM | CFB | Texas Tech @ Miami | Over 58.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +4.2 pts | -140\* (Verify sportsbook >= -170) | $15.00 |
+| #1 | 07:30 PM | CFB | Texas Tech @ Miami | Over 58.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +4.2 pts | -140\* (Verify sportsbook >= -170) | $15.00 |
 
-**Wave 1 initial risk** · $51.00 ($45.00 straights + $6.00 parlays; cap $100.00)
+**Wave 1 initial risk** · $18.00 ($15.00 straights + $3.00 parlays; cap $100.00)
 
 ## Wave 2 — True Late Window (9:00 PM ET or Later; Play Only If Wave 1 Hits)
 
 | Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |
 |---:|---|---|---|---|---|---:|---:|---:|---:|
-| #4 | 10:00 PM | CBB | Washington Huskies vs Baylor Bears | Over 145.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +4.831249098376645 pts | -148 | $15.00 |
+| #2 | 10:00 PM | CBB | Washington Huskies vs Baylor Bears | Over 145.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | +4.831249098376645 pts | -148 | $15.00 |
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
 
@@ -48,51 +46,25 @@ Within each rating tier, earlier start times rank first. CBB games marked PASS, 
 | 04:30 PM ET | CBB | UCF Knights vs Virginia Tech Hokies | Over 150.5 (-3.0 buy) | LEAN · STARTED | -156 | $0.00 (LEAN: no Wave 1 straight) |
 | 06:00 PM ET | NBA | Trail Blazers @ Hornets | Over 209.5 (-3.0 buy) | STRONG LEAN · STARTED | -140\* (Verify FanDuel >= -170) | $15.00 |
 | 06:30 PM ET | CBB | Arizona Wildcats vs Arkansas Razorbacks | Over 155.5 (-3.0 buy) | LEAN · STARTED | -152 | $0.00 (LEAN: no Wave 1 straight) |
-| 07:00 PM ET | NHL | DAL @ WPG | Over 5.5 (Main) | PLAY | -124 | $15.00 |
-| 07:00 PM ET | NHL | MTL @ MIN | Over 5.5 (Main) | PLAY | -134 | $15.00 |
+| 07:00 PM ET | NHL | DAL @ WPG | Over 5.5 (Main) | PLAY · STARTED | -124 | $15.00 |
+| 07:00 PM ET | NHL | MTL @ MIN | Over 5.5 (Main) | PLAY · STARTED | -134 | $15.00 |
 | 07:30 PM ET | CFB | Texas Tech @ Miami | Over 58.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify sportsbook >= -170) | $15.00 |
 | 08:30 PM ET | CBB | Tulsa Golden Hurricane vs Utah State Aggies | Over 151.5 (-3.0 buy) | LEAN | -160 | $0.00 (LEAN: no Wave 1 straight) |
 | 10:00 PM ET | CBB | Washington Huskies vs Baylor Bears | Over 145.5 (-3.0 buy) | STRONG LEAN | -148 | $15.00 |
 
 ## Cross-sport tickets · 2026-12-19
 
-## Ticket 1 · Primary Cross-Sport Core (3 legs)
+## Ticket 1 · Primary Cross-Sport Core (2 legs)
 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
-| 07:00 PM | NHL | MTL @ MIN | Over 5.5 (Main) | PLAY | 55.2% | -134 |
 | 07:30 PM | CFB | Texas Tech @ Miami | Over 58.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify sportsbook >= -170) |
 | 10:00 PM | CBB | Washington Huskies vs Baylor Bears | Over 145.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -148 |
 
-**Combined Odds** · +402 (5.02 decimal)\*
+**Combined Odds** · +187 (2.87 decimal)\*
 **Parlay Stake** · $3.00
 
-**All-Legs Hit Probability** · 22.6024%\*
-
-## Ticket 2 · Zero-Overlap Secondary Card (2 legs)
-
-| Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
-|---|---|---|---|---|---:|---:|
-| 07:00 PM | NHL | DAL @ WPG | Over 5.5 (Main) | PLAY | 53.3% | -124 |
-| 08:30 PM | CBB | Tulsa Golden Hurricane vs Utah State Aggies | Over 151.5 (-3.0 buy) | LEAN | 64.0%\* | -160 |
-
-**Combined Odds** · +194 (2.94 decimal)
-**Parlay Stake** · $3.00
-
-**All-Legs Hit Probability** · 34.0887%\*
-
-## Combined Ladder Reference
-
-**Combined Odds** · +1373 (14.73 decimal)\*
-
-### Hit Probability Breakdown
-
-| Outcome | Probability |
-|---|---:|
-| 3+ legs hit | 68.4987%\* |
-| 4+ legs hit | 33.7253%\* |
-| 5+ legs hit | 7.7048%\* |
-| All legs hit (5 legs) | 7.7048%\* |
+**All-Legs Hit Probability** · 40.9600%\*
 
 CBB, NBA, and CFB three-point buy-down alternate totals require a price of -170 or better; all other selections require -145 or better. Unpriced NBA, CBB, and CFB selections use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes.
 
@@ -101,8 +73,6 @@ CBB, NBA, and CFB three-point buy-down alternate totals require a price of -170 
 
 | Start ET | Sport | Matchup | Selection | Decision | Win % | Odds |
 |---|---|---|---|---|---:|---:|
-| 07:00 PM | NHL | MTL @ MIN | Over 5.5 (Main) | PLAY | 55.2% | -134 |
-| 07:00 PM | NHL | DAL @ WPG | Over 5.5 (Main) | PLAY | 53.3% | -124 |
 | 07:30 PM | CFB | Texas Tech @ Miami | Over 58.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -140\* (Verify sportsbook >= -170) |
 | 08:30 PM | CBB | Tulsa Golden Hurricane vs Utah State Aggies | Over 151.5 (-3.0 buy) | LEAN | 64.0%\* | -160 |
 | 10:00 PM | CBB | Washington Huskies vs Baylor Bears | Over 145.5 (-3.0 buy) | STRONG LEAN | 64.0%\* | -148 |
