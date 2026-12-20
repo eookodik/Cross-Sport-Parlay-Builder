@@ -18,7 +18,7 @@ def report_leg(day, cells):
     start = datetime.strptime(f"{day} {start_text}", "%Y-%m-%d %I:%M %p").replace(tzinfo=ET)
     match = re.match(r"^(Over|Under)\s+(\d+(?:\.\d+)?)", selection)
     odds = re.match(r"^([+-]\d+)", cells[6])
-    if sport not in {"CBB", "NBA", "NHL", "NFL", "CFB"} or not match or not odds:
+    if sport not in {"CBB", "NBA", "NHL", "NFL", "CFB", "Soccer"} or not match or not odds:
         raise ValueError(f"Unrecognized report selection: {cells}")
     price = None if "*" in cells[6] else float(odds[1])
     if price is None and int(odds[1]) != -140:
@@ -34,7 +34,7 @@ def parse_report(text, published):
     if day < BASELINE or published.astimezone(ET).date().isoformat() != day:
         return None
     missing_match = re.search(r"\*\*INCOMPLETE BOARD\*\* · Missing current source data for ([^.]+)\.", text)
-    scoring_sports = {"CBB", "NBA", "NHL", "NFL", "CFB"}
+    scoring_sports = {"CBB", "NBA", "NHL", "NFL", "CFB", "Soccer"}
     missing = tuple(part.strip() for part in missing_match[1].split(",")
                     if part.strip() in scoring_sports) if missing_match else ()
     headings = list(re.finditer(r"^## (Wave [123](?:\b[^\n]*)?|Before Wave 1[^\n]*)$", text, re.M))
@@ -56,7 +56,7 @@ def parse_report(text, published):
                 continue
             elif len(cells) != 8:
                 raise ValueError(f"Unrecognized wave row: {line}")
-            if cells[1] == "Soccer":
+            if cells[1] == "Soccer" and "paper" in cells[-1].lower():
                 continue
             row = report_leg(day, [*cells[:5], "", cells[-2]])
             stake_match = re.match(r"^\$(\d+(?:\.\d+)?)", cells[-1])
