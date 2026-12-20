@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-20 · Updated 2026-12-20 11:43 AM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_slate.md read 2026-12-20T16:43:00.524890+00:00; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_market_log.csv read 2026-12-20T16:43:00.524966+00:00) | NFL (2 TOP PRIORITY, 1 STRONG LEAN, 1 LEAN; results/nfl_slate.json read 2026-12-20T16:42:58.676659+00:00; results/README.md read 2026-12-20T16:42:58.950310+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-20T16:42:59.238930+00:00) | CBB (1 TOP PRIORITY, 3 LEAN; results/README.md read 2026-12-20T16:43:00.810383+00:00; results/2026-12-20/50644578875/v16-shadow-predictions/v16_today.csv read 2026-12-20T16:43:01.149219+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-20-50647103954.csv read 2026-12-20T16:43:01.963182+00:00) | Soccer (2 STRONG LEAN; results/README.md read 2026-12-20T16:43:02.253859+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-20T16:43:02.552154+00:00; data/daily_props_log.csv read 2026-12-20T16:43:02.867202+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-20T16:43:03.157393+00:00; data/daily_props_log.csv read 2026-12-20T16:43:03.648270+00:00) | NFL props (read; results/README.md read 2026-12-20T16:43:03.941229+00:00; data/daily_props_log.csv read 2026-12-20T16:43:04.380512+00:00)<br>
+**Report date** · 2026-12-20 · Updated 2026-12-20 11:58 AM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_slate.md read 2026-12-20T16:57:59.667976+00:00; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_market_log.csv read 2026-12-20T16:57:59.668073+00:00) | NFL (2 TOP PRIORITY, 1 STRONG LEAN, 1 LEAN; results/nfl_slate.json read 2026-12-20T16:57:58.925482+00:00; results/README.md read 2026-12-20T16:57:59.058023+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-20T16:57:59.179930+00:00) | CBB (1 TOP PRIORITY, 3 LEAN; results/README.md read 2026-12-20T16:57:59.801960+00:00; results/2026-12-20/50644578875/v16-shadow-predictions/v16_today.csv read 2026-12-20T16:57:59.943717+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-20-50647103954.csv read 2026-12-20T16:58:00.204478+00:00) | Soccer (2 STRONG LEAN; results/README.md read 2026-12-20T16:58:00.328757+00:00) | NBA props (read; results/README.md read 2026-12-20T16:58:00.461424+00:00; data/daily_props_log.csv read 2026-12-20T16:58:00.583461+00:00) | NHL props (read; results/README.md read 2026-12-20T16:58:00.718900+00:00; data/daily_props_log.csv read 2026-12-20T16:58:00.925211+00:00) | NFL props (read; results/README.md read 2026-12-20T16:58:01.034628+00:00; data/daily_props_log.csv read 2026-12-20T16:58:01.190534+00:00)<br>
 <!-- cbb-unavailable: [["alcorn state","minnesota"],["arizona state","san diego"],["army black","rutgers"],["bethune-cookman","north texas mean green"],["boston college","new haven chargers"],["boston university terriers","umass lowell river"],["bryant","delaware blue hens"],["cal state fullerton","utah tech trailblazers"],["california","southern"],["central connecticut","fordham"],["colgate","siena"],["dartmouth big green","sacred heart"],["duquesne","niagara"],["fairleigh dickinson","nebraska cornhuskers"],["florida international","lehigh mountain"],["gardner-webb","georgia"],["harvard","northern kentucky norse"],["hawai'i","uc irvine"],["howard","utep miners"],["idaho state","north dakota state"],["jackson state","saint louis"],["kent state","omaha mavericks"],["loyola chicago ramblers","nevada"],["manhattan","new hampshire"],["marist","tennessee"],["montana state","north dakota"],["northwestern","oklahoma state"],["oregon","portland state"],["robert morris","vermont"]] -->
 **Total account** · $540.00
 **Safe Reserve** · $340.00
@@ -122,11 +122,23 @@ Unfunded references, not guarantees. Only source top individual plays are eligib
 
 ### NBA player props
 
-Player prop data pending. Game totals are checked separately.
+| Start ET | Matchup | Player | Market | Over | Projection | Price |
+|---|---|---|---|---:|---:|---:|
+| 03:00 PM | BKN vs WSH | Julius Randle | rebounds | 6.5 | 8.64409 | -130 |
+| 03:30 PM | HOU vs TOR | Jabari Smith Jr. | rebounds | 5.5 | 7.41036 | -166 |
+| 07:00 PM | SA vs NO | Victor Wembanyama | rebounds | 12.5 | 16.6965 | -122 |
+| 07:00 PM | NO vs SA | Zion Williamson | points | 19.5 | 23.9388 | -148 |
+| 08:00 PM | DET vs BOS | Ausar Thompson | rebounds | 7.5 | 10.2079 | -140 |
 
 ### NHL player props
 
-Player prop data pending. Game totals are checked separately.
+| Start ET | Matchup | Player | Market | Over | Projection | Price |
+|---|---|---|---|---:|---:|---:|
+| 05:00 PM | WPG vs DAL | Kyle Connor | player_shots_on_goal_alternate | 2.5 | 4.095 | -184 |
+| 07:00 PM | NSH vs NJD | Filip Forsberg | player_points_alternate | 0.5 | 1.069 | -172 |
+| 07:00 PM | EDM vs ANA | Leon Draisaitl | player_shots_on_goal_alternate | 2.5 | 3.657 | -178 |
+| 07:00 PM | ANA vs EDM | Beckett Sennecke | player_points_alternate | 0.5 | 0.92 | -172 |
+| 07:00 PM | NSH vs NJD | Roman Josi | player_points_alternate | 0.5 | 0.962 | -158 |
 
 ### NFL player props
 
