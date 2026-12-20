@@ -1,4 +1,4 @@
-"""Publish a bankroll-aware report from the NFL, CFB, NBA, CBB, and NHL model repositories."""
+"""Publish a bankroll-aware report from the upstream scoring models."""
 import csv
 import io
 import json
@@ -6,7 +6,7 @@ import math
 import os
 import re
 from collections import Counter
-from datetime import datetime, time, timezone
+from datetime import datetime, time, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from urllib.error import HTTPError
@@ -16,6 +16,7 @@ from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
 from picks_tracker import cbb_matches, purge_cached_files, teams
+import prop_parlay
 
 ET = ZoneInfo("America/New_York")
 BASELINE_PROBABILITY = {"TOP PRIORITY": 0.68, "TOP PLAY": 0.68, "PLAY": 0.68, "STRONG LEAN": 0.64}
@@ -376,6 +377,8 @@ def nhl(day):
         for side in ("over", "under"):
             tier = row[f"{side}_tier"].strip().upper().replace("_", " ")
             if tier in TIERS:
+                if side == "over" and numeric(row["line"]) == 5.5:
+                    tier = "TOP PRIORITY"
                 win = numeric(row.get(f"p_{side}"))
                 push = numeric(row.get("p_push"))
                 odds = numeric(row.get(f"{side}_american"))
@@ -389,6 +392,72 @@ def nhl(day):
                                   odds, edge=edge,
                                   main_total=row["line"]))
     return result
+
+
+def markdown_rows(section):
+    lines = [line for line in section.splitlines() if line.strip().startswith("|")]
+    if len(lines) < 2:
+        return []
+    headers = [cell.strip() for cell in lines[0].strip().strip("|").split("|")]
+    result = []
+    for line in lines[2:]:
+        cells = [cell.strip().replace("**", "") for cell in line.strip().strip("|").split("|")]
+        if len(cells) != len(headers):
+            raise ValueError("Malformed upstream table")
+        result.append(dict(zip(headers, cells)))
+    return result
+
+
+def soccer(day):
+    text = contents("Soccer", "results/README.md", raw=True).decode("utf-8")
+    title = re.search(r"^# .*?(\d{4}-\d\d-\d\d)\b", text, re.M)
+    if not title or title[1] != day:
+        raise ValueError("Today's soccer report is missing")
+    base = datetime.fromisoformat(day).date()
+
+    def kickoff(value):
+        match = re.fullmatch(r"(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}:\d\d [AP]M) ET", value)
+        if not match:
+            raise ValueError("Invalid soccer kickoff")
+        weekday = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").index(match[1])
+        date = base + timedelta(days=(weekday - base.weekday()) % 7)
+        return datetime.combine(date, datetime.strptime(match[2], "%I:%M %p").time(), ET)
+
+    def market(value):
+        match = re.fullmatch(r"(.+?)\s+([+-]\d+)", value)
+        if not match:
+            raise ValueError("Invalid soccer price")
+        return int(match[2])
+
+    try:
+        straight_section = text.split("## Qualifying Half-Goal Plays", 1)[1].split("\n## ", 1)[0]
+    except IndexError:
+        raise ValueError("Soccer report sections missing") from None
+    parlay_section = (text.split("### Pure Over 2.5 Slate Parlay", 1)[1].split("\n## ", 1)[0]
+                      if "### Pure Over 2.5 Slate Parlay" in text else "")
+    plays = []
+    for row in markdown_rows(straight_section):
+        tier = row["Decision"].upper()
+        if tier not in {"TOP PRIORITY", "STRONG LEAN"}:
+            continue
+        clearance = re.search(r"CLEARS (2\.5|3\.5)", row["Clearance Call"])
+        if not clearance:
+            raise ValueError("Qualifying soccer play has no clear total")
+        line = float(clearance[1])
+        start = kickoff(row["Time (ET)"])
+        if start.date() == base:
+            plays.append(leg("Soccer", row["Matchup"], start, "Over", line, tier, None,
+                             market(row[f"Market O{line:g}"]), main_total=line))
+    parlay = []
+    for row in markdown_rows(parlay_section):
+        price = market(row["Market Price"])
+        if row["Pick"] != "Over 2.5" or not -360 <= price <= -185:
+            raise ValueError("Soccer parlay contains an ineligible leg")
+        parlay.append(leg("Soccer", row["Matchup"], kickoff(row["Time (ET)"]), "Over",
+                          2.5, "PARLAY LEG", None, price, main_total=2.5))
+    if parlay and (not 3 <= len(parlay) <= 8 or len({row[1] for row in parlay}) != len(parlay)):
+        raise ValueError("Soccer parlay must have 3–8 distinct matches")
+    return plays, parlay
 
 
 def percent(value, estimated=False, digits=1):
@@ -560,7 +629,7 @@ def under_locks(now, previous_report):
 
 def sync_audit(legs, missing, source_reads, cbb_watchlist):
     entries = []
-    for sport in ("NBA", "NFL", "CFB", "CBB", "NHL"):
+    for sport in ("NBA", "NFL", "CFB", "CBB", "NHL", "Soccer"):
         files = "; ".join(f"{path} read {when.isoformat(timespec='microseconds')}"
                           for path, when in source_reads.get(sport, ())) or "no file read"
         if sport in missing:
@@ -572,11 +641,19 @@ def sync_audit(legs, missing, source_reads, cbb_watchlist):
             if sport == "CBB" and cbb_watchlist:
                 status += f"; {len(cbb_watchlist)} watchlist only"
         entries.append(f"{sport} ({status}; {files})")
+    for sport in ("NBA props", "NHL props", "NFL props"):
+        if sport not in source_reads and sport not in missing:
+            continue
+        files = "; ".join(f"{path} read {when.isoformat(timespec='microseconds')}"
+                          for path, when in source_reads.get(sport, ())) or "no file read"
+        status = "WARNING: source read or parse failed" if sport in missing else "read"
+        entries.append(f"{sport} ({status}; {files})")
     return "**Sync Audit** (ingested before start/price filters; UTC read times) · " + " | ".join(entries)
 
 
 def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), source_reads=None,
-           snapshot=None, cbb_unavailable=()):
+           snapshot=None, cbb_unavailable=(), soccer_parlay=(), prop_tickets=None):
+    prop_tickets = prop_tickets or {}
     def excluded(sport, matchup):
         return (sport == "CBB" and bool(cbb_unavailable)
                 and cbb_matches(matchup, cbb_unavailable))
@@ -593,8 +670,10 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     blocked_direction = [row for row in candidates if row[3] == "Over" and
                          (row[0], row[1]) in locks]
     candidates = [row for row in candidates if row not in blocked_direction]
-    paper_unders = [row for row in candidates if row[0] == "NBA" and row[3] == "Under"]
+    paper_unders = [row for row in candidates if row[0] in {"NBA", "NHL"} and row[3] == "Under"]
     candidates = [row for row in candidates if row not in paper_unders]
+    soccer_paper = [row for row in candidates if row[0] == "Soccer"]
+    candidates = [row for row in candidates if row[0] != "Soccer"]
     expensive = [row for row in candidates if row[7] is not None and row[7] < max_juice(row)]
     unpriced = [row for row in candidates if row[7] is None and row[0] not in {"CBB", "NBA", "CFB"}]
     active = sorted((row for row in candidates if (row[7] is None and row[0] in {"CBB", "NBA", "CFB"})
@@ -626,19 +705,20 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     core_stake = parlay_stake(core) if parlay_stake(core) <= initial_cap else 0
     card_stake = parlay_stake(card) if core_stake + parlay_stake(card) <= initial_cap else 0
     parlay_total = core_stake + card_stake
-    wave1 = [row for row in active if row[5] in TIERS and row[2].astimezone(ET).time() < time(21)]
-    wave2 = [row for row in active if row[2].astimezone(ET).time() >= time(21)]
+    early = [row for row in active if row[5] in TIERS and row[2].astimezone(ET).time() < time(21)]
+    late = [row for row in active if row[2].astimezone(ET).time() >= time(21)]
     allocated = {}
     initial_risk = parlay_total
-    for row in wave1:
+    for row in early:
         amount = stakes[id(row)][0]
         if initial_risk + amount > initial_cap:
             allocated[id(row)] = 0
         else:
             allocated[id(row)] = amount
             initial_risk += amount
-    for row in wave2:
+    for row in late:
         allocated[id(row)] = 25 if row[5] == "TOP PLAY" or (
+            row[0] == "NHL" and row[5] == "TOP PRIORITY") or (
             row[0] == "CFB" and row[5] == "TOP PRIORITY") else 15
     if snapshot is not None:
         snapshot.update(active=active, allocated=allocated,
@@ -653,35 +733,60 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
              f"**Challenge Balance** · ${bankroll['challenge_balance']:.2f}",
              f"**First Goal** · ${bankroll['first_goal']:.2f} (${max(0, bankroll['first_goal'] - bankroll['challenge_balance']):.2f} to go)",
              f"**Stretch Goal** · ${bankroll['stretch_goal']:.2f} (${max(0, bankroll['stretch_goal'] - bankroll['challenge_balance']):.2f} to go)",
-             f"**Active Tier** · {tier_name}", "",
-             "## Wave 1 — Main Slate (Before 9:00 PM ET; Up to $100 Initial Risk Cap)", "",
-             "| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |",
-             "|---:|---|---|---|---|---|---:|---:|---:|---:|"]
+             f"**Active Tier** · {tier_name}", ""]
 
     def wave_rows(rows, start_rank):
         for rank, row in enumerate(rows, start_rank):
             displayed_price = price_text(row)
-            amount = allocated[id(row)]
+            amount = allocated.get(id(row), 0)
             stake_text = f"${amount:.2f}" if amount else "$0.00 (Cap Overflow)"
             yield (f"| #{rank} | {row[2].astimezone(ET):%I:%M %p} | {row[0]} | {row[1]} | {selection(row)} | "
                    f"{row[5]} | {percent(probability(row), row[6] is None)} | {edge_text(row)} | {displayed_price} | "
                    f"{stake_text} |")
 
-    funded_wave1 = [row for row in wave1 if allocated[id(row)] > 0]
-    overflow = [row for row in wave1 if allocated[id(row)] == 0]
-    lines.extend(wave_rows(funded_wave1, 1))
-    lines.extend(["", f"**Wave 1 initial risk** · ${initial_risk:.2f} "
-                  f"(${initial_risk - parlay_total:.2f} straights + ${parlay_total:.2f} parlays; cap ${initial_cap:.2f})", "",
-                  "## Wave 2 — True Late Window (9:00 PM ET or Later; Play Only If Wave 1 Hits)", "",
-                  "| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |",
-                  "|---:|---|---|---|---|---|---:|---:|---:|---:|"])
-    lines.extend(wave_rows(wave2, len(wave1) + 1))
+    overflow = [row for row in early if allocated[id(row)] == 0]
+    windows = (("Wave 1 — Morning / Early Afternoon (9:00 AM–1:59 PM ET)", time(9), time(14)),
+               ("Wave 2 — Afternoon (2:00 PM–5:59 PM ET)", time(14), time(18)),
+               ("Wave 3 — Evening / Night (6:00 PM+ ET)", time(18), time.max))
+    soccer_parlay = list(soccer_parlay) if all(row[2] > now for row in soccer_parlay) else []
+    for title, begin, end in windows:
+        lines.extend([f"## {title}", "",
+                      "| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |",
+                      "|---:|---|---|---|---|---|---:|---:|---:|---:|"])
+        window_rows = [row for row in active if begin <= row[2].astimezone(ET).time() < end
+                       and allocated.get(id(row), 0) > 0]
+        events = [(row[2], rendered) for row, rendered in
+                  zip(sorted(window_rows, key=lambda row: row[2]),
+                      wave_rows(sorted(window_rows, key=lambda row: row[2]), 1))]
+        for row in sorted(soccer_paper, key=lambda row: row[2]):
+            if begin <= row[2].time() < end and row[7] is not None and row[7] >= -240:
+                events.append((row[2], f"| — | {row[2]:%I:%M %p} | Soccer | {row[1]} | {selection(row)} | "
+                               f"{row[5]} | Unavailable | Unavailable | {row[7]:+.0f} | $5.00 paper only |"))
+        for label, ticket in (("Ticket 1", core if core_stake else ()), ("Ticket 2", card if card_stake else ()), ("Soccer ranked parlay", soccer_parlay)):
+            start = min((row[2] for row in ticket), default=None)
+            if start and start.date() == now.date() and begin <= start.astimezone(ET).time() < end:
+                events.append((start, f"| — | {start:%I:%M %p} | Parlay | {label} | See ticket below | — | — | — | — | — |"))
+        for sport, ticket in prop_tickets.items():
+            if ticket and begin <= min(pick["start"] for pick in ticket).time() < end:
+                start = min(pick["start"] for pick in ticket)
+                events.append((start, f"| — | {start:%I:%M %p} | Parlay | {sport} props | See ticket below | — | — | — | — | — |"))
+        lines.extend(rendered for _, rendered in sorted(events))
+        lines.append("")
+    before_waves = [row for row in active if row[2].astimezone(ET).time() < time(9)]
+    if before_waves:
+        lines.extend(["## Before Wave 1 (before 9:00 AM ET)", "",
+                      "| Rank | Start ET | Sport | Matchup | Selection | Rating | Win % | Edge | Odds | Stake |",
+                      "|---:|---|---|---|---|---|---:|---:|---:|---:|"])
+        lines.extend(wave_rows(sorted(before_waves, key=lambda row: row[2]), 1))
+        lines.append("")
+    lines.extend([f"**Initial pre-9 PM risk** · ${initial_risk:.2f} "
+                  f"(${initial_risk - parlay_total:.2f} straights + ${parlay_total:.2f} parlays; cap ${initial_cap:.2f})", ""])
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
-                  "Wave 2 stakes are conditional $15 suggestions ($25 for TOP PLAY or CFB TOP PRIORITY), not included in Wave 1 risk. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
+                  "Stakes from 9 PM onward are conditional suggestions and are not included in initial risk. Soccer straights are paper-only and are not yet tracked in a separate performance sample. This is a new recommendation, not a record of bets placed: subtract any existing exposure from the cap before wagering.",
                   "Within each rating tier, earlier start times rank first. CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL TOP PLAY is the model's highest tier and is ranked with TOP PRIORITY; its exact label receives a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp); the displayed win percentage is a separate three-way average. Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
     if overflow:
         lines.extend(["## Early Slate Cap Overflow ($0)", "",
-                      "These pre-9:00 PM ET selections exceed the Wave 1 risk cap and are not Wave 2 bets.", ""])
+                      "These pre-9:00 PM ET selections exceed the initial risk cap.", ""])
         for row in overflow:
             lines.append(f"- {row[2].astimezone(ET):%I:%M %p} ET · {row[0]} · {row[1]} · {selection(row)} · $0.00 (Cap Overflow)")
         lines.append("")
@@ -719,6 +824,28 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     if not core and not card and not missing:
         lines.extend(["**NO PARLAY TODAY**", ""])
     lines.extend([f"## Cross-sport tickets · {now.date()}", ""])
+    if soccer_parlay:
+        lines.extend(["## Soccer ranked Over 2.5 parlay · source reference", "",
+                      "Unfunded reference; prices may be from different sportsbooks.", "",
+                      "| Start ET | Matchup | Selection | Odds |", "|---|---|---|---:|"])
+        for row in soccer_parlay:
+            lines.append(f"| {row[2]:%Y-%m-%d %I:%M %p} | {row[1]} | Over 2.5 | {row[7]:+.0f} |")
+        lines.extend(["", f"**Combined Odds** · {odds(soccer_parlay)}", ""])
+    lines.extend(["## Player prop parlay research", "",
+                  "Unfunded references, not guarantees. Only source top individual plays are eligible; "
+                  "playing time and snap share are role proxies, not confirmed starter status.", ""])
+    for sport in ("NBA", "NHL", "NFL"):
+        ticket = prop_tickets.get(sport, [])
+        lines.extend([f"### {sport} player props", ""])
+        if not ticket:
+            lines.extend(["No eligible three-leg ticket or current source unavailable.", ""])
+            continue
+        lines.extend(["| Start ET | Matchup | Player | Market | Over | Projection | Price |",
+                      "|---|---|---|---|---:|---:|---:|"])
+        for pick in sorted(ticket, key=lambda pick: pick["start"]):
+            lines.append(f"| {pick['start']:%I:%M %p} | {pick['matchup']} | {pick['player']} | "
+                         f"{pick['market']} | {pick['line']:g} | {pick['projection']:g} | {pick['price']:+g} |")
+        lines.append("")
     lines.extend([f"## Ticket 1 · Primary Cross-Sport Core ({len(core)} leg{'s' if len(core) != 1 else ''})", ""])
     if len(core) >= 2:
         lines.extend([*ticket_table(core), "", f"**Combined Odds** · {odds(core)}",
@@ -745,14 +872,17 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                   "<details>", "<summary>Full qualifying board (reference only)</summary>", ""])
     lines.extend(ticket_table(active) if active else ["No upcoming qualifying legs."])
     lines.extend(["", "</details>"])
-    if expensive or unpriced or blocked_direction or paper_unders:
+    if expensive or unpriced or blocked_direction or paper_unders or soccer_paper:
         lines.extend(["", "## Passed selections", "",
                       "| Sport | Matchup | Selection | Rating | Edge | Odds | Decision |",
                       "|---|---|---|---|---:|---:|---|"])
         for rows, reason in ((expensive, None),
                              (unpriced, "Pass (Price unavailable)"),
                              (blocked_direction, "Pass (Direction locked to Under)"),
-                             (paper_unders, "Pass (NBA Under: paper only)")):
+                             ([row for row in paper_unders if row[0] == "NBA"], "Pass (NBA Under: paper only)"),
+                             ([row for row in paper_unders if row[0] == "NHL"], "Pass (NHL Under: paper only)"),
+                             ([row for row in soccer_paper if row[7] is None or row[7] < -240],
+                              "Pass (Soccer paper price unavailable or worse than -240)")):
             for row in sorted(rows, key=ranking):
                 price = f"{row[7]:+.0f}" if row[7] is not None else "Unavailable"
                 edge = f"{row[8]:+.2f}" if row[8] is not None else "—"
@@ -786,14 +916,17 @@ def main():
         raise SystemExit(f"Could not load bankroll.json: {error}") from None
     now = datetime.now(ET)
     day = now.date().isoformat()
-    legs, missing, cbb_watchlist = [], [], []
+    legs, missing, cbb_watchlist, soccer_parlay = [], [], [], []
     cbb_unavailable = set()
     SOURCE_READS.clear()
-    for sport, loader in (("NFL", nfl), ("CFB", cfb), ("NBA", nba), ("CBB", cbb), ("NHL", nhl)):
+    for sport, loader in (("NFL", nfl), ("CFB", cfb), ("NBA", nba), ("CBB", cbb), ("NHL", nhl), ("Soccer", soccer)):
         try:
             loaded = loader(day, excluded_games=cbb_unavailable) if sport == "CBB" else loader(day)
             if sport == "CBB":
                 picks, cbb_watchlist = loaded
+                legs.extend(picks)
+            elif sport == "Soccer":
+                picks, soccer_parlay = loaded
                 legs.extend(picks)
             else:
                 legs.extend(loaded)
@@ -802,14 +935,26 @@ def main():
             detail = str(error) if isinstance(error, ValueError) and str(error).startswith("GitHub API ") else type(error).__name__
             print(f"{sport} source unavailable ({detail}).")
             missing.append(sport)
-    if len(missing) == 5:
+    prop_tickets = {}
+    for sport in ("NBA", "NHL", "NFL"):
+        try:
+            source = prop_parlay.fetch(sport, "results/README.md")
+            record_source_read(f"{sport} props", "results/README.md")
+            data = prop_parlay.fetch(sport, "data/daily_props_log.csv")
+            record_source_read(f"{sport} props", "data/daily_props_log.csv")
+            prop_tickets[sport] = prop_parlay.select(sport, source, data, now)
+        except (HTTPError, OSError, ValueError, KeyError, IndexError, TypeError, csv.Error) as error:
+            print(f"{sport} props source unavailable ({type(error).__name__}).")
+            missing.append(f"{sport} props")
+    if all(sport in missing for sport in ("NFL", "CFB", "NBA", "CBB", "NHL", "Soccer")):
         raise SystemExit("No current source was readable. Check secret access and source publications.")
     output = Path("results/README.md")
     output.parent.mkdir(exist_ok=True)
     previous_report = output.read_text(encoding="utf-8") if output.exists() else ""
     now = datetime.now(ET)
     text = report(now, legs, missing, bankroll, previous_report, cbb_watchlist,
-                  SOURCE_READS, cbb_unavailable=cbb_unavailable)
+                  SOURCE_READS, cbb_unavailable=cbb_unavailable, soccer_parlay=soccer_parlay,
+                  prop_tickets=prop_tickets)
     purge_cached_files(now, cbb_unavailable)
     output.write_text(text, encoding="utf-8")
 

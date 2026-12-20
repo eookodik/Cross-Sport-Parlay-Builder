@@ -2,7 +2,7 @@ name: Daily cross-sport parlay
 
 on:
   schedule:
-    - cron: '15 15-23,0-1 * * *'
+    - cron: '15 12-23,0-4 * * *'
     - cron: '25 18 * * *'
     - cron: '30 22 * * *'
     - cron: '45 23 * * *'
@@ -56,7 +56,7 @@ jobs:
               os.environ["GH_TOKEN"],
           )["workflow_runs"]
           last_build = timestamp(workflow[0]["run_started_at"]) if workflow else None
-          sources = ("NBA", "NFL", "CFB", "CBB", "NHL")
+          sources = ("NBA", "NFL", "CFB", "CBB", "NHL", "Soccer")
           newest = None
           for sport in sources:
               path = "data/daily_market_log.csv" if sport == "CFB" else "results/README.md"
@@ -70,7 +70,8 @@ jobs:
               committed = timestamp(commits[0]["commit"]["committer"]["date"])
               newest = max(newest, committed) if newest else committed
 
-          changed = last_build is None or newest > last_build
+          # Rebuild even without an upstream commit so started picks leave the slate.
+          changed = True
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"changed={str(changed).lower()}\n")
           print(f"Last successful build: {last_build}; newest upstream source commit: {newest}")

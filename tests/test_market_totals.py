@@ -124,7 +124,7 @@ class MarketTotalTest(unittest.TestCase):
         bankroll = {"total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
                     "first_goal": 1000, "stretch_goal": 1500}
         text = report(datetime(2026, 12, 14, 17, tzinfo=ET), picks, [], bankroll)
-        wave = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        wave = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         self.assertIn("Clippers @ Hornets", wave)
         self.assertIn(r"-140\* (Verify FanDuel >= -170)", wave)
         self.assertIn("Cavaliers @ Magic", wave)
@@ -164,7 +164,7 @@ class MarketTotalTest(unittest.TestCase):
         bankroll = {"total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
                     "first_goal": 1000, "stretch_goal": 1500}
         text = report(datetime(2026, 12, 14, 17, tzinfo=ET), [picks[1], picks[3]], [], bankroll)
-        wave = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        wave = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         self.assertIn("| #1 | 08:00 PM | CBB | Troy vs B |", wave)
         self.assertIn(r"| TOP PRIORITY | 68.0%\* | +3.77 pts | -140\* (Verify FanDuel >= -170) | $25.00 |", wave)
 
@@ -372,7 +372,7 @@ class MarketTotalTest(unittest.TestCase):
         self.assertIn("| 08:00 PM | Cap vs A | Over 140 | 144.01 | +4.01 pts | $0.00 (Watchlist Only)", section)
         self.assertIn("| 08:00 PM | Floor vs M | Over 140 | 144.50 | +4.5 pts | $0.00 (Watchlist Only)", section)
         self.assertIn("| 09:00 PM | Middle vs D | Over 140 | 144.30 | +4.301 pts | $0.00 (Watchlist Only)", section)
-        wave = other_sections.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        wave = other_sections.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         self.assertLess(wave.index("Boundary vs C"), wave.index("Limit vs B"))
         self.assertRegex(wave, r"Limit vs B \|.*STRONG LEAN.*\$15\.00")
         ticket_text = report(datetime(2026, 12, 14, 17, tzinfo=ET),

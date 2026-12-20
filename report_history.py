@@ -34,11 +34,18 @@ def parse_report(text, published):
     if day < BASELINE or published.astimezone(ET).date().isoformat() != day:
         return None
     missing_match = re.search(r"\*\*INCOMPLETE BOARD\*\* · Missing current source data for ([^.]+)\.", text)
-    missing = tuple(re.findall(r"\b(?:CBB|NBA|NHL|NFL|CFB)\b", missing_match[1])) if missing_match else ()
-    wave1 = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
-    wave2 = text.split("## Wave 2", 1)[1].split("## Straight Bets", 1)[0]
+    scoring_sports = {"CBB", "NBA", "NHL", "NFL", "CFB"}
+    missing = tuple(part.strip() for part in missing_match[1].split(",")
+                    if part.strip() in scoring_sports) if missing_match else ()
+    headings = list(re.finditer(r"^## (Wave [123](?:\b[^\n]*)?|Before Wave 1[^\n]*)$", text, re.M))
+    waves = [heading.group(1).split(" ", 2)[1] for heading in headings
+             if heading.group(1).startswith("Wave ")]
+    if waves not in (["1", "2"], ["1", "2", "3"]):
+        raise ValueError("Report must contain ordered Wave 1 and Wave 2, with optional Wave 3")
     active, allocated = [], {}
-    for section in (wave1, wave2):
+    for heading in headings:
+        end = re.search(r"^## ", text[heading.end():], re.M)
+        section = text[heading.end():heading.end() + end.start()] if end else text[heading.end():]
         for line in section.splitlines():
             if not re.match(r"^\|\s*#\d+\s*\|", line):
                 continue

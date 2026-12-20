@@ -6,6 +6,25 @@ from build_parlay import ET, leg, nhl, ranking, report, straight_stakes
 
 
 class NHLPlayStakesTest(unittest.TestCase):
+    def test_qualifying_over_55_is_promoted_and_funded_at_25(self):
+        data = (
+            "date,market,away,home,start_et,line,over_tier,under_tier,"
+            "over_three_way_win_probability,under_three_way_win_probability,over_american,under_american,"
+            "over_model_gap_pp,under_model_gap_pp\n"
+            "2026-12-14,fanduel_main,A,B,2026-12-14T21:00:00-05:00,5.5,"
+            "PLAY,PLAY,0.6,0.4,-110,-110,3.0,1.0\n"
+        ).encode()
+        with patch("build_parlay.contents", side_effect=[
+                [{"name": "2026-12-14-1.csv", "path": "archive/slate.csv"}], data]):
+            picks = nhl("2026-12-14")
+        self.assertEqual([(row[3], row[5]) for row in picks], [("Over", "TOP PRIORITY"), ("Under", "PLAY")])
+        state = {}
+        bankroll = {"total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
+                    "first_goal": 1000, "stretch_goal": 1500}
+        report(datetime(2026, 12, 14, 17, tzinfo=ET), [picks[0]], [], bankroll, snapshot=state)
+        self.assertEqual(state["allocated"][id(picks[0])], 25)
+        self.assertNotIn(picks[1], state["active"])
+
     def test_nhl_and_nba_play_stakes(self):
         start = datetime(2026, 12, 14, 19, 30, tzinfo=ET)
         nhl = leg("NHL", "EDM @ MTL", start, "Under", 6.5, "PLAY", 0.5517, -128)
@@ -20,9 +39,9 @@ class NHLPlayStakesTest(unittest.TestCase):
             "first_goal": 1000, "stretch_goal": 1500,
         }
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), [nhl], [], bankroll)
-        self.assertIn("| NHL | EDM @ MTL | Under 6.5 (main total unavailable) | PLAY | -128 | $15.00 |", rendered)
-        self.assertIn("| NHL | EDM @ MTL | Under 6.5 (main total unavailable) | PLAY | 55.2% | Unavailable | -128 | $15.00 |", rendered)
-        self.assertIn("**Wave 1 initial risk** · $15.00", rendered)
+        self.assertIn("| NHL | EDM @ MTL | Under 6.5 (main total unavailable) | PLAY |", rendered)
+        self.assertIn("Pass (NHL Under: paper only)", rendered)
+        self.assertIn("**Initial pre-9 PM risk** · $0.00", rendered)
 
     def test_nhl_top_play_and_literal_top_priority_rank_before_play(self):
         csv_data = (
@@ -52,7 +71,7 @@ class NHLPlayStakesTest(unittest.TestCase):
         }
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET),
                           [picks[0], picks[2], nba], [], bankroll)
-        wave1 = rendered.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        wave1 = rendered.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         self.assertIn("| NHL | A @ B | Over 6.5 (Main) | TOP PLAY | 60.0% | +3.797 pp | -110 | $25.00 |", wave1)
         self.assertLess(wave1.index("A @ B"), wave1.index("X @ Y"))
         ticket = rendered.split("## Ticket 1", 1)[1]
@@ -76,7 +95,7 @@ class NHLPlayStakesTest(unittest.TestCase):
             "first_goal": 1000, "stretch_goal": 1500,
         }
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), [picks[0]], [], bankroll)
-        wave = rendered.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        wave = rendered.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         self.assertIn("+16.666666666666664 pp", wave)
 
     def test_top_play_respects_wave1_cap_at_25_dollars(self):
@@ -88,7 +107,7 @@ class NHLPlayStakesTest(unittest.TestCase):
             "first_goal": 1000, "stretch_goal": 1500,
         }
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), picks, [], bankroll)
-        self.assertIn("**Wave 1 initial risk** · $100.00", rendered)
+        self.assertIn("**Initial pre-9 PM risk** · $100.00", rendered)
         self.assertIn("Team4 @ B", rendered.split("## Early Slate Cap Overflow ($0)", 1)[1])
 
 

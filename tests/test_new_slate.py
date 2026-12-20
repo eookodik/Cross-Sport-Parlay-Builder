@@ -1,0 +1,85 @@
+import unittest
+import csv
+import io
+from datetime import datetime
+from unittest.mock import patch
+
+from build_parlay import ET, leg, report, soccer
+from prop_parlay import select
+
+
+SOCCER = """# Soccer Sharp Overs Slate — 2026-12-20 06:45 AM ET
+## Qualifying Half-Goal Plays
+| Rank | Time (ET) | League | Matchup | Market O2.5 | Market O3.5 | Proj xG | Clearance Call | Edge | Decision |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Sun 11:30 AM ET | EPL | A @ B | FanDuel -225 | FanDuel +114 | 3.21 | CLEARS 2.5 (STRONG LEAN) | -2.0% | STRONG LEAN |
+| 2 | Mon 03:00 PM ET | EPL | C @ D | FanDuel -196 | FanDuel +130 | 3.1 | CLEARS 2.5 (STRONG LEAN) | -1.7% | STRONG LEAN |
+## Parlays
+### Pure Over 2.5 Slate Parlay — Total Legs: **3**
+| Leg # | Time (ET) | League | Matchup | Pick | Market Price | Proj xG |
+|---|---|---|---|---|---|---|
+| 1 | Sun 11:30 AM ET | EPL | A @ B | Over 2.5 | FanDuel -225 | 3.21 |
+| 2 | Sun 02:45 PM ET | EPL | E @ F | Over 2.5 | FanDuel -360 | 3.21 |
+| 3 | Mon 03:00 PM ET | EPL | C @ D | Over 2.5 | FanDuel -185 | 3.21 |
+"""
+
+
+class NewSlateTests(unittest.TestCase):
+    def setUp(self):
+        self.bankroll = dict(total_account=540, safe_reserve=340, challenge_balance=200,
+                             first_goal=1000, stretch_goal=1500)
+
+    def test_soccer_ingests_today_and_full_ranked_ticket(self):
+        with patch("build_parlay.contents", return_value=SOCCER.encode()):
+            plays, ticket = soccer("2026-12-20")
+        self.assertEqual([row[1] for row in plays], ["A @ B"])
+        self.assertEqual(len(ticket), 3)
+        self.assertEqual(ticket[-1][2].date().isoformat(), "2026-12-21")
+        with patch("build_parlay.contents", return_value=SOCCER.replace("-360", "-361").encode()):
+            with self.assertRaises(ValueError):
+                soccer("2026-12-20")
+
+    def test_waves_and_nhl_unders(self):
+        now = datetime(2026, 12, 20, 8, tzinfo=ET)
+        picks = [
+            leg("NBA", "First", datetime(2026, 12, 20, 13, 59, tzinfo=ET), "Over", 210, "PLAY", .7, -110),
+            leg("NBA", "Second", datetime(2026, 12, 20, 14, tzinfo=ET), "Over", 210, "PLAY", .7, -110),
+            leg("NBA", "Third", datetime(2026, 12, 20, 18, tzinfo=ET), "Over", 210, "PLAY", .7, -110),
+            leg("NHL", "Excluded", datetime(2026, 12, 20, 19, tzinfo=ET), "Under", 5.5, "PLAY", .7, -110),
+        ]
+        snapshot = {}
+        text = report(now, picks, [], self.bankroll, snapshot=snapshot)
+        wave1, remainder = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)
+        wave2, wave3 = remainder.split("## Wave 3", 1)
+        self.assertIn("First", wave1)
+        self.assertIn("Second", wave2)
+        self.assertIn("Third", wave3)
+        self.assertNotIn(picks[-1], snapshot["active"])
+        self.assertIn("Pass (NHL Under: paper only)", text)
+
+    def test_props_exclude_100_yard_milestones_and_low_snap_players(self):
+        names = ["One", "Two", "Three", "Milestone", "Backup"]
+        rows = []
+        report = ["# NFL Player Props", "", "Updated: 2026-12-20 08:00 AM EST", "",
+                  "## Top Individual Player Prop Plays", "",
+                  "Kickoff | Player | Prop | Odds | Projection | Edge | Def. rank | Tier",
+                  "--- | --- | --- | --- | --- | --- | --- | ---"]
+        for name in names:
+            line = 99.5 if name == "Milestone" else 49.5
+            snap = .3 if name == "Backup" else .85
+            report.append(f"Sun Dec 20 01:00 PM ET | {name} (SEA) | Over {line} receiving yards | "
+                          "-120 | 80 | +50% | 5 | TOP PRIORITY")
+            rows.append(dict(kickoff="2026-12-20T18:00:00Z", player=name, market="player_reception_yds_alternate",
+                             line=line, odds=-120, projection=80 if line < 99 else 140, snap_share=snap,
+                             tier="TOP PRIORITY", stat="receiving_yards", edge_pct=50,
+                             team="SEA", opponent="PHI"))
+        output = io.StringIO()
+        writer = csv.DictWriter(output, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+        ticket = select("NFL", "\n".join(report), output.getvalue(), datetime(2026, 12, 20, 8, tzinfo=ET))
+        self.assertEqual({row["player"] for row in ticket}, {"One", "Two", "Three"})
+
+
+if __name__ == "__main__":
+    unittest.main()

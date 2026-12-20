@@ -167,6 +167,36 @@ class TrackingTest(unittest.TestCase):
         self.assertEqual((day, missing), ("2026-12-16", ("NBA", "NHL")))
         self.assertEqual(snapshot["active"][0][7], None)
 
+    def test_reconstructs_three_waves_without_reference_or_paper_rows(self):
+        now = datetime(2026, 12, 16, 8, tzinfo=ET)
+        early = leg("CBB", "A vs B", now + timedelta(hours=3), "Over", 140, "PLAY", .7, -110)
+        afternoon = leg("NBA", "C @ D", now + timedelta(hours=7), "Over", 210, "PLAY", .7, -110)
+        evening = leg("NHL", "E @ F", now + timedelta(hours=11), "Over", 5.5, "TOP PRIORITY", .7, -110)
+        paper = leg("Soccer", "G @ H", now + timedelta(hours=3), "Over", 2.5, "STRONG LEAN", None, -225)
+        text = report(now, [early, afternoon, evening, paper], [], self.bankroll)
+        text = text.replace("## Straight Bets & Exact Stake Sizing",
+                            "## Other reference\n| #99 | 10:00 AM | NBA | Bad @ Row | Over 200 | PLAY | 70% | -110 | $15 |\n"
+                            "## Straight Bets & Exact Stake Sizing")
+        _, snapshot, missing = parse_report(text, now)
+        self.assertEqual(missing, ())
+        self.assertEqual([row[1] for row in snapshot["active"]], ["A vs B", "C @ D", "E @ F"])
+        self.assertEqual([snapshot["allocated"][id(row)] for row in snapshot["active"]], [15, 15, 25])
+        reconstructed = reconstruct([(now, text)])
+        self.assertEqual({row["matchup"] for row in reconstructed if row["kind"] == "straight"},
+                         {"A vs B", "C @ D", "E @ F"})
+
+    def test_props_source_failure_is_not_a_scoring_model_failure(self):
+        text = ("**Report date** · 2026-12-16\n"
+                "**INCOMPLETE BOARD** · Missing current source data for NBA props, Soccer.\n"
+                "## Wave 1\n## Wave 2\n## Wave 3\n## Straight Bets\n")
+        _, _, missing = parse_report(text, self.now)
+        self.assertEqual(missing, ())
+
+    def test_malformed_wave_sequence_is_rejected(self):
+        text = "**Report date** · 2026-12-16\n## Wave 1\n## Wave 3\n"
+        with self.assertRaisesRegex(ValueError, "ordered Wave"):
+            parse_report(text, self.now)
+
     def test_cfb_report_reconstruction_and_missing_source(self):
         cfb = leg("CFB", "A @ B", self.now + timedelta(hours=2), "Over", 47,
                   "TOP PRIORITY", None, None, 5, 50)

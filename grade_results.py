@@ -1,4 +1,4 @@
-"""Grade saved recommendations against ESPN final scores and publish performance."""
+"""Grade reconstructed legacy and three-wave recommendations against ESPN final scores."""
 import csv
 import io
 import json
