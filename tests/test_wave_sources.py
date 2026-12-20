@@ -47,3 +47,8 @@ class WaveSources(unittest.TestCase):
                          for name, score in [("Atalanta", 2), ("Napoli", 1)]],
             status=dict(type=dict(completed=True, name="STATUS_FULL_TIME")))])
         self.assertEqual(match_final(entry, [event], entry["date"])[0], "WIN")
+
+    def test_props_do_not_flag_totals(self):
+        text = b.report(datetime(2026, 12, 20, 10, tzinfo=b.ET), [], ["NHL props", "NBA props"], b.load_bankroll())
+        self.assertNotIn("INCOMPLETE BOARD", text)
+        self.assertEqual(text.count("Player prop data pending"), 2)
