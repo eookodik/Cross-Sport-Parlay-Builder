@@ -52,22 +52,25 @@ def cbb_matches(matchup, unavailable):
 
 def purge_unavailable(rows, now, unavailable):
     """Drop unstarted, unsettled CBB recommendations and tickets containing them."""
+    def ineligible(leg):
+        line = leg.get("line")
+        return (leg.get("sport") == "CBB"
+                and (line not in (None, "") and float(line) < 146.5
+                     or bool(unavailable) and cbb_matches(leg["matchup"], unavailable)))
+
     def invalid(row):
         if row.get("date") != now.date().isoformat() or row.get("result"):
             return False
         if datetime.fromisoformat(row["start_et"]) <= now:
             return False
         if row.get("kind") == "parlay":
-            return any(leg["sport"] == "CBB" and cbb_matches(leg["matchup"], unavailable)
-                       for leg in json.loads(row["legs"]))
-        return row.get("sport") == "CBB" and cbb_matches(row["matchup"], unavailable)
+            return any(ineligible(leg) for leg in json.loads(row["legs"]))
+        return ineligible(row)
 
     return [row for row in rows if not invalid(row)]
 
 
 def purge_cached_files(now, unavailable, log_path=LOG, upstream_path=UPSTREAM_LOG):
-    if not unavailable:
-        return
     if log_path.exists():
         rows = load_log(log_path)
         filtered = purge_unavailable(rows, now, unavailable)

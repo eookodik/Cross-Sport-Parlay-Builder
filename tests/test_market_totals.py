@@ -150,13 +150,13 @@ class MarketTotalTest(unittest.TestCase):
     def test_cbb_top_priority_edge_bounds_require_qualifying_over(self):
         source = (
             "date,start,team_a,team_b,side,line,main_total,decision,edge,prob,price\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Lower,A,OVER,140,143,STRONG LEAN,3.5,,\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Troy,B,OVER,140,143,STRONG LEAN,3.77,,\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Upper,C,OVER,140,143,STRONG LEAN,4,,\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Below,D,OVER,140,143,STRONG LEAN,3.499,,\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Lean,E,OVER,140,143,LEAN,3.77,,\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Under,F,UNDER,140,143,STRONG LEAN,3.77,,\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Pass,G,OVER,140,143,PASS,3.77,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Lower,A,OVER,150,153,STRONG LEAN,3.5,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Troy,B,OVER,150,153,STRONG LEAN,3.77,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Upper,C,OVER,150,153,STRONG LEAN,4,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Below,D,OVER,150,153,STRONG LEAN,3.499,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Lean,E,OVER,150,153,LEAN,3.77,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Under,F,UNDER,150,153,STRONG LEAN,3.77,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Pass,G,OVER,150,153,PASS,3.77,,\n"
         ).encode()
         with patch("build_parlay.contents", side_effect=[b"[today](2026-12-14/123/README.md)", source]):
             picks, _ = cbb("2026-12-14")
@@ -244,11 +244,11 @@ class MarketTotalTest(unittest.TestCase):
     def test_cbb_loads_today_v16_and_filters_lean_edge(self):
         source = (
             "date,start,team_a,team_b,side,line,main_total,decision,edge,prob,price\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,A,B,OVER,140,143,TOP PRIORITY,4,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,A,B,OVER,150,153,TOP PRIORITY,4,,\n"
             "2026-12-14,2026-12-14T20:00:00-05:00,C,D,UNDER,150,147,LEAN,2.5,,-145\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,E,F,OVER,140,143,LEAN,2.49,,\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,G,H,OVER,140,143,PASS,5,,\n"
-            "2026-12-13,2026-12-13T20:00:00-05:00,I,J,OVER,140,143,PLAY,5,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,E,F,OVER,150,153,LEAN,2.49,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,G,H,OVER,150,153,PASS,5,,\n"
+            "2026-12-13,2026-12-13T20:00:00-05:00,I,J,OVER,150,153,PLAY,5,,\n"
         ).encode()
         with patch("build_parlay.contents", side_effect=[
                 b"[today](2026-12-14/123/README.md)", source]) as get:
@@ -270,17 +270,17 @@ class MarketTotalTest(unittest.TestCase):
         ).encode()
         source = (
             "date,start,team_a,team_b,side,line,main_total,total,spread,decision,edge,prob,price,alt_offered,decision_reason\n"
-            "2026-12-14,2026-12-14T14:30:00-05:00,Report Home,Report Away,OVER,140,143,144,5,PLAY,4,.9,-110,yes,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,Reason Home,Reason Away,OVER,140,143,144,5,PLAY,4,.9,-110,yes,\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Watch Home,Watch Away,OVER,140,143,144.2,5,LEAN,4.2,.9,-110,yes,\n"
-            "2026-12-14,2026-12-14T19:00:00-05:00,Passed Home,Passed Away,OVER,140,143,144,5,PLAY,4,.9,-110,yes,\n"
-            "2026-12-14,2026-12-14T15:00:00-05:00,Csv No,C,OVER,140,143,144,5,PLAY,4,.9,-110, No ,\n"
-            "2026-12-14,2026-12-14T21:30:00-05:00,Csv Reason,D,OVER,140,143,144,5,PLAY,4,.9,-110,yes,NO_ALT_LINE\n"
-            "2026-12-14,2026-12-14T19:00:00-05:00,Duplicate,E,OVER,140,143,144,5,PLAY,4,.9,-110,yes,\n"
-            "2026-12-14,2026-12-14T19:00:00-05:00,Duplicate,E,OVER,140,143,144,5,PASS,4,.9,-110,no,\n"
-            "2026-12-14,2026-12-14T19:00:00-05:00,Available,F,OVER,140,143,144,5,PLAY,4,.7,-110,yes,\n"
-            "2026-12-14,2026-12-14T22:00:00-05:00,Unknown,G,OVER,140,143,144,5,PLAY,4,.7,-110,,\n"
-            "2026-12-13,2026-12-13T19:00:00-05:00,Available,F,OVER,140,143,144,5,PASS,4,.7,-110,no,\n"
+            "2026-12-14,2026-12-14T14:30:00-05:00,Report Home,Report Away,OVER,150,153,154,5,PLAY,4,.9,-110,yes,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,Reason Home,Reason Away,OVER,150,153,154,5,PLAY,4,.9,-110,yes,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Watch Home,Watch Away,OVER,150,153,154.2,5,LEAN,4.2,.9,-110,yes,\n"
+            "2026-12-14,2026-12-14T19:00:00-05:00,Passed Home,Passed Away,OVER,150,153,154,5,PLAY,4,.9,-110,yes,\n"
+            "2026-12-14,2026-12-14T15:00:00-05:00,Csv No,C,OVER,150,153,154,5,PLAY,4,.9,-110, No ,\n"
+            "2026-12-14,2026-12-14T21:30:00-05:00,Csv Reason,D,OVER,150,153,154,5,PLAY,4,.9,-110,yes,NO_ALT_LINE\n"
+            "2026-12-14,2026-12-14T19:00:00-05:00,Duplicate,E,OVER,150,153,154,5,PLAY,4,.9,-110,yes,\n"
+            "2026-12-14,2026-12-14T19:00:00-05:00,Duplicate,E,OVER,150,153,154,5,PASS,4,.9,-110,no,\n"
+            "2026-12-14,2026-12-14T19:00:00-05:00,Available,F,OVER,150,153,154,5,PLAY,4,.7,-110,yes,\n"
+            "2026-12-14,2026-12-14T22:00:00-05:00,Unknown,G,OVER,150,153,154,5,PLAY,4,.7,-110,,\n"
+            "2026-12-13,2026-12-13T19:00:00-05:00,Available,F,OVER,150,153,154,5,PASS,4,.7,-110,no,\n"
         ).encode()
         with patch("build_parlay.contents", side_effect=[readme, source]):
             picks, watchlist = cbb("2026-12-14")
@@ -344,7 +344,7 @@ class MarketTotalTest(unittest.TestCase):
                     source = (
                         "date,start,team_a,team_b,side,line,main_total,decision,edge,alt_offered\n"
                         + "".join(
-                            f"2026-12-14,2026-12-14T{hour}:00:00-05:00,{a},{b},OVER,140,143,PLAY,4,yes\n"
+                            f"2026-12-14,2026-12-14T{hour}:00:00-05:00,{a},{b},OVER,150,153,PLAY,4,yes\n"
                             for a, b in names + [("Furman Paladins", "Samford Bulldogs")]
                         )
                     ).encode()
@@ -355,7 +355,7 @@ class MarketTotalTest(unittest.TestCase):
                     self.assertEqual(watchlist, [])
                     cached = [
                         leg("CBB", f"{a} vs {b}", datetime(2026, 12, 14, hour, tzinfo=ET),
-                            "Over", 140, "PLAY", .7, -110)
+                            "Over", 150, "PLAY", .7, -110)
                         for a, b in names
                     ]
                     nba_pick = leg("NBA", "Other @ Game", cached[0][2], "Over", 210, "PLAY", .7, -110)
@@ -388,20 +388,20 @@ class MarketTotalTest(unittest.TestCase):
     def test_cbb_watchlist_requires_cap_and_does_not_enter_bets(self):
         source = (
             "date,start,team_a,team_b,side,line,main_total,total,spread,decision,edge,prob,price\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Cap,A,OVER,140,143,144.01,5,LEAN,4.01,,\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Limit,B,OVER,140,143,145,-11.9,LEAN,5.0,,\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Floor,M,OVER,140,143,144.5,5,LEAN,4.5,,\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Promote,N,OVER,140,143,144.501,5,LEAN,4.501,,\n"
-            "2026-12-14,2026-12-14T20:00:00-05:00,Boundary,C,OVER,140,143,144,5,STRONG LEAN,4,,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,Exact,L,OVER,140,143,144,5,LEAN,4,,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,Middle,D,OVER,140,143,144.301,5,LEAN,4.301,,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,Above,J,OVER,140,143,145.001,5,LEAN,5.001,,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,Spread,E,OVER,140,143,144.2,12,LEAN,4.2,,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,NegSpread,K,OVER,140,143,144.9,-12,LEAN,4.9,,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,Under,F,UNDER,140,143,135.8,5,LEAN,4.2,,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,NotBuy,G,OVER,140,142,144.2,5,LEAN,4.2,,\n"
-            "2026-12-14,2026-12-14T21:00:00-05:00,Mismatch,H,OVER,140,143,144.1,5,LEAN,4.2,,\n"
-            "2026-12-13,2026-12-13T21:00:00-05:00,Old,I,OVER,140,143,144.2,5,LEAN,4.2,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Cap,A,OVER,150,153,154.01,5,LEAN,4.01,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Limit,B,OVER,150,153,155,-11.9,LEAN,5.0,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Floor,M,OVER,150,153,154.5,5,LEAN,4.5,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Promote,N,OVER,150,153,154.501,5,LEAN,4.501,,\n"
+            "2026-12-14,2026-12-14T20:00:00-05:00,Boundary,C,OVER,150,153,154,5,STRONG LEAN,4,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,Exact,L,OVER,150,153,154,5,LEAN,4,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,Middle,D,OVER,150,153,154.301,5,LEAN,4.301,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,Above,J,OVER,150,153,155.001,5,LEAN,5.001,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,Spread,E,OVER,150,153,154.2,12,LEAN,4.2,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,NegSpread,K,OVER,150,153,154.9,-12,LEAN,4.9,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,Under,F,UNDER,150,153,145.8,5,LEAN,4.2,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,NotBuy,G,OVER,150,152,154.2,5,LEAN,4.2,,\n"
+            "2026-12-14,2026-12-14T21:00:00-05:00,Mismatch,H,OVER,150,153,154.1,5,LEAN,4.2,,\n"
+            "2026-12-13,2026-12-13T21:00:00-05:00,Old,I,OVER,150,153,154.2,5,LEAN,4.2,,\n"
         ).encode()
         with patch("build_parlay.contents", side_effect=[b"[today](2026-12-14/123/README.md)", source]):
             picks, watchlist = cbb("2026-12-14")
@@ -422,9 +422,9 @@ class MarketTotalTest(unittest.TestCase):
         self.assertNotIn("Cap vs A", other_sections)
         self.assertNotIn("Floor vs M", other_sections)
         self.assertNotIn("Middle vs D", other_sections)
-        self.assertIn("| 08:00 PM | Cap vs A | Over 140 | 144.01 | +4.01 pts | $0.00 (Watchlist Only)", section)
-        self.assertIn("| 08:00 PM | Floor vs M | Over 140 | 144.50 | +4.5 pts | $0.00 (Watchlist Only)", section)
-        self.assertIn("| 09:00 PM | Middle vs D | Over 140 | 144.30 | +4.301 pts | $0.00 (Watchlist Only)", section)
+        self.assertIn("| 08:00 PM | Cap vs A | Over 150 | 154.01 | +4.01 pts | $0.00 (Watchlist Only)", section)
+        self.assertIn("| 08:00 PM | Floor vs M | Over 150 | 154.50 | +4.5 pts | $0.00 (Watchlist Only)", section)
+        self.assertIn("| 09:00 PM | Middle vs D | Over 150 | 154.30 | +4.301 pts | $0.00 (Watchlist Only)", section)
         wave = other_sections.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         self.assertLess(wave.index("Boundary vs C"), wave.index("Limit vs B"))
         self.assertRegex(wave, r"Limit vs B \|.*STRONG LEAN.*\$25\.00")

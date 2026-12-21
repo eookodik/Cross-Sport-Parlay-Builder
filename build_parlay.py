@@ -411,7 +411,10 @@ def matchup_key(sport, matchup):
 def cbb_unavailable_in_report(readme):
     unavailable = set()
     headers = []
+    paper_section = False
     for line in readme.splitlines():
+        if line.startswith("## "):
+            paper_section = bool(re.search(r"paper[\s_-]*(?:track[\s_-]*)?only", line, re.I))
         if not line.strip().startswith("|"):
             headers = []
             continue
@@ -422,8 +425,14 @@ def cbb_unavailable_in_report(readme):
             continue
         if not headers or len(cells) != len(headers):
             continue
+        if all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
+            continue
         fields = dict(zip(headers, cells))
-        if (fields.get("alt offered", "").strip().casefold() == "no"
+        line_value = fields.get("buy-down line", fields.get("buy-down over", ""))
+        buy_down = numeric(line_value) if re.fullmatch(r"\d+(?:\.\d+)?", line_value) else None
+        if (paper_section or buy_down is not None and buy_down < 146.5
+                or any(re.search(r"paper[\s_-]*(?:track[\s_-]*)?only", cell, re.I) for cell in cells)
+                or fields.get("alt offered", "").strip().casefold() == "no"
                 or re.match(r"PASS(?:\b|_)", fields.get("decision", "").strip(), re.I)
                 or any(re.search(r"\bNO_ALT_LINE\b", cell, re.I) for cell in cells)):
             try:
@@ -446,7 +455,12 @@ def cbb(day, *, excluded_games=None):
     for row in data:
         if row["date"] != day:
             continue
-        if (any((row.get(field) or "").strip().casefold() == "no"
+        buy_downs = [numeric(row.get(field)) for field in ("buydown_total", "line")]
+        if (any(value is not None and value < 146.5 for value in buy_downs)
+                or (row.get("paper_track_only") or "").strip().casefold() in {"true", "yes", "1"}
+                or any(re.search(r"paper[\s_-]*(?:track[\s_-]*)?only", value, re.I)
+                       for value in row.values() if isinstance(value, str))
+                or any((row.get(field) or "").strip().casefold() == "no"
                 for field in ("alt_offered", "alternate_available"))
                 or any(re.match(r"PASS(?:\b|_)", (row.get(field) or "").strip(), re.I)
                        for field in ("priority", "grade", "rating", "decision"))
@@ -786,8 +800,9 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
         return (sport == "CBB" and bool(cbb_unavailable)
                 and cbb_matches(matchup, cbb_unavailable))
 
-    legs = [row for row in legs if not excluded(row[0], row[1])]
-    cbb_watchlist = [row for row in cbb_watchlist if not excluded("CBB", row[1])]
+    legs = [row for row in legs if not excluded(row[0], row[1])
+            and not (row[0] == "CBB" and (row[4] is None or row[4] < 146.5))]
+    cbb_watchlist = [row for row in cbb_watchlist if not excluded("CBB", row[1]) and row[2] >= 146.5]
     candidates = [row for row in legs if row[2] > now and
                   (row[5] in TIERS or (row[5] == "LEAN" and
                    (row[0] == "NFL" or (row[0] == "CBB" and row[8] is not None and row[8] >= 2.5))))
@@ -810,7 +825,8 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     stakes = straight_stakes(active)
     cross = [row for row in active if row[0] != "Soccer"]
     primary_candidates = sorted(
-        (row for row in cross if row[5] in {"TOP PRIORITY", "TOP PLAY", "STRONG LEAN"}),
+        (row for row in cross if row[5] in {"TOP PRIORITY", "TOP PLAY", "STRONG LEAN"}
+         or (row[0] == "NHL" and row[3] == "Over" and row[4] == 5.5 and row[5] == "PLAY")),
         key=lambda row: row[2],
     )
     core = primary_candidates if parlay_stake(primary_candidates) else []
@@ -881,7 +897,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
         lines.extend(["**WARNING: suggested risk exceeds the challenge balance; do not treat all stakes as funded.**", ""])
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
                   "Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.",
-                  "CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
+                  "CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
     missing_totals = [name for name in missing if not name.endswith(" props")]
     if missing_totals:
         lines.extend(["**INCOMPLETE BOARD** · Missing current source data for " + ", ".join(missing_totals) + ".", ""])
@@ -894,13 +910,16 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
         if ticket:
             lines.append(f"| {label} | {len(ticket)} | {odds(ticket)} | ${stake:.2f} | {hit_probability(ticket, len(ticket))} |")
     lines.append("")
-    lines.extend([f"## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay ({len(core)} legs)", ""])
+    displayed_core = core or primary_candidates
+    lines.extend([f"## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay ({len(displayed_core)} legs)", ""])
     if core:
         lines.extend([*ticket_table(core), "", f"**Combined Odds** · {odds(core)}",
                       f"**Parlay Stake** · ${core_stake:.2f}", "",
                       f"**All-Legs Hit Probability** · {hit_probability(core, len(core))}", ""])
     else:
-        lines.extend(["Requires at least three qualifying priority/strong-lean legs from two sports.", ""])
+        lines.extend(["Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.", ""])
+        if displayed_core:
+            lines.extend([*ticket_table(displayed_core), ""])
     if card:
         lines.extend([f"## Ticket 2 · Secondary Non-Overlapping LEAN Parlay ({len(card)} legs)", "",
                       *ticket_table(card), "", f"**Combined Odds** · {odds(card)}",

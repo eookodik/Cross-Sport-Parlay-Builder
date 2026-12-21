@@ -59,9 +59,9 @@ class ReportTicketsTest(unittest.TestCase):
         }
         nba = leg("NBA", "Started", datetime(2026, 12, 14, 16, tzinfo=ET),
                   "Over", 210, "STRONG LEAN", .6, -110)
-        cbb = leg("CBB", "Priority", self.start, "Over", 140, "TOP PRIORITY", .7, -110)
+        cbb = leg("CBB", "Priority", self.start, "Over", 150, "TOP PRIORITY", .7, -110)
         text = report(self.now, [nba, cbb, self.nhl1], ["NFL"], self.bankroll,
-                      cbb_watchlist=[(self.start, "Watch", 140, 144.5, 4.5)], source_reads=reads)
+                      cbb_watchlist=[(self.start, "Watch", 150, 154.5, 4.5)], source_reads=reads)
         date_line, audit = text.splitlines()[2:4]
         self.assertIn("Updated", date_line)
         self.assertIn("**Sync Audit**", audit)
@@ -107,7 +107,7 @@ class ReportTicketsTest(unittest.TestCase):
 
     def test_main_removes_cached_cbb_game_even_when_csv_read_fails(self):
         cached = leg("CBB", "Furman Paladins vs Western Carolina Catamounts",
-                     self.start, "Over", 140, "PLAY", .7, -110)
+                     self.start, "Over", 150, "PLAY", .7, -110)
         previous = report(self.now, [cached, self.nhl1], [], self.bankroll)
         readme = (
             b"[today](2026-12-14/123/README.md)\n"
@@ -141,7 +141,7 @@ class ReportTicketsTest(unittest.TestCase):
             leg("NHL", "Second", self.start.replace(hour=20), "Over", 5.5, "TOP PLAY", .6, -110),
             leg("NBA", "Third", self.start.replace(hour=21), "Over", 210, "STRONG LEAN", .6, -110),
         ]
-        lean = leg("CBB", "Fourth", self.start.replace(hour=22), "Over", 140, "LEAN", .6, -110, 3)
+        lean = leg("CBB", "Fourth", self.start.replace(hour=22), "Over", 150, "LEAN", .6, -110, 3)
         other_lean = leg("NFL", "Away @ Home", self.start, "Over", 37, "LEAN", .6, -110, 3)
         duplicate = leg("NFL", "Home vs Away", self.start, "Over", 36, "LEAN", .6, -110, 3)
         primary_game_lean = leg("NFL", "Team vs First", self.start, "Over", 37, "LEAN", .6, -110, 3)
@@ -155,7 +155,7 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("Secondary Non-Overlapping LEAN Parlay (2 legs)", text)
         self.assertNotIn("Combined Ladder Reference", text)
         self.assertNotIn("## Ticket 2", report(self.now, [*primary, lean], [], self.bankroll))
-        same_sport = leg("CBB", "Fifth", self.start, "Over", 140, "LEAN", .6, -110, 3)
+        same_sport = leg("CBB", "Fifth", self.start, "Over", 150, "LEAN", .6, -110, 3)
         snapshot = {}
         report(self.now, [lean, same_sport], [], self.bankroll, snapshot=snapshot)
         self.assertEqual(snapshot["parlays"][1][2], 5)
@@ -163,11 +163,11 @@ class ReportTicketsTest(unittest.TestCase):
     def test_secondary_rejects_reversed_mascot_normalized_primary_matchup(self):
         primary = [
             leg("CBB", "Florida State Seminoles vs Houston Cougars", self.start,
-                "Over", 146, "TOP PRIORITY", .7, -110),
+                "Over", 156, "TOP PRIORITY", .7, -110),
             leg("NBA", "A @ B", self.start, "Over", 210, "TOP PRIORITY", .7, -110),
             leg("NBA", "C @ D", self.start, "Over", 210, "STRONG LEAN", .7, -110),
         ]
-        overlap = leg("CBB", "Houston vs Florida State", self.start, "Over", 145, "LEAN", .6, -110, 3)
+        overlap = leg("CBB", "Houston vs Florida State", self.start, "Over", 155, "LEAN", .6, -110, 3)
         other = leg("NFL", "E @ F", self.start, "Over", 37, "LEAN", .6, -110, 3)
         snapshot = {}
         text = report(self.now, [*primary, overlap, other], [], self.bankroll, snapshot=snapshot)
@@ -177,7 +177,7 @@ class ReportTicketsTest(unittest.TestCase):
     def test_ticket_leg_breakdowns_and_sport_cards(self):
         picks = [
             leg(sport, f"{sport}{index} @ Team{index}", self.start.replace(hour=hour),
-                "Over", 40, tier, .7, -110, 3)
+                "Over", 150 if sport == "CBB" else 40, tier, .7, -110, 3)
             for sport, index, hour, tier in (
                 ("NFL", 1, 21, "TOP PRIORITY"), ("NFL", 2, 19, "STRONG LEAN"),
                 ("NFL", 3, 20, "LEAN"), ("CBB", 1, 21, "TOP PRIORITY"),
@@ -242,7 +242,7 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertNotIn("Straight Bets & Exact Stake Sizing", text)
         self.assertNotIn("Full qualifying board", text)
         for pick in picks:
-            self.assertEqual(text.count(f"| {pick[1]} |"), 1)
+            self.assertEqual(text.split("## Cross-sport tickets", 1)[0].count(f"| {pick[1]} |"), 1)
 
     def test_started_picks_leave_the_slate(self):
         text = report(self.now, [self.nhl1], [], self.bankroll)
@@ -333,12 +333,12 @@ class ReportTicketsTest(unittest.TestCase):
     def test_earlier_starts_break_rating_ties_before_probability_and_edge(self):
         now = datetime(2026, 12, 14, 13, tzinfo=ET)
         early = leg("CBB", "Early", datetime(2026, 12, 14, 14, 30, tzinfo=ET),
-                    "Over", 140, "PLAY", .5, -110)
-        evening = leg("CBB", "Evening", self.start, "Over", 140, "PLAY", .9, -110)
+                    "Over", 150, "PLAY", .5, -110)
+        evening = leg("CBB", "Evening", self.start, "Over", 150, "PLAY", .9, -110)
         late = leg("CBB", "Late", datetime(2026, 12, 14, 21, tzinfo=ET),
-                   "Over", 140, "LEAN", .5, -110, 2.5)
+                   "Over", 150, "LEAN", .5, -110, 2.5)
         later = leg("CBB", "Later", datetime(2026, 12, 14, 22, tzinfo=ET),
-                    "Over", 140, "LEAN", .9, -110, 4)
+                    "Over", 150, "LEAN", .9, -110, 4)
         top = leg("NBA", "Higher Tier", self.start, "Over", 210, "TOP PRIORITY", .5, -110)
         snapshot = {}
         text = report(now, [later, evening, late, early, top], [], self.bankroll, snapshot=snapshot)
@@ -351,7 +351,7 @@ class ReportTicketsTest(unittest.TestCase):
 
     def test_one_sport_cannot_fund_a_cross_sport_parlay(self):
         text = report(self.now, [self.nba1, self.nba2], [], self.bankroll)
-        self.assertIn("Requires at least three qualifying priority/strong-lean legs from two sports.", text)
+        self.assertIn("Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.", text)
         self.assertIn("**Total suggested risk** · $50.00 ($50.00 straights + $0.00 parlays", text)
         self.assertNotIn("**Parlay Stake**", text)
 
@@ -378,7 +378,7 @@ class ReportTicketsTest(unittest.TestCase):
         after = leg("NHL", "Late @ Game", datetime(2026, 12, 14, 22, tzinfo=ET),
                     "Over", 6.5, "STRONG LEAN", .6, -120)
         late_lean = leg("CBB", "Late @ Lean", datetime(2026, 12, 14, 22, tzinfo=ET),
-                        "Over", 140, "LEAN", .6, -110, 3)
+                        "Over", 150, "LEAN", .6, -110, 3)
         text = report(self.now, [after, at_cutoff, *early, late_lean], [], self.bankroll)
         wave1 = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         wave2 = wave1
@@ -388,7 +388,7 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("| 09:00 PM | NBA | At @ Nine", wave2)
         self.assertIn("| TOP PRIORITY | Unavailable | -110 | $45.00 |", wave2)
         self.assertIn("| 10:00 PM | NHL | Late @ Game", wave2)
-        self.assertIn("| 10:00 PM | CBB | Late @ Lean | Over 140 (main total unavailable) | LEAN | +3.0 pts | -110 | $0.00 (LEAN: parlay only)", wave2)
+        self.assertIn("| 10:00 PM | CBB | Late @ Lean | Over 150 (main total unavailable) | LEAN | +3.0 pts | -110 | $0.00 (LEAN: parlay only)", wave2)
 
     def test_juice_cap_and_unpriced_picks_are_not_on_any_ticket(self):
         picks = [
@@ -407,7 +407,7 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("Pass (Price unavailable)", text)
 
     def test_unpriced_cbb_is_conditional_on_card_and_parlay(self):
-        cbb = leg("CBB", "CBB @ Team", self.start, "Over", 140, "LEAN", .6, edge=2.5)
+        cbb = leg("CBB", "CBB @ Team", self.start, "Over", 150, "LEAN", .6, edge=2.5)
         text = report(self.now, [cbb, self.nhl1], [], self.bankroll)
         flag = r"-140\* (Verify FanDuel >= -145)"
         wave = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
@@ -418,22 +418,22 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertNotIn("Pass (Price unavailable)", text)
 
     def test_cbb_known_expensive_price_is_not_replaced_by_estimate(self):
-        cbb = leg("CBB", "Expensive", self.start, "Under", 140, "PLAY", .7, -152)
+        cbb = leg("CBB", "Expensive", self.start, "Under", 150, "PLAY", .7, -152)
         text = report(self.now, [cbb, self.nhl1], [], self.bankroll)
         self.assertNotIn("| CBB | Expensive |", text.split("## Passed selections", 1)[0])
-        self.assertIn("| CBB | Expensive | Under 140 (main total unavailable) | PLAY | — | -152 | Pass (Juice > -145) |", text)
+        self.assertIn("| CBB | Expensive | Under 150 (main total unavailable) | PLAY | — | -152 | Pass (Juice > -145) |", text)
 
     def test_juice_limit_depends_on_sport_direction_and_total(self):
         picks = [
             leg("NBA", "NBA over", self.start, "Over", 217, "PLAY", .7, -165, main_total=220),
-            leg("CBB", "CBB under", self.start, "Under", 143, "PLAY", .7, -170, main_total=140),
-            leg("CBB", "CBB over", self.start, "Over", 137, "PLAY", .7, -146, main_total=140),
+            leg("CBB", "CBB under", self.start, "Under", 153, "PLAY", .7, -170, main_total=150),
+            leg("CBB", "CBB over", self.start, "Over", 147, "PLAY", .7, -146, main_total=150),
             leg("NBA", "Alt too expensive", self.start, "Over", 217, "PLAY", .7, -171, main_total=220),
             leg("NHL", "Main boundary", self.start, "Over", 6, "PLAY", .7, -145, main_total=6),
             leg("NHL", "Main too expensive", self.start, "Over", 6, "PLAY", .7, -146, main_total=6),
             leg("NBA", "NBA main", self.start, "Over", 220, "PLAY", .7, -150, main_total=220),
-            leg("CBB", "Wrong direction", self.start, "Under", 137, "PLAY", .7, -150, main_total=140),
-            leg("CBB", "Different adjustment", self.start, "Over", 138, "PLAY", .7, -150, main_total=140),
+            leg("CBB", "Wrong direction", self.start, "Under", 147, "PLAY", .7, -150, main_total=150),
+            leg("CBB", "Different adjustment", self.start, "Over", 148, "PLAY", .7, -150, main_total=150),
             leg("NFL", "Other sport", self.start, "Over", 37, "PLAY", .7, -150, main_total=40),
         ]
         text = report(self.now, picks, [], self.bankroll)
@@ -466,9 +466,9 @@ class ReportTicketsTest(unittest.TestCase):
 
     def test_cbb_leans_rank_by_edge_below_strong_lean(self):
         picks = [
-            leg("CBB", "Small", self.start, "Over", 140, "LEAN", .9, -110, 2.5),
-            leg("CBB", "Large", self.start, "Over", 140, "LEAN", .5, -110, 4),
-            leg("CBB", "Below", self.start, "Over", 140, "LEAN", .9, -110, 2.49),
+            leg("CBB", "Small", self.start, "Over", 150, "LEAN", .9, -110, 2.5),
+            leg("CBB", "Large", self.start, "Over", 150, "LEAN", .5, -110, 4),
+            leg("CBB", "Below", self.start, "Over", 150, "LEAN", .9, -110, 2.49),
             leg("NBA", "Strong", self.start, "Over", 220, "STRONG LEAN", .5, -110),
         ]
         text = report(self.now, picks, [], self.bankroll)

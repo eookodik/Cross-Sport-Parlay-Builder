@@ -19,7 +19,7 @@ def fetch(sport, path):
 
 
 def individual_rows(text):
-    match = re.search(r"^## Top individual(?: player prop)? plays\s*$", text, re.I | re.M)
+    match = re.search(r"^## Top individual(?: (?:NBA|NHL|NFL))?(?: player prop)? plays\s*$", text, re.I | re.M)
     if not match:
         raise ValueError("Top individual plays section is missing")
     section = re.split(r"^## ", text[match.end():], maxsplit=1, flags=re.M)[0]
@@ -34,6 +34,41 @@ def individual_rows(text):
             raise ValueError("Malformed individual plays table")
         result.append(dict(zip(headers, fields)))
     return result
+
+
+def published_match(pick, row, sport, start, player, market, line, price):
+    from build_parlay import ET, matchup_key, numeric
+
+    if "matchup" not in pick:
+        if sport == "NBA":
+            return (pick["player"] == player and pick["prop"].casefold() == f"{market} over"
+                    and numeric(pick["line"]) == line and numeric(pick["odds"]) == price)
+        return (pick["player"] == player and pick["market"] == market
+                and numeric(pick["over line"]) == line and numeric(pick["fanduel price"]) == price)
+    if (pick["player"].casefold() != f"{player} ({row['team']})".casefold()
+            or matchup_key(sport, pick["matchup"]) != matchup_key(sport, f"{row['team']} vs {row['opponent']}")
+            or numeric(pick["odds"]) != price or pick["tier"] != row.get("tier", row.get("recommendation"))):
+        return False
+    start_text = pick.get("start et", pick.get("tip-off et", ""))
+    try:
+        if sport == "NBA":
+            published_start = datetime.strptime(start_text, "%b %d, %Y · %I:%M %p ET").replace(tzinfo=ET)
+        else:
+            published_start = datetime.strptime(start_text[:-4], "%Y-%m-%d %H:%M").replace(tzinfo=ET)
+            if start_text[-3:] != published_start.strftime("%Z"):
+                return False
+    except ValueError:
+        return False
+    if published_start != start:
+        return False
+    prop = pick["prop"].casefold()
+    if sport == "NBA":
+        return prop == f"{market} over {line:g}"
+    match = re.fullmatch(r"(\d+)\+\s+(points|shots(?: on goal)?)", prop)
+    if not match or line != int(match[1]) - 0.5:
+        return False
+    return (match[2] == "points" and market in {"player_points", "player_points_alternate"}
+            or match[2].startswith("shots") and market in {"player_shots_on_goal", "player_shots_on_goal_alternate"})
 
 
 def select(sport, report, data, now):
@@ -60,8 +95,8 @@ def select(sport, report, data, now):
             price, projection = numeric(row["odds"]), numeric(row["projection"])
             minutes, probability = numeric(row["minutes"]), numeric(row["probability"])
             tier = row["tier"]
-            matching = any(p["player"] == player and p["prop"].casefold() == f"{market} over"
-                           and numeric(p["line"]) == line and numeric(p["odds"]) == price for p in published)
+            matching = line is not None and any(published_match(
+                p, row, sport, start, player, market, line, price) for p in published)
             eligible = (row["side"].casefold() == "over" and row["locked"].casefold() == "false"
                         and minutes is not None and minutes >= 28
                         and market in {"points", "rebounds", "assists"}
@@ -74,9 +109,8 @@ def select(sport, report, data, now):
             price, projection = numeric(row["american_odds"]), numeric(row["model_projection"])
             minutes, probability = numeric(row["average_toi_minutes"]), numeric(row["model_probability"])
             tier = row["recommendation"]
-            matching = any(p["player"] == player and p["market"] == market
-                           and numeric(p["over line"]) == line and numeric(p["fanduel price"]) == price
-                           for p in published)
+            matching = line is not None and any(published_match(
+                p, row, sport, start, player, market, line, price) for p in published)
             eligible = (row["side"].casefold() == "over" and minutes is not None and minutes >= 19
                         and line is not None and (
                             market in {"player_shots_on_goal", "player_shots_on_goal_alternate"} and line >= 2.5

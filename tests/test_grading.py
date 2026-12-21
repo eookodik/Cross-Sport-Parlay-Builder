@@ -44,7 +44,7 @@ class TrackingTest(unittest.TestCase):
         nba = leg("NBA", "A @ B", self.now + timedelta(hours=2), "Over", 210, "PLAY", .7, -150,
                   main_total=213)
         overflow = [leg("CBB", f"Team{i} vs TeamZ", self.now + timedelta(hours=2),
-                        "Over", 140, "TOP PRIORITY", .7, -110) for i in range(5)]
+                        "Over", 150, "TOP PRIORITY", .7, -110) for i in range(5)]
         rows = self.snapshot(self.now, [nba, *overflow])
         self.assertEqual(len([r for r in rows if r["kind"] == "straight"]), 6)
         self.assertTrue(all(r["era"] == "v2_live_rules" for r in rows))
@@ -78,7 +78,7 @@ class TrackingTest(unittest.TestCase):
 
     def test_unavailable_cbb_purges_open_cache_even_with_missing_source(self):
         cbb = leg("CBB", "Furman Paladins vs Western Carolina Catamounts",
-                  self.now + timedelta(hours=2), "Over", 140, "TOP PRIORITY", .7, -110)
+                  self.now + timedelta(hours=2), "Over", 150, "TOP PRIORITY", .7, -110)
         nba = leg("NBA", "A @ B", self.now + timedelta(hours=3), "Over", 210, "TOP PRIORITY", .7, -110)
         nba2 = leg("NBA", "C @ D", self.now + timedelta(hours=3), "Over", 210, "STRONG LEAN", .7, -110)
         rows = self.snapshot(self.now, [cbb, nba, nba2])
@@ -92,7 +92,7 @@ class TrackingTest(unittest.TestCase):
 
     def test_file_purge_preserves_started_other_days_and_unrelated_teams(self):
         cbb = leg("CBB", "Furman New Mascot vs Western Carolina Catamounts",
-                  self.now + timedelta(hours=2), "Over", 140, "TOP PRIORITY", .7, -110)
+                  self.now + timedelta(hours=2), "Over", 150, "TOP PRIORITY", .7, -110)
         nba = leg("NBA", "A @ B", self.now + timedelta(hours=3), "Over", 210, "TOP PRIORITY", .7, -110)
         nba2 = leg("NBA", "C @ D", self.now + timedelta(hours=3), "Over", 210, "STRONG LEAN", .7, -110)
         rows = self.snapshot(self.now, [cbb, nba, nba2])
@@ -119,7 +119,7 @@ class TrackingTest(unittest.TestCase):
 
     def test_replay_applies_unavailable_marker_when_source_is_incomplete(self):
         cbb = leg("CBB", "Furman Paladins vs Western Carolina Catamounts",
-                  self.now + timedelta(hours=2), "Over", 140, "PLAY", .7, -110)
+                  self.now + timedelta(hours=2), "Over", 150, "PLAY", .7, -110)
         nba = leg("NBA", "A @ B", self.now + timedelta(hours=3), "Over", 210, "PLAY", .7, -110)
         first = report(self.now, [cbb, nba], [], self.bankroll)
         later = self.now + timedelta(minutes=10)
@@ -130,13 +130,13 @@ class TrackingTest(unittest.TestCase):
 
     def test_snapshot_matches_report_stakes(self):
         picks = [leg("CBB", f"A{i} vs B{i}", self.now + timedelta(hours=1),
-                     "Over", 140, "TOP PRIORITY", .7, -110) for i in range(5)]
+                     "Over", 150, "TOP PRIORITY", .7, -110) for i in range(5)]
         state = {}
         text = report(self.now, picks, [], self.bankroll, snapshot=state)
         update_snapshot(self.now, state, path=self.path)
         rows = load_log(self.path)
         self.assertEqual(len(rows), 5)
-        self.assertIn("A4 vs B4 | Over 140 (main total unavailable) | TOP PRIORITY | Unavailable | -110 | $45.00", text)
+        self.assertIn("A4 vs B4 | Over 150 (main total unavailable) | TOP PRIORITY | Unavailable | -110 | $45.00", text)
         self.assertIn("A4 vs B4", {r["matchup"] for r in rows})
 
     def test_committed_report_replay_freezes_and_rejects_started_legs(self):
@@ -173,7 +173,7 @@ class TrackingTest(unittest.TestCase):
 
     def test_reconstructs_three_waves_with_paper_but_without_reference_rows(self):
         now = datetime(2026, 12, 16, 8, tzinfo=ET)
-        early = leg("CBB", "A vs B", now + timedelta(hours=3), "Over", 140, "PLAY", .7, -110)
+        early = leg("CBB", "A vs B", now + timedelta(hours=3), "Over", 150, "PLAY", .7, -110)
         afternoon = leg("NBA", "C @ D", now + timedelta(hours=7), "Over", 210, "PLAY", .7, -110)
         evening = leg("NHL", "E @ F", now + timedelta(hours=11), "Over", 5.5, "TOP PRIORITY", .7, -110)
         paper = leg("Soccer", "G @ H", now + timedelta(hours=3), "Over", 2.5, "STRONG LEAN", None, -225)
@@ -199,7 +199,7 @@ class TrackingTest(unittest.TestCase):
             leg("NBA", "A @ B", self.now + timedelta(hours=1), "Over", 210, "TOP PRIORITY", .7, -110),
             leg("NHL", "C @ D", self.now + timedelta(hours=2), "Over", 5.5, "TOP PLAY", .7, -110),
             leg("NBA", "E @ F", self.now + timedelta(hours=3), "Over", 210, "STRONG LEAN", .7, -110),
-            leg("CBB", "G vs H", self.now + timedelta(hours=4), "Over", 140, "LEAN", .6, -110, 3),
+            leg("CBB", "G vs H", self.now + timedelta(hours=4), "Over", 150, "LEAN", .6, -110, 3),
             leg("NFL", "I @ J", self.now + timedelta(hours=5), "Over", 37, "LEAN", .6, -110, 3),
         ]
         state = {}
@@ -240,7 +240,7 @@ class TrackingTest(unittest.TestCase):
             picks = [
                 leg("NFL", "Early @ Game", noon, "Over", early_line, "TOP PRIORITY", .7, -110),
                 leg("NFL", "Late @ Game", later, "Over", late_line, "STRONG LEAN", .7, -110),
-                leg("CBB", "Lean vs Game", later, "Over", 140, "LEAN", .6, -110, 3),
+                leg("CBB", "Lean vs Game", later, "Over", 150, "LEAN", .6, -110, 3),
             ]
             text = report(time, picks, [], self.bankroll)
             if overflow:

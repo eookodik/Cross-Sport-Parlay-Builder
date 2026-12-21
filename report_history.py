@@ -87,7 +87,7 @@ def parse_report(text, published):
             legs.append(report_leg(day, cells))
         stake = re.search(r"\*\*Parlay Stake\*\*\s*·\s*\$(\d+(?:\.\d+)?)", section)
         amount = float(stake[1]) if stake else 0
-        if any(leg[2] <= published for leg in legs):
+        if not amount or any(leg[2] <= published for leg in legs):
             legs, amount = [], 0
         parlays.append((slot, legs, amount))
     return day, {"active": active, "allocated": allocated, "paper": paper, "parlays": parlays}, missing
