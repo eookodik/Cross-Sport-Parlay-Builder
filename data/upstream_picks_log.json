@@ -4601,9 +4601,9 @@
     "line": "140.5",
     "source": "results/2026-12-20/50644578875/v16-shadow-predictions/v16_today.csv",
     "espn_id": "401920433",
-    "result": "",
-    "score": "",
-    "score_source": "",
+    "result": "LOSS",
+    "score": "Virginia Cavaliers 70 + UConn Huskies 59",
+    "score_source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920433",
     "side_key": ""
   },
   {
@@ -5247,9 +5247,9 @@
     "line": "210.5",
     "source": "artifact 17374726404/reports/ppp/daily_slate.md",
     "espn_id": "",
-    "result": "",
-    "score": "",
-    "score_source": "",
+    "result": "WIN",
+    "score": "Boston Celtics 118 + Detroit Pistons 115",
+    "score_source": "https://www.espn.com/nba/game/_/gameId/401910156",
     "side_key": ""
   },
   {
@@ -5349,9 +5349,9 @@
     "line": "41.5",
     "source": "results/nfl_slate.json@eaa34298704d9466f0f3b8dde1a9aedb4ff116e5",
     "espn_id": "",
-    "result": "",
-    "score": "",
-    "score_source": "",
+    "result": "WIN",
+    "score": "Las Vegas Raiders 30 + Denver Broncos 31",
+    "score_source": "https://www.espn.com/nfl/game/_/gameId/401873137",
     "side_key": ""
   },
   {
@@ -5468,9 +5468,9 @@
     "line": "5.5",
     "source": "archive/2026-12-20-50658610315.csv",
     "espn_id": "",
-    "result": "",
-    "score": "",
-    "score_source": "",
+    "result": "WIN",
+    "score": "Winnipeg Jets 3 + Dallas Stars 5",
+    "score_source": "https://www.espn.com/nhl/game/_/gameId/401892973",
     "side_key": "Over"
   },
   {
