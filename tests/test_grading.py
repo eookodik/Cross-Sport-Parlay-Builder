@@ -283,6 +283,16 @@ class GradingTest(unittest.TestCase):
         self.assertIsNone(match_final(self.nba, [event("A", "B", (110, 110), completed=False)], "2026-12-16"))
         self.assertIsNone(match_final(self.nba, [good], "2026-12-17"))
 
+    def test_nfl_la_alias_matches_rams_not_chargers(self):
+        pick = snapshot_leg(leg("NFL", "DAL @ LA", self.start, "Over", 48.5, "PLAY", .7, -110))
+        rams = event("Dallas Cowboys", "Los Angeles Rams", (28, 24))
+        rams["competitions"][0]["competitors"][0]["team"]["abbreviation"] = "DAL"
+        rams["competitions"][0]["competitors"][1]["team"]["abbreviation"] = "LAR"
+        self.assertEqual(match_final(pick, [rams], "2026-12-16")[0], "WIN")
+        rams["competitions"][0]["competitors"][1]["team"]["abbreviation"] = "LAC"
+        rams["competitions"][0]["competitors"][1]["team"]["displayName"] = "Los Angeles Chargers"
+        self.assertIsNone(match_final(pick, [rams], "2026-12-16"))
+
     def test_cfb_recommendations_grade_and_appear_in_performance(self):
         cfb = snapshot_leg(leg("CFB", "A @ B", self.start, "Over", 47,
                                "TOP PRIORITY", None, None))

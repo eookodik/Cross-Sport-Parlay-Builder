@@ -239,6 +239,8 @@ def aliases(team):
 
 def match_final(leg, events, day):
     wanted = [normalize(team) for team in teams(leg["matchup"])]
+    if leg["sport"] == "NFL":
+        wanted = ["lar" if team == "la" else team for team in wanted]
     matches = []
     for event in events:
         if datetime.fromisoformat(event["date"].replace("Z", "+00:00")).astimezone(ET).date().isoformat() != day:
