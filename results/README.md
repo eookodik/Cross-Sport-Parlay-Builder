@@ -1,8 +1,8 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-21 · Updated 2026-12-21 11:50 AM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (pending 2026-12-21 report (latest 2026-12-20); results/README.md read 2026-12-21T16:50:11.492846+00:00; pending 2026-12-21 report (latest 2026-12-20) read 2026-12-21T16:50:11.492991+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-21T16:50:10.814744+00:00; results/README.md read 2026-12-21T16:50:10.939168+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-21T16:50:11.047389+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-21T16:50:11.645597+00:00) | NHL (pending 2026-12-21 report (latest 2026-12-20); results/README.md read 2026-12-21T16:50:11.939633+00:00; pending 2026-12-21 report (latest 2026-12-20) read 2026-12-21T16:50:11.939681+00:00) | Soccer (0 picks; results/README.md read 2026-12-21T16:50:12.081684+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-21T16:50:12.278969+00:00; data/daily_props_log.csv read 2026-12-21T16:50:12.422288+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-21T16:50:12.617357+00:00; data/daily_props_log.csv read 2026-12-21T16:50:12.830561+00:00) | NFL props (read; results/README.md read 2026-12-21T16:50:12.970555+00:00; data/daily_props_log.csv read 2026-12-21T16:50:13.137710+00:00)<br>
-<!-- cbb-unavailable: [] -->
+**Report date** · 2026-12-21 · Updated 2026-12-21 02:32 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (pending 2026-12-21 report (latest 2026-12-20); results/README.md read 2026-12-21T19:32:17.421985+00:00; pending 2026-12-21 report (latest 2026-12-20) read 2026-12-21T19:32:17.422164+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-21T19:32:16.732255+00:00; results/README.md read 2026-12-21T19:32:16.895152+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-21T19:32:17.053937+00:00) | CBB (2 STRONG LEAN, 5 LEAN; 2 watchlist only; results/README.md read 2026-12-21T19:32:17.562523+00:00; results/2026-12-21/50880559528/v16-shadow-predictions/v16_today.csv read 2026-12-21T19:32:17.693266+00:00) | NHL (pending 2026-12-21 report (latest 2026-12-20); results/README.md read 2026-12-21T19:32:17.967826+00:00; pending 2026-12-21 report (latest 2026-12-20) read 2026-12-21T19:32:17.967887+00:00) | Soccer (0 picks; results/README.md read 2026-12-21T19:32:18.109901+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-21T19:32:18.281470+00:00; data/daily_props_log.csv read 2026-12-21T19:32:18.449854+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-21T19:32:18.596587+00:00; data/daily_props_log.csv read 2026-12-21T19:32:18.744394+00:00) | NFL props (read; results/README.md read 2026-12-21T19:32:18.910507+00:00; data/daily_props_log.csv read 2026-12-21T19:32:19.121740+00:00)<br>
+<!-- cbb-unavailable: [["abilene christian","florida gulf coast"],["austin peay governors","lipscomb"],["bradley","northern iowa"],["bucknell","hofstra"],["california baptist lancers","purdue"],["cleveland state","pittsburgh"],["cornell big red","monmouth"],["detroit mercy","michigan"],["duke","texas tech"],["east texas a&m","mcneese"],["florida","florida a&m"],["george washington","utah state"],["high point","loyola maryland greyhounds"],["howard","omaha mavericks"],["iowa state","northern arizona"],["jacksonville state","wichita state"],["kansas city roos","siu edwardsville"],["kansas state","lindenwood"],["kent state","utep miners"],["lafayette","richmond"],["lamar","ut rio grande valley vaqueros"],["milwaukee","vanderbilt"],["missouri state","uic"],["north alabama","west florida"],["north carolina","the citadel"],["pepperdine","quinnipiac"],["prairie view a&m","texas"],["san francisco","tulsa"],["south carolina state","west virginia"],["stephen f. austin","texas a&m-corpus christi islanders"],["uab","unc asheville"],["virginia tech","vmi keydets"]] -->
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -21,6 +21,7 @@
 
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
+| 05:30 PM | CBB | Boise State Broncos vs Santa Clara Broncos | Over 165.5 (-3.0 buy) | LEAN | +5.2 pts | -154 | $0.00 (LEAN: parlay only) |
 
 **Wave 2 straight risk** · $0.00
 
@@ -28,10 +29,16 @@
 
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
+| 07:00 PM | CBB | Iowa Hawkeyes vs Alabama Crimson Tide | Over 151.5 (-3.0 buy) | STRONG LEAN | +3.3 pts | -156 | $25.00 |
+| 07:00 PM | CBB | Stetson Hatters vs Tarleton State Texans | Over 145.5 (-3.0 buy) | LEAN | +3.2 pts | -156 | $0.00 (LEAN: parlay only) |
+| 07:30 PM | CBB | Northwestern State Demons vs SE Louisiana Lions | Over 130.5 (-3.0 buy) | STRONG LEAN | +4.9 pts | -158 | $25.00 |
+| 08:00 PM | CBB | Oregon State Beavers vs New Mexico Lobos | Over 162.5 (-3.0 buy) | LEAN | +10.9 pts | -154 | $0.00 (LEAN: parlay only) |
+| 08:00 PM | CBB | South Dakota State Jackrabbits vs Green Bay Phoenix | Over 141.5 (-3.0 buy) | LEAN | +7.3 pts | -156 | $0.00 (LEAN: parlay only) |
+| 09:00 PM | CBB | Arizona Wildcats vs Northern Illinois Huskies | Over 149.5 (-3.0 buy) | LEAN | +4.1 pts | -158 | $0.00 (LEAN: parlay only) |
 
-**Wave 3 straight risk** · $0.00
+**Wave 3 straight risk** · $50.00
 
-**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
+**Total suggested risk** · $55.00 ($50.00 straights + $5.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -39,16 +46,44 @@
 Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.
 CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
-**INCOMPLETE BOARD** · Missing current source data for NBA, CBB, NHL.
+**INCOMPLETE BOARD** · Missing current source data for NBA, NHL.
 
 ## Cross-sport tickets · 2026-12-21
 
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
+| Secondary | 5 | +1096 (11.96 decimal) | $5.00 | 10.7374%\* |
 
 ## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (0 legs)
 
 Requires at least three qualifying priority/strong-lean legs from two sports.
+
+## Ticket 2 · Secondary Non-Overlapping LEAN Parlay (5 legs)
+
+| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
+|---:|---|---|---|---|---|---:|
+| 1 | 05:30 PM | CBB | Boise State Broncos vs Santa Clara Broncos | Over 165.5 (-3.0 buy) | LEAN | -154 |
+| 2 | 07:00 PM | CBB | Stetson Hatters vs Tarleton State Texans | Over 145.5 (-3.0 buy) | LEAN | -156 |
+| 3 | 08:00 PM | CBB | Oregon State Beavers vs New Mexico Lobos | Over 162.5 (-3.0 buy) | LEAN | -154 |
+| 4 | 08:00 PM | CBB | South Dakota State Jackrabbits vs Green Bay Phoenix | Over 141.5 (-3.0 buy) | LEAN | -156 |
+| 5 | 09:00 PM | CBB | Arizona Wildcats vs Northern Illinois Huskies | Over 149.5 (-3.0 buy) | LEAN | -158 |
+
+**Combined Odds** · +1096 (11.96 decimal)
+**Parlay Stake** · $5.00
+
+**All-Legs Hit Probability** · 10.7374%\*
+
+## CBB 3-Leg Parlay · unfunded reference
+
+Top three eligible distinct games by rating and start time.
+
+| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
+|---:|---|---|---|---|---|---:|
+| 1 | 05:30 PM | CBB | Boise State Broncos vs Santa Clara Broncos | Over 165.5 (-3.0 buy) | LEAN | -154 |
+| 2 | 07:00 PM | CBB | Iowa Hawkeyes vs Alabama Crimson Tide | Over 151.5 (-3.0 buy) | STRONG LEAN | -156 |
+| 3 | 07:30 PM | CBB | Northwestern State Demons vs SE Louisiana Lions | Over 130.5 (-3.0 buy) | STRONG LEAN | -158 |
+
+**Combined Odds** · +342 (4.42 decimal)
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
@@ -65,7 +100,8 @@ CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, ST
 
 | Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |
 |---|---|---|---:|---:|---|
-| — | Today's CBB feed unavailable | — | — | — | $0.00 (Watchlist Only) |
+| 07:00 PM | West Georgia Wolves vs Queens University Royals | Over 160.5 | 164.84 | +4.34144744678 pts | $0.00 (Watchlist Only) — review pace/defense before betting |
+| 09:00 PM | Illinois State Redbirds vs Belmont Bruins | Over 136.5 | 140.91 | +4.41287192054 pts | $0.00 (Watchlist Only) — review pace/defense before betting |
 
 <!-- daily-grading:start -->
 ## Daily grading · 2026-12-20
