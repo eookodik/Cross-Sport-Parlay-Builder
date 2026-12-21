@@ -151,17 +151,16 @@ def update_snapshot(now, snapshot, missing=(), path=LOG, *, cbb_unavailable=()):
         if row[0] == "CBB" and cbb_matches(row[1], cbb_unavailable):
             continue
         stake = snapshot["allocated"].get(id(row), 0)
-        if not stake:
-            continue
         leg = snapshot_leg(row)
         key = (day, leg["game_id"])
         if key in current:
-            raise ValueError(f"Multiple funded selections for {leg['matchup']}")
-        kind = "paper" if id(row) in snapshot.get("paper", ()) else "straight"
+            raise ValueError(f"Multiple selections for {leg['matchup']}")
+        kind = ("model" if not stake else
+                "paper" if id(row) in snapshot.get("paper", ()) else "straight")
         current[key] = blank_row(date=day, kind=kind, stake=f"{stake:.2f}", era=era(day),
                                  provenance="live_snapshot", legs="", **leg)
     for key, old in list(by_key.items()):
-        if (key[0] == day and old["kind"] in {"straight", "paper"} and not old["result"] and old["sport"] not in missing
+        if (key[0] == day and old["kind"] in {"straight", "paper", "model"} and not old["result"] and old["sport"] not in missing
                 and datetime.fromisoformat(old["start_et"]) > now and key not in current):
             del by_key[key]
     for key, row in current.items():

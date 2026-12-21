@@ -723,25 +723,26 @@ def straight_stakes(active):
         if row[5] == "LEAN":
             result[id(row)] = (0, row[5])
         elif row[0] == "Soccer":
-            result[id(row)] = (5, row[5])
-        elif row[5] in {"TOP PRIORITY", "TOP PLAY"} or (
-                row[0] == "NHL" and row[3] == "Over" and row[4] == 5.5):
-            result[id(row)] = (25, row[5])
-        elif row[5] in {"PLAY", "STRONG LEAN"}:
             result[id(row)] = (15, row[5])
+        elif row[5] in {"TOP PRIORITY", "TOP PLAY"}:
+            result[id(row)] = (45, row[5])
+        elif row[5] in {"PLAY", "STRONG LEAN"}:
+            result[id(row)] = (25, row[5])
         else:
             raise ValueError(f"Unrecognized straight-bet rating: {row[5]}")
     return result
 
 
 def parlay_stake(legs):
-    return 3 if len(legs) >= 3 and len({row[0] for row in legs}) >= 2 else 0
+    return 5 if len(legs) >= 3 and len({row[0] for row in legs}) >= 2 else 0
 
 
 def under_locks(now, previous_report):
     date = re.search(r"^\*\*Report date\*\* · (\d{4}-\d{2}-\d{2})", previous_report, re.M)
     if not date or date[1] != now.date().isoformat():
         return {}
+    previous_report = re.sub(r"<!-- daily-grading:start -->.*?<!-- daily-grading:end -->", "",
+                             previous_report, flags=re.S)
     locks = {}
     for line in previous_report.splitlines():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
@@ -823,15 +824,13 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     if len(card) < 2:
         card = []
     core_stake = parlay_stake(core)
-    card_stake = 3 if card else 0
+    card_stake = 5 if card else 0
     parlay_total = core_stake + card_stake
     allocated = {id(row): stakes[id(row)][0] for row in active}
-    straight_total = sum(allocated[id(row)] for row in active if row[0] != "Soccer")
-    paper_total = sum(allocated[id(row)] for row in active if row[0] == "Soccer")
+    straight_total = sum(allocated[id(row)] for row in active)
     total_risk = straight_total + parlay_total
     if snapshot is not None:
-        snapshot.update(active=active, allocated=allocated,
-                        paper={id(row) for row in active if row[0] == "Soccer"},
+        snapshot.update(active=active, allocated=allocated, paper=set(),
                         parlays=[(1, core, core_stake), (2, card, card_stake)])
     lines = ["# Daily Challenge Bet Slip", "",
              f"**Report date** · {now.date()} · Updated {now:%Y-%m-%d %I:%M %p %Z}<br>",
@@ -849,9 +848,7 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
         for row in rows:
             displayed_price = price_text(row)
             amount = allocated.get(id(row), 0)
-            if row[0] == "Soccer":
-                stake_text = f"${amount:.2f} paper tracked"
-            elif amount:
+            if amount:
                 stake_text = f"${amount:.2f}"
             elif row[5] == "LEAN":
                 stake_text = "$0.00 (LEAN: parlay only)"
@@ -869,10 +866,8 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                       "|---|---|---|---|---|---:|---:|---:|"])
         window_rows = [row for row in visible if begin <= row[2].astimezone(ET).time() < end]
         lines.extend(wave_rows(sorted(window_rows, key=lambda row: row[2])))
-        subtotal = sum(allocated[id(row)] for row in window_rows if row[0] != "Soccer")
-        paper_subtotal = sum(allocated[id(row)] for row in window_rows if row[0] == "Soccer")
-        lines.extend(["", f"**{title[:6]} straight risk** · ${subtotal:.2f} "
-                      f"(${paper_subtotal:.2f} paper tracked separately)", ""])
+        subtotal = sum(allocated[id(row)] for row in window_rows)
+        lines.extend(["", f"**{title[:6]} straight risk** · ${subtotal:.2f}", ""])
     before_waves = [row for row in visible if row[2].astimezone(ET).time() < time(9)]
     if before_waves:
         lines.extend(["## Before Wave 1 (before 9:00 AM ET)", "",
@@ -881,13 +876,12 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
         lines.extend(wave_rows(sorted(before_waves, key=lambda row: row[2])))
         lines.append("")
     lines.extend([f"**Total suggested risk** · ${total_risk:.2f} "
-                  f"(${straight_total:.2f} straights + ${parlay_total:.2f} parlays; "
-                  f"${paper_total:.2f} paper tracked separately; excludes reference tickets)", ""])
+                  f"(${straight_total:.2f} straights + ${parlay_total:.2f} parlays; excludes reference tickets)", ""])
     if total_risk > bankroll["challenge_balance"]:
         lines.extend(["**WARNING: suggested risk exceeds the challenge balance; do not treat all stakes as funded.**", ""])
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
-                  "Soccer straights qualify at -240 or better and are tracked separately as paper recommendations. These are suggestions, not records of bets placed; account for existing exposure before wagering.",
-                  "CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL TOP PLAY and qualifying Over 5.5 plays receive a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
+                  "Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.",
+                  "CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.", ""])
     missing_totals = [name for name in missing if not name.endswith(" props")]
     if missing_totals:
         lines.extend(["**INCOMPLETE BOARD** · Missing current source data for " + ", ".join(missing_totals) + ".", ""])
@@ -986,6 +980,10 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     if not cbb_watchlist:
         message = "Today's CBB feed unavailable" if "CBB" in missing else "No qualifying watchlist games"
         lines.append(f"| — | {message} | — | — | — | $0.00 (Watchlist Only) |")
+    grading = re.search(r"<!-- daily-grading:start -->.*?<!-- daily-grading:end -->",
+                        previous_report, re.S)
+    if grading:
+        lines.extend(["", grading.group()])
     return "\n".join(lines) + "\n"
 
 

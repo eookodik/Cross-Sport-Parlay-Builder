@@ -68,3 +68,40 @@ CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, ST
 | Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |
 |---|---|---|---:|---:|---|
 | — | No qualifying watchlist games | — | — | — | $0.00 (Watchlist Only) |
+
+<!-- daily-grading:start -->
+## Daily grading · 2026-12-20
+
+Recommendations and published stakes, not confirmed bets. Estimated prices yield estimated ROI. Historical soccer paper stakes remain excluded from funded results. Settled amounts exclude pending plays; win rates exclude pushes.
+
+### Section A — Funded Real-Money Plays
+
+| Category | W-L-P | Win % | Total Wagered | Net Profit | Real ROI |
+|---|---:|---:|---:|---:|---:|
+| All funded recommendations | 0-0-0 | — | $0.00 | $0.00 | — |
+| Straights | 0-0-0 | — | $0.00 | $0.00 | — |
+| Parlays | 0-0-0 | — | $0.00 | $0.00 | — |
+Pending funded recommendations: 8.
+
+### Section B — Full Model Slate (Including $0 LEANs)
+
+Game picks only; parlays are counted in Section A. Each game uses the latest available committed pre-kickoff snapshot. Earlier picks remain frozen once started.
+
+| Wave | W-L-P | Win % | Pending |
+|---|---:|---:|---:|
+| Wave 1 | 0-0-0 | — | 1 |
+| Wave 2 | 0-0-0 | — | 5 |
+| Wave 3 | 0-0-0 | — | 2 |
+| Full slate | 0-0-0 | — | 8 |
+
+| Wave | Start ET | Sport | Matchup | Pick | Stake | Result |
+|---|---|---|---|---|---:|---|
+| Wave 1 | 01:00 PM | CBB | Florida State Seminoles vs Houston Cougars | Over 146.5 | $0.00 | PENDING |
+| Wave 2 | 03:00 PM | CBB | Virginia Cavaliers vs UConn Huskies | Over 140.5 | $25.00 | PENDING |
+| Wave 2 | 04:25 PM | NFL | DAL @ LA | Over 48.5 | $25.00 | PENDING |
+| Wave 2 | 04:25 PM | NFL | DEN @ LV | Over 41.5 | $15.00 | PENDING |
+| Wave 2 | 05:00 PM | NHL | DAL @ WPG | Over 5.5 | $25.00 | PENDING |
+| Wave 2 | 06:00 PM | CBB | Florida Atlantic Owls vs Colorado State Rams | Over 154.5 | $0.00 | PENDING |
+| Wave 3 | 07:30 PM | CBB | Missouri Tigers vs Illinois Fighting Illini | Over 167.5 | $0.00 | PENDING |
+| Wave 3 | 08:00 PM | NBA | Pistons @ Celtics | Over 210.5 | $15.00 | PENDING |
+<!-- daily-grading:end -->

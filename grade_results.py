@@ -5,7 +5,7 @@ import json
 import os
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from urllib.parse import quote, urlencode
@@ -300,7 +300,7 @@ def grade_rows(rows, today, get_events=fetch_scoreboard, source_method="espn_sco
         if row["date"] >= today or row["result"]:
             continue
         legs = json.loads(row["legs"]) if row["kind"] == "parlay" else [row]
-        if row["kind"] not in {"straight", "parlay", "paper"} or (row["kind"] == "parlay" and len(legs) < 2):
+        if row["kind"] not in {"straight", "parlay", "paper", "model"} or (row["kind"] == "parlay" and len(legs) < 2):
             raise ValueError(f"Invalid ticket {row['game_id']}")
         grades = []
         for leg in legs:
@@ -323,7 +323,7 @@ def grade_rows(rows, today, get_events=fetch_scoreboard, source_method="espn_sco
         outcomes = [grade[0] for grade in grades]
         outcome = "LOSS" if "LOSS" in outcomes else ("PUSH" if all(x == "PUSH" for x in outcomes) else "WIN")
         stake = Decimal(row["stake"])
-        if not stake.is_finite() or stake <= 0:
+        if not stake.is_finite() or stake < 0 or (row["kind"] != "model" and stake == 0):
             raise ValueError(f"Invalid stake for {row['game_id']}")
         multiplier = Decimal(1)
         if row["kind"] == "parlay" and any(not leg.get("odds") for leg in legs):
@@ -367,10 +367,78 @@ def leak_alert(selected, upstream):
                 > 3 * selected_games * source_games)
 
 
+def money_record(rows):
+    settled = [row for row in rows if row["result"] in {"WIN", "LOSS", "PUSH"}]
+    stake = sum((Decimal(row["stake"]) for row in settled), Decimal(0))
+    profit = sum((Decimal(row["profit_dollars"]) for row in settled), Decimal(0))
+    roi = f"{100 * profit / stake:.2f}%" if stake else "—"
+    return f"{record(settled)} | ${stake:.2f} | ${profit:.2f} | {roi}"
+
+
+def wave_name(row):
+    start = datetime.fromisoformat(row["start_et"]).astimezone(ET).time()
+    if start.hour < 9:
+        return "Before Wave 1"
+    if (start.hour, start.minute) <= (14, 30):
+        return "Wave 1"
+    if start.hour < 19:
+        return "Wave 2"
+    return "Wave 3"
+
+
+def daily_summary(rows, day):
+    daily = [row for row in rows if row["date"] == day]
+    funded = [row for row in daily if row["kind"] in {"straight", "parlay"}
+              and Decimal(row["stake"]) > 0]
+    slate = [row for row in daily if row["kind"] in {"straight", "paper", "model"}]
+    lines = [f"## Daily grading · {day}", "",
+             "Recommendations and published stakes, not confirmed bets. Estimated prices yield estimated ROI. "
+             "Historical soccer paper stakes remain excluded from funded results. "
+             "Settled amounts exclude pending plays; win rates exclude pushes.", "",
+             "### Section A — Funded Real-Money Plays", "",
+             "| Category | W-L-P | Win % | Total Wagered | Net Profit | Real ROI |",
+             "|---|---:|---:|---:|---:|---:|",
+             f"| All funded recommendations | {money_record(funded)} |",
+             f"| Straights | {money_record([row for row in funded if row['kind'] == 'straight'])} |",
+             f"| Parlays | {money_record([row for row in funded if row['kind'] == 'parlay'])} |",
+             f"Pending funded recommendations: {sum(not row['result'] for row in funded)}.", "",
+             "### Section B — Full Model Slate (Including $0 LEANs)", "",
+             "Game picks only; parlays are counted in Section A. Each game uses the latest available "
+             "committed pre-kickoff snapshot. Earlier picks remain frozen once started.", "",
+             "| Wave | W-L-P | Win % | Pending |", "|---|---:|---:|---:|"]
+    for wave in ("Before Wave 1", "Wave 1", "Wave 2", "Wave 3"):
+        subset = [row for row in slate if wave_name(row) == wave]
+        if subset or wave != "Before Wave 1":
+            lines.append(f"| {wave} | {record(subset)} | {sum(not row['result'] for row in subset)} |")
+    lines.extend([f"| Full slate | {record(slate)} | {sum(not row['result'] for row in slate)} |", "",
+                  "| Wave | Start ET | Sport | Matchup | Pick | Stake | Result |",
+                  "|---|---|---|---|---|---:|---|"])
+    for row in sorted(slate, key=lambda row: (row["start_et"], row["sport"], row["matchup"])):
+        start = datetime.fromisoformat(row["start_et"]).astimezone(ET)
+        kind = " (paper)" if row["kind"] == "paper" else ""
+        lines.append(f"| {wave_name(row)} | {start:%I:%M %p} | {row['sport']} | {row['matchup']} | "
+                     f"{row['side']} {row['line']} | ${Decimal(row['stake']):.2f}{kind} | "
+                     f"{row['result'] or 'PENDING'} |")
+    return "\n".join(lines)
+
+
+SUMMARY_START = "<!-- daily-grading:start -->"
+SUMMARY_END = "<!-- daily-grading:end -->"
+
+
+def update_daily_report(text, rows, day):
+    section = f"{SUMMARY_START}\n{daily_summary(rows, day)}\n{SUMMARY_END}"
+    pattern = re.escape(SUMMARY_START) + r".*?" + re.escape(SUMMARY_END)
+    if re.search(pattern, text, re.S):
+        return re.sub(pattern, lambda _: section, text, count=1, flags=re.S)
+    return text.rstrip() + "\n\n" + section + "\n"
+
+
 def performance(rows, run_at=None, upstream_rows=None):
     current = [row for row in rows if row["era"] == "v2_live_rules" and row["date"] >= BASELINE]
     paper = [row for row in current if row["kind"] == "paper"]
-    settled = [row for row in current if row["kind"] != "paper" and row["result"] in {"WIN", "LOSS", "PUSH"}]
+    settled = [row for row in current if row["kind"] in {"straight", "parlay"}
+               and Decimal(row["stake"]) > 0 and row["result"] in {"WIN", "LOSS", "PUSH"}]
     all_settled = settled
     straight = [row for row in settled if row["kind"] == "straight"]
     parlays = [row for row in settled if row["kind"] == "parlay"]
@@ -440,7 +508,7 @@ def performance(rows, run_at=None, upstream_rows=None):
         profit = sum((Decimal(row["profit_dollars"]) for row in subset), Decimal(0))
         roi = f"{100 * profit / stake:.2f}%" if stake else "—"
         lines.append(f"| {label} | ${stake:.2f} | ${profit:.2f} ({profit / UNIT:+.4f} units) | {roi} |")
-    pending = sum(not row["result"] for row in current)
+    pending = sum(not row["result"] for row in current if row["kind"] in {"straight", "parlay"})
     reconstructed = sum(row["provenance"] == "committed_report" for row in current)
     page_scores = sum(row["score_method"] == "espn_page_search" for row in current)
     paper_settled = [row for row in paper if row["result"] in {"WIN", "LOSS", "PUSH"}]
@@ -449,12 +517,14 @@ def performance(rows, run_at=None, upstream_rows=None):
                   f"| Paper recommendations | {record(paper_settled)} |",
                   f"Paper pending: {sum(not row['result'] for row in paper)}. "
                   "Paper results are excluded from the funded recommendation and ROI totals.", "",
-                  f"Pending: {pending - sum(not row['result'] for row in paper)}. Reconstructed rows: {reconstructed}.",
+                  f"Pending funded recommendations: {pending}. Reconstructed rows: {reconstructed}.",
                   f"Rows graded from ESPN final-score pages via search: {page_scores}; other grades use ESPN scoreboards.",
                   "Final scores include overtime. Parlay pushes remove that leg; all-push tickets refund. "
                   "Profits are rounded to cents per ticket. Game IDs are deterministic sport-and-team identifiers; "
                   "parlay IDs identify daily ticket slots and versions. Pregame snapshots freeze when a game "
                   "or the first parlay leg starts. Unmatched or unfinished games remain pending.", ""])
+    if run_at is not None:
+        lines.extend(["", daily_summary(current, (run_at.date() - timedelta(days=1)).isoformat()), ""])
     return "\n".join(lines)
 
 
@@ -488,6 +558,10 @@ def main():
         errors.append(f"Upstream collection failed: {error}")
     PERFORMANCE.parent.mkdir(parents=True, exist_ok=True)
     PERFORMANCE.write_text(performance(rows, now, upstream), encoding="utf-8")
+    report_path = Path("results/README.md")
+    report_path.write_text(update_daily_report(report_path.read_text(encoding="utf-8"), rows,
+                                                (now.date() - timedelta(days=1)).isoformat()),
+                           encoding="utf-8")
     for error in sorted(set(errors)):
         print(error, file=sys.stderr)
     return 1 if errors else 0

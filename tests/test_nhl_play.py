@@ -6,7 +6,7 @@ from build_parlay import ET, leg, nhl, ranking, report, straight_stakes
 
 
 class NHLPlayStakesTest(unittest.TestCase):
-    def test_qualifying_over_55_is_promoted_and_funded_at_25(self):
+    def test_qualifying_over_55_is_promoted_and_funded_at_45(self):
         data = (
             "date,market,away,home,start_et,line,over_tier,under_tier,"
             "over_three_way_win_probability,under_three_way_win_probability,over_american,under_american,"
@@ -22,7 +22,7 @@ class NHLPlayStakesTest(unittest.TestCase):
         bankroll = {"total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
                     "first_goal": 1000, "stretch_goal": 1500}
         report(datetime(2026, 12, 14, 17, tzinfo=ET), [picks[0]], [], bankroll, snapshot=state)
-        self.assertEqual(state["allocated"][id(picks[0])], 25)
+        self.assertEqual(state["allocated"][id(picks[0])], 45)
         self.assertNotIn(picks[1], state["active"])
 
     def test_nhl_and_nba_play_stakes(self):
@@ -31,8 +31,8 @@ class NHLPlayStakesTest(unittest.TestCase):
         nba = leg("NBA", "A @ B", start, "Over", 210.5, "PLAY", 0.6, -110)
 
         stakes = straight_stakes([nhl, nba])
-        self.assertEqual(stakes[id(nhl)][0], 15)
-        self.assertEqual(stakes[id(nba)][0], 15)
+        self.assertEqual(stakes[id(nhl)][0], 25)
+        self.assertEqual(stakes[id(nba)][0], 25)
 
         bankroll = {
             "total_account": 540, "safe_reserve": 340, "challenge_balance": 200,
@@ -62,7 +62,7 @@ class NHLPlayStakesTest(unittest.TestCase):
         self.assertEqual([p[5] for p in sorted(picks, key=ranking)],
                          ["TOP PLAY", "TOP PRIORITY", "PLAY"])
         stakes = straight_stakes(picks)
-        self.assertEqual([stakes[id(p)][0] for p in picks], [25, 15, 25])
+        self.assertEqual([stakes[id(p)][0] for p in picks], [45, 25, 45])
         nba = leg("NBA", "X @ Y", datetime(2026, 12, 14, 20, tzinfo=ET),
                   "Over", 210, "PLAY", .7, -110)
         bankroll = {
@@ -72,7 +72,7 @@ class NHLPlayStakesTest(unittest.TestCase):
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET),
                           [picks[0], picks[2], nba], [], bankroll)
         wave1 = rendered.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
-        self.assertIn("| NHL | A @ B | Over 6.5 (Main) | TOP PLAY | +3.8 pp | -110 | $25.00 |", wave1)
+        self.assertIn("| NHL | A @ B | Over 6.5 (Main) | TOP PLAY | +3.8 pp | -110 | $45.00 |", wave1)
         self.assertLess(wave1.index("A @ B"), wave1.index("X @ Y"))
         ticket = rendered.split("## Ticket 1", 1)[1]
         self.assertIn("Requires at least three", ticket)
@@ -107,8 +107,8 @@ class NHLPlayStakesTest(unittest.TestCase):
             "first_goal": 1000, "stretch_goal": 1500,
         }
         rendered = report(datetime(2026, 12, 14, 17, tzinfo=ET), picks, [], bankroll)
-        self.assertIn("**Total suggested risk** · $125.00", rendered)
-        self.assertIn("Team4 @ B | Over 5.5 (main total unavailable) | TOP PLAY | Unavailable | -110 | $25.00", rendered)
+        self.assertIn("**Total suggested risk** · $225.00", rendered)
+        self.assertIn("Team4 @ B | Over 5.5 (main total unavailable) | TOP PLAY | Unavailable | -110 | $45.00", rendered)
 
 
 if __name__ == "__main__":

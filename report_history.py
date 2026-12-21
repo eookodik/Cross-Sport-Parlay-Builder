@@ -1,4 +1,4 @@
-"""Reconstruct funded recommendations from committed pregame reports."""
+"""Reconstruct published selections from committed pregame reports."""
 import json
 import re
 import subprocess
@@ -56,17 +56,17 @@ def parse_report(text, published):
                 continue
             elif len(cells) != 8:
                 raise ValueError(f"Unrecognized wave row: {line}")
-            if cells[1] == "Soccer" and "paper" in cells[-1].lower() and "paper tracked" not in cells[-1].lower():
+            if "overflow" in cells[-1].lower():
                 continue
             row = report_leg(day, [*cells[:5], "", cells[-2]])
             stake_match = re.match(r"^\$(\d+(?:\.\d+)?)", cells[-1])
             if not stake_match:
                 raise ValueError(f"Unrecognized wave stake: {line}")
-            if row[2] <= published or float(stake_match[1]) <= 0:
+            if row[2] <= published:
                 continue
             active.append(row)
             allocated[id(row)] = float(stake_match[1])
-            if "paper tracked" in cells[-1].lower():
+            if "paper" in cells[-1].lower():
                 paper.add(id(row))
     parlays = []
     for slot in (1, 2):

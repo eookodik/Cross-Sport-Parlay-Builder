@@ -8,8 +8,9 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from build_parlay import ET, leg, report
-from grade_results import (collect_upstream, grade_rows, grade_upstream, match_final, performance,
-                           restore_grades, upstream_cbb, upstream_nba, upstream_nfl, upstream_nhl, upstream_pick)
+from grade_results import (collect_upstream, daily_summary, grade_rows, grade_upstream, match_final, performance,
+                           restore_grades, update_daily_report, upstream_cbb, upstream_nba, upstream_nfl,
+                           upstream_nhl, upstream_pick)
 from picks_tracker import (blank_row, era, load_log, purge_cached_files, save_log,
                            snapshot_leg, update_snapshot)
 from report_history import parse_report, reconstruct
@@ -127,7 +128,7 @@ class TrackingTest(unittest.TestCase):
         rows = reconstruct([(self.now, first), (later, second)])
         self.assertEqual([(row["kind"], row["sport"]) for row in rows], [("straight", "NBA")])
 
-    def test_snapshot_matches_report_and_skips_zero_stakes(self):
+    def test_snapshot_matches_report_stakes(self):
         picks = [leg("CBB", f"A{i} vs B{i}", self.now + timedelta(hours=1),
                      "Over", 140, "TOP PRIORITY", .7, -110) for i in range(5)]
         state = {}
@@ -135,7 +136,7 @@ class TrackingTest(unittest.TestCase):
         update_snapshot(self.now, state, path=self.path)
         rows = load_log(self.path)
         self.assertEqual(len(rows), 5)
-        self.assertIn("A4 vs B4 | Over 140 (main total unavailable) | TOP PRIORITY | Unavailable | -110 | $25.00", text)
+        self.assertIn("A4 vs B4 | Over 140 (main total unavailable) | TOP PRIORITY | Unavailable | -110 | $45.00", text)
         self.assertIn("A4 vs B4", {r["matchup"] for r in rows})
 
     def test_committed_report_replay_freezes_and_rejects_started_legs(self):
@@ -170,7 +171,7 @@ class TrackingTest(unittest.TestCase):
         self.assertEqual((day, missing), ("2026-12-16", ("NBA", "NHL")))
         self.assertEqual(snapshot["active"][0][7], None)
 
-    def test_reconstructs_three_waves_without_reference_or_paper_rows(self):
+    def test_reconstructs_three_waves_with_paper_but_without_reference_rows(self):
         now = datetime(2026, 12, 16, 8, tzinfo=ET)
         early = leg("CBB", "A vs B", now + timedelta(hours=3), "Over", 140, "PLAY", .7, -110)
         afternoon = leg("NBA", "C @ D", now + timedelta(hours=7), "Over", 210, "PLAY", .7, -110)
@@ -178,18 +179,20 @@ class TrackingTest(unittest.TestCase):
         paper = leg("Soccer", "G @ H", now + timedelta(hours=3), "Over", 2.5, "STRONG LEAN", None, -225)
         text = report(now, [early, afternoon, evening, paper], [], self.bankroll)
         _, current, _ = parse_report(text, now)
-        self.assertEqual([current["allocated"][id(row)] for row in current["active"] if row[0] == "Soccer"], [5])
-        text = text.replace("$5.00 paper tracked |", "$5.00 paper only |")
+        self.assertEqual([current["allocated"][id(row)] for row in current["active"] if row[0] == "Soccer"], [15])
+        text = text.replace("$15.00 |", "$5.00 paper only |")
         text = text.replace("## Straight Bets & Exact Stake Sizing",
                             "## Other reference\n| #99 | 10:00 AM | NBA | Bad @ Row | Over 200 | PLAY | 70% | -110 | $15 |\n"
                             "## Straight Bets & Exact Stake Sizing")
         _, snapshot, missing = parse_report(text, now)
         self.assertEqual(missing, ())
-        self.assertEqual([row[1] for row in snapshot["active"]], ["A vs B", "C @ D", "E @ F"])
-        self.assertEqual([snapshot["allocated"][id(row)] for row in snapshot["active"]], [15, 15, 25])
+        self.assertEqual([row[1] for row in snapshot["active"]], ["A vs B", "G @ H", "C @ D", "E @ F"])
+        self.assertEqual([snapshot["allocated"][id(row)] for row in snapshot["active"]], [25, 5, 25, 45])
         reconstructed = reconstruct([(now, text)])
         self.assertEqual({row["matchup"] for row in reconstructed if row["kind"] == "straight"},
                          {"A vs B", "C @ D", "E @ F"})
+        self.assertEqual([(row["matchup"], row["stake"]) for row in reconstructed if row["kind"] == "paper"],
+                         [("G @ H", "5.00")])
 
     def test_reconstructs_non_overlapping_multileg_tickets(self):
         picks = [
@@ -207,7 +210,7 @@ class TrackingTest(unittest.TestCase):
         rows = reconstruct([(self.now, text)])
         tickets = [row for row in rows if row["kind"] == "parlay"]
         self.assertEqual(sorted(len(json.loads(row["legs"])) for row in tickets), [2, 3])
-        self.assertEqual([row["stake"] for row in tickets], ["3.00", "3.00"])
+        self.assertEqual([row["stake"] for row in tickets], ["5.00", "5.00"])
 
     def test_props_source_failure_is_not_a_scoring_model_failure(self):
         text = ("**Report date** · 2026-12-16\n"
@@ -228,6 +231,35 @@ class TrackingTest(unittest.TestCase):
         _, snapshot, missing = parse_report(text, self.now)
         self.assertEqual(missing, ("CFB",))
         self.assertEqual((snapshot["active"][0][0], snapshot["active"][0][7]), ("CFB", None))
+
+    def test_wave_replay_updates_late_additions_freezes_started_and_skips_overflow(self):
+        early = datetime(2026, 12, 16, 10, 45, tzinfo=ET)
+        noon = early.replace(hour=13, minute=0)
+        later = early.replace(hour=16, minute=25)
+        def board(time, early_line, late_line, overflow=False):
+            picks = [
+                leg("NFL", "Early @ Game", noon, "Over", early_line, "TOP PRIORITY", .7, -110),
+                leg("NFL", "Late @ Game", later, "Over", late_line, "STRONG LEAN", .7, -110),
+                leg("CBB", "Lean vs Game", later, "Over", 140, "LEAN", .6, -110, 3),
+            ]
+            text = report(time, picks, [], self.bankroll)
+            if overflow:
+                text = text.replace("$25.00 |", "$0.00 (Cap Overflow) |")
+            return text
+
+        midday = early.replace(hour=12)
+        afternoon = early.replace(hour=14)
+        after = early.replace(hour=17)
+        rows = reconstruct([(early, board(early, 40, 42, True)),
+                            (midday, board(midday, 41, 43)),
+                            (afternoon, board(afternoon, 99, 44)),
+                            (after, board(after, 99, 99))])
+        selected = {row["matchup"]: row for row in rows if row["kind"] != "parlay"}
+        self.assertEqual(selected["Early @ Game"]["line"], "41.0")
+        self.assertEqual((selected["Late @ Game"]["line"], selected["Late @ Game"]["stake"]),
+                         ("44.0", "25.00"))
+        self.assertEqual((selected["Lean vs Game"]["kind"], selected["Lean vs Game"]["stake"]),
+                         ("model", "0.00"))
 
 
 class GradingTest(unittest.TestCase):
@@ -302,6 +334,27 @@ class GradingTest(unittest.TestCase):
             errors = grade_rows([pending], "2026-12-17", fetch)
         self.assertIn("network", errors[0])
         self.assertEqual(pending["result"], "")
+
+    def test_daily_summary_separates_zero_stakes_paper_and_funded_profit(self):
+        funded = self.straight(self.nba)
+        funded.update(stake="45.00")
+        lean = dict(self.straight(self.nhl), kind="model", stake="0.00",
+                    tier="LEAN", odds="-120")
+        paper = dict(self.straight(self.nba), game_id="paper", kind="paper",
+                     stake="5.00", matchup="A @ B")
+        ticket = blank_row(date="2026-12-16", game_id="ticket", kind="parlay", stake="5.00",
+                           era="v2_live_rules", odds_source="verified", legs=json.dumps([self.nba, self.nhl]))
+        events = {"NBA": [event("A", "B", (110, 110))],
+                  "NHL": [event("C", "D", (4, 3))]}
+        self.assertEqual(grade_rows([funded, lean, paper, ticket], "2026-12-17",
+                                    lambda sport, day: events[sport]), [])
+        self.assertEqual((lean["result"], lean["profit_dollars"]), ("LOSS", "0.00"))
+        text = daily_summary([funded, lean, paper, ticket], "2026-12-16")
+        self.assertIn("| All funded recommendations | 1-1-0 | 50.0% | $50.00 | $25.00 | 50.00% |", text)
+        self.assertIn("| Full slate | 2-1-0 | 66.7% | 0 |", text)
+        self.assertIn("| $0.00 | LOSS |", text)
+        updated = update_daily_report("# Report\n", [funded, lean, paper, ticket], "2026-12-16")
+        self.assertEqual(update_daily_report(updated, [funded], "2026-12-16").count("## Daily grading"), 1)
 
     def test_parlay_loss_and_all_push_refund(self):
         nba = dict(self.nba, side="Under", line="220")

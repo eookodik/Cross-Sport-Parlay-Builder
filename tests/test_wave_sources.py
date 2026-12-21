@@ -35,17 +35,17 @@ class WaveSources(unittest.TestCase):
             with self.assertRaises(b.PendingReport):
                 b.nhl("2026-12-21")
 
-    def test_soccer_paper_straights_are_tracked_and_graded_separately(self):
+    def test_soccer_straights_use_new_funded_stakes(self):
         now = datetime(2026, 12, 20, 10, tzinfo=b.ET)
         rows = [b.leg("Soccer", name, now.replace(hour=hour), "Over", 2.5, "STRONG LEAN", None, -240, main_total=2.5)
                 for hour, name in [(11, "Napoli @ Atalanta BC"), (15, "C @ D")]]
         text = b.report(now, rows, [], dict(b.load_bankroll(), challenge_balance=9))
         entries = reconstruct([(now, text)])
         self.assertEqual(len(entries), 2)
-        self.assertTrue(all(entry["kind"] == "paper" for entry in entries))
+        self.assertTrue(all(entry["kind"] == "straight" for entry in entries))
         entry = next(entry for entry in entries if entry["matchup"] == "Napoli @ Atalanta BC")
-        self.assertEqual(entry["stake"], "5.00")
-        self.assertIn("$10.00 paper tracked separately", text)
+        self.assertEqual(entry["stake"], "15.00")
+        self.assertIn("**Total suggested risk** · $30.00", text)
         self.assertNotIn("Overflow", text)
         event = dict(date="2026-12-20T16:00:00Z", id=1, competitions=[dict(
             competitors=[dict(team=dict(displayName=name), score=score)
@@ -55,8 +55,8 @@ class WaveSources(unittest.TestCase):
         self.assertEqual(grade_rows([entry], "2026-12-21", get_events=lambda *_: [event]), [])
         self.assertEqual(entry["result"], "WIN")
         result = performance([entry])
-        self.assertIn("| Paper recommendations | 1-0-0 | 100.0%", result)
-        self.assertIn("| Overall (straights + parlays) | 0-0-0 |", result)
+        self.assertIn("| Paper recommendations | 0-0-0 |", result)
+        self.assertIn("| Overall (straights + parlays) | 1-0-0 |", result)
 
     def test_props_do_not_flag_totals(self):
         text = b.report(datetime(2026, 12, 20, 10, tzinfo=b.ET), [], ["NHL props", "NBA props"], b.load_bankroll())

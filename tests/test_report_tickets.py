@@ -38,9 +38,9 @@ class ReportTicketsTest(unittest.TestCase):
         wave2 = wave1
         self.assertIn("CFB (3 TOP PRIORITY, 1 STRONG LEAN; data/daily_market_log.csv read", text)
         self.assertIn(r"Verify sportsbook >= -170", wave1)
-        self.assertEqual(snapshot["allocated"][id(early)], 25)
-        self.assertEqual(snapshot["allocated"][id(late_top)], 25)
-        self.assertEqual(snapshot["allocated"][id(late_strong)], 15)
+        self.assertEqual(snapshot["allocated"][id(early)], 45)
+        self.assertEqual(snapshot["allocated"][id(late_top)], 45)
+        self.assertEqual(snapshot["allocated"][id(late_strong)], 25)
         self.assertIn("C @ D", wave2)
         self.assertNotIn(expensive, snapshot["active"])
         self.assertIn("Pass (Juice > -170)", text)
@@ -150,7 +150,7 @@ class ReportTicketsTest(unittest.TestCase):
                       [], self.bankroll, snapshot=snapshot)
         self.assertEqual(snapshot["parlays"][0][1], primary)
         self.assertEqual(snapshot["parlays"][1][1], [other_lean, lean])
-        self.assertEqual(snapshot["parlays"][1][2], 3)
+        self.assertEqual(snapshot["parlays"][1][2], 5)
         self.assertIn("Primary Cross-Sport Multi-Leg Parlay (3 legs)", text)
         self.assertIn("Secondary Non-Overlapping LEAN Parlay (2 legs)", text)
         self.assertNotIn("Combined Ladder Reference", text)
@@ -158,7 +158,7 @@ class ReportTicketsTest(unittest.TestCase):
         same_sport = leg("CBB", "Fifth", self.start, "Over", 140, "LEAN", .6, -110, 3)
         snapshot = {}
         report(self.now, [lean, same_sport], [], self.bankroll, snapshot=snapshot)
-        self.assertEqual(snapshot["parlays"][1][2], 3)
+        self.assertEqual(snapshot["parlays"][1][2], 5)
 
     def test_secondary_rejects_reversed_mascot_normalized_primary_matchup(self):
         primary = [
@@ -253,16 +253,25 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertNotIn("E @ F", refreshed)
         self.assertIn("**Total suggested risk** · $0.00", refreshed)
 
+    def test_daily_grading_survives_refresh_without_creating_direction_locks(self):
+        previous = (report(self.now, [], [], self.bankroll)
+                    + "\n<!-- daily-grading:start -->\n## Daily grading\n"
+                    "| Wave 3 | 07:00 PM | NBA | A @ B | Under 220 | $0.00 | LOSS |\n"
+                    "<!-- daily-grading:end -->\n")
+        rendered = report(self.now, [self.nba1], [], self.bankroll, previous)
+        self.assertIn("<!-- daily-grading:start -->", rendered)
+        self.assertNotIn("Pass (Direction locked to Under)", rendered)
+
     def test_stake_ratings_do_not_skip_strong_leans(self):
         top = [leg(sport, f"{sport} @ team", self.start, "Over", 40, "TOP PRIORITY", .7)
                for sport in ("NBA", "NFL", "CBB")]
         strong = leg("NFL", "I @ J", self.start, "Over", 40, "STRONG LEAN", .6)
         lean = leg("NBA", "K @ L", self.start, "Over", 210, "LEAN", .55)
         stakes = straight_stakes(top + [strong, self.nba1, self.nhl1, lean])
-        self.assertEqual([stakes[id(row)][0] for row in top], [25, 25, 25])
-        self.assertEqual(stakes[id(strong)][0], 15)
-        self.assertEqual(stakes[id(self.nba1)][0], 15)
-        self.assertEqual(stakes[id(self.nhl1)][0], 15)
+        self.assertEqual([stakes[id(row)][0] for row in top], [45, 45, 45])
+        self.assertEqual(stakes[id(strong)][0], 25)
+        self.assertEqual(stakes[id(self.nba1)][0], 25)
+        self.assertEqual(stakes[id(self.nhl1)][0], 25)
         self.assertEqual(stakes[id(lean)][0], 0)
 
     def test_wave_table_excludes_started(self):
@@ -272,9 +281,9 @@ class ReportTicketsTest(unittest.TestCase):
                      "Over", 210.5, "PLAY", .7, -110)
         text = report(later, [future], [], self.bankroll, previous)
         table = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
-        self.assertIn("| NBA | M @ N | Over 210.5 (main total unavailable) | PLAY | Unavailable | -110 | $15.00 |", table)
+        self.assertIn("| NBA | M @ N | Over 210.5 (main total unavailable) | PLAY | Unavailable | -110 | $25.00 |", table)
         self.assertNotIn("E @ F", table)
-        self.assertIn("**Total suggested risk** · $15.00", text)
+        self.assertIn("**Total suggested risk** · $25.00", text)
         self.assertNotIn("PLAY · STARTED", text)
 
     def test_nba_unders_are_paper_only_in_both_waves_and_parlays(self):
@@ -296,15 +305,15 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertIn("A @ B", actionable)
         self.assertIn("E @ F", actionable)
 
-    def test_late_top_play_uses_25_dollars(self):
+    def test_late_top_play_uses_45_dollars(self):
         top = leg("NHL", "Late Top @ Team", datetime(2026, 12, 14, 21, tzinfo=ET),
                   "Over", 6.5, "TOP PLAY", .6, -120)
         snapshot = {}
         text = report(self.now, [top], [], self.bankroll, snapshot=snapshot)
         wave2 = text.split("## Wave 2", 1)[1].split("**HOLD", 1)[0]
-        self.assertIn("| TOP PLAY | Unavailable | -120 | $25.00 |", wave2)
-        self.assertEqual(snapshot["allocated"][id(top)], 25)
-        self.assertIn("**Total suggested risk** · $25.00", text)
+        self.assertIn("| TOP PLAY | Unavailable | -120 | $45.00 |", wave2)
+        self.assertEqual(snapshot["allocated"][id(top)], 45)
+        self.assertIn("**Total suggested risk** · $45.00", text)
 
     def test_waves_are_ranked_and_cap_includes_parlays(self):
         strong = leg("NFL", "I @ J", self.start, "Over", 40, "STRONG LEAN", .95, -110)
@@ -316,8 +325,8 @@ class ReportTicketsTest(unittest.TestCase):
         wave2 = text.split("## Wave 2", 1)[1].split("## Wave 3", 1)[0]
         for name in ("K @ L", "A @ B", "M @ N", "C @ D", "E @ F", "I @ J"):
             self.assertIn(name, wave1)
-        self.assertIn("I @ J | Over 40 (main total unavailable) | STRONG LEAN | Unavailable | -110 | $15.00", wave1)
-        self.assertIn("**Total suggested risk** · $100.00 ($100.00 straights + $0.00 parlays", wave1)
+        self.assertIn("I @ J | Over 40 (main total unavailable) | STRONG LEAN | Unavailable | -110 | $25.00", wave1)
+        self.assertIn("**Total suggested risk** · $170.00 ($170.00 straights + $0.00 parlays", wave1)
         self.assertNotIn("I @ J", wave2)
         self.assertNotIn("**Parlay Stake**", text)
 
@@ -343,7 +352,7 @@ class ReportTicketsTest(unittest.TestCase):
     def test_one_sport_cannot_fund_a_cross_sport_parlay(self):
         text = report(self.now, [self.nba1, self.nba2], [], self.bankroll)
         self.assertIn("Requires at least three qualifying priority/strong-lean legs from two sports.", text)
-        self.assertIn("**Total suggested risk** · $30.00 ($30.00 straights + $0.00 parlays", text)
+        self.assertIn("**Total suggested risk** · $50.00 ($50.00 straights + $0.00 parlays", text)
         self.assertNotIn("**Parlay Stake**", text)
 
     def test_partial_parlay_funding_respects_balance(self):
@@ -355,10 +364,10 @@ class ReportTicketsTest(unittest.TestCase):
             leg("CBB", "D", self.start, "Over", 140, "LEAN", .7, -110, 3),
         ]
         text = report(self.now, picks, [], bankroll)
-        self.assertIn("**Total suggested risk** · $68.00 ($65.00 straights + $3.00 parlays", text)
+        self.assertIn("**Total suggested risk** · $120.00 ($115.00 straights + $5.00 parlays", text)
         self.assertIn("**WARNING: suggested risk exceeds the challenge balance", text)
-        self.assertIn("**Parlay Stake** · $3.00", text)
-        self.assertEqual(text.count("**Parlay Stake** · $3.00"), 1)
+        self.assertIn("**Parlay Stake** · $5.00", text)
+        self.assertEqual(text.count("**Parlay Stake** · $5.00"), 1)
 
     def test_stakes_are_full_before_and_after_nine(self):
         early = [leg("NBA", f"Early{i} @ B", datetime(2026, 12, 14, 20, 59, tzinfo=ET),
@@ -375,9 +384,9 @@ class ReportTicketsTest(unittest.TestCase):
         wave2 = wave1
         self.assertIn("Early4 @ B", wave1)
         self.assertNotIn("Overflow", wave1)
-        self.assertIn("**Total suggested risk** · $168.00", wave1)
+        self.assertIn("**Total suggested risk** · $300.00", wave1)
         self.assertIn("| 09:00 PM | NBA | At @ Nine", wave2)
-        self.assertIn("| TOP PRIORITY | Unavailable | -110 | $25.00 |", wave2)
+        self.assertIn("| TOP PRIORITY | Unavailable | -110 | $45.00 |", wave2)
         self.assertIn("| 10:00 PM | NHL | Late @ Game", wave2)
         self.assertIn("| 10:00 PM | CBB | Late @ Lean | Over 140 (main total unavailable) | LEAN | +3.0 pts | -110 | $0.00 (LEAN: parlay only)", wave2)
 
@@ -479,9 +488,9 @@ class ReportTicketsTest(unittest.TestCase):
         wave1 = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         wave2 = wave1
         self.assertIn("| Rating | Edge | Odds |", wave1)
-        self.assertIn("| TOP PRIORITY | +3.8 pts | -110 | $25.00 |", wave1)
-        self.assertIn("| PLAY | Unavailable | -110 | $15.00 |", wave1)
-        self.assertIn("| TOP PLAY | +3.8 pp | -120 | $25.00 |", wave2)
+        self.assertIn("| TOP PRIORITY | +3.8 pts | -110 | $45.00 |", wave1)
+        self.assertIn("| PLAY | Unavailable | -110 | $25.00 |", wave1)
+        self.assertIn("| TOP PLAY | +3.8 pp | -120 | $45.00 |", wave2)
 
 
 if __name__ == "__main__":
