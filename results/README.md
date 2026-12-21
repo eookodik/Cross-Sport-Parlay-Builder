@@ -1,8 +1,8 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-20 · Updated 2026-12-20 07:06 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_slate.md read 2026-12-21T00:06:47.860830+00:00; artifact 17374726404 (2026-12-20T15:56:47Z)/reports/ppp/daily_market_log.csv read 2026-12-21T00:06:47.860948+00:00) | NFL (1 TOP PRIORITY, 1 STRONG LEAN; results/nfl_slate.json read 2026-12-21T00:06:46.983777+00:00; results/README.md read 2026-12-21T00:06:47.160471+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-21T00:06:47.305780+00:00) | CBB (1 TOP PRIORITY, 3 LEAN; results/README.md read 2026-12-21T00:06:48.026726+00:00; results/2026-12-20/50644578875/v16-shadow-predictions/v16_today.csv read 2026-12-21T00:06:48.170120+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-20-50658610315.csv read 2026-12-21T00:06:48.521074+00:00) | Soccer (0 picks; results/README.md read 2026-12-21T00:06:48.685180+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-21T00:06:48.827773+00:00; data/daily_props_log.csv read 2026-12-21T00:06:48.969280+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-21T00:06:49.134524+00:00; data/daily_props_log.csv read 2026-12-21T00:06:49.312011+00:00) | NFL props (read; results/README.md read 2026-12-21T00:06:49.501541+00:00; data/daily_props_log.csv read 2026-12-21T00:06:49.672662+00:00)<br>
-<!-- cbb-unavailable: [["alcorn state","minnesota"],["arizona state","san diego"],["army black","rutgers"],["bethune-cookman","north texas mean green"],["boston college","new haven chargers"],["boston university terriers","umass lowell river"],["bryant","delaware blue hens"],["cal state fullerton","utah tech trailblazers"],["california","southern"],["central connecticut","fordham"],["colgate","siena"],["dartmouth big green","sacred heart"],["duquesne","niagara"],["fairleigh dickinson","nebraska cornhuskers"],["florida international","lehigh mountain"],["gardner-webb","georgia"],["harvard","northern kentucky norse"],["hawai'i","uc irvine"],["howard","utep miners"],["idaho state","north dakota state"],["jackson state","saint louis"],["kent state","omaha mavericks"],["loyola chicago ramblers","nevada"],["manhattan","new hampshire"],["marist","tennessee"],["montana state","north dakota"],["northwestern","oklahoma state"],["oregon","portland state"],["robert morris","vermont"]] -->
+**Report date** · 2026-12-21 · Updated 2026-12-21 11:27 AM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (pending 2026-12-21 report (latest 2026-12-20); results/README.md read 2026-12-21T16:27:55.941807+00:00; pending 2026-12-21 report (latest 2026-12-20) read 2026-12-21T16:27:55.941945+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-21T16:27:55.156762+00:00; results/README.md read 2026-12-21T16:27:55.362386+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-21T16:27:55.526867+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-21T16:27:56.095318+00:00) | NHL (pending 2026-12-21 report (latest 2026-12-20); results/README.md read 2026-12-21T16:27:56.576103+00:00; pending 2026-12-21 report (latest 2026-12-20) read 2026-12-21T16:27:56.576145+00:00) | Soccer (0 picks; results/README.md read 2026-12-21T16:27:56.737927+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-21T16:27:56.969695+00:00; data/daily_props_log.csv read 2026-12-21T16:27:57.154154+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-21T16:27:57.308483+00:00; data/daily_props_log.csv read 2026-12-21T16:27:57.765189+00:00) | NFL props (read; results/README.md read 2026-12-21T16:27:57.895815+00:00; data/daily_props_log.csv read 2026-12-21T16:27:58.296808+00:00)<br>
+<!-- cbb-unavailable: [] -->
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -15,35 +15,33 @@
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
 
-**Wave 1 straight risk** · $0.00 ($0.00 paper tracked separately)
+**Wave 1 straight risk** · $0.00
 
 ## Wave 2 — Mid & Late Afternoon (2:31 PM–6:59 PM ET)
 
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
 
-**Wave 2 straight risk** · $0.00 ($0.00 paper tracked separately)
+**Wave 2 straight risk** · $0.00
 
 ## Wave 3 — Evening & Prime Time (7:00 PM ET+)
 
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
-| 07:30 PM | CBB | Missouri Tigers vs Illinois Fighting Illini | Over 167.5 (-3.0 buy) | LEAN | +5.4 pts | -152 | $0.00 (LEAN: parlay only) |
-| 08:00 PM | NBA | Pistons @ Celtics | Over 210.5 (-3.0 buy) | PLAY | +9.4 pts | -140\* (Verify FanDuel >= -170) | $15.00 |
 
-**Wave 3 straight risk** · $15.00 ($0.00 paper tracked separately)
+**Wave 3 straight risk** · $0.00
 
-**Total suggested risk** · $15.00 ($15.00 straights + $0.00 parlays; $0.00 paper tracked separately; excludes reference tickets)
+**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
 
-Soccer straights qualify at -240 or better and are tracked separately as paper recommendations. These are suggestions, not records of bets placed; account for existing exposure before wagering.
-CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL TOP PLAY and qualifying Over 5.5 plays receive a $25 straight stake. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
+Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.
+CBB games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
-**NO PARLAY TODAY**
+**INCOMPLETE BOARD** · Missing current source data for NBA, CBB, NHL.
 
-## Cross-sport tickets · 2026-12-20
+## Cross-sport tickets · 2026-12-21
 
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
@@ -67,7 +65,7 @@ CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, ST
 
 | Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |
 |---|---|---|---:|---:|---|
-| — | No qualifying watchlist games | — | — | — | $0.00 (Watchlist Only) |
+| — | Today's CBB feed unavailable | — | — | — | $0.00 (Watchlist Only) |
 
 <!-- daily-grading:start -->
 ## Daily grading · 2026-12-20
