@@ -1,6 +1,6 @@
 # Performance
 
-**Last grading run** · 2026-12-21 06:02 AM EST
+**Last grading run** · 2026-12-21 09:23 AM EST
 
 Recommendations, not confirmed placed bets. Baseline: December 16, 2026. Recommendations are reconstructed from committed pregame model reports. Estimated -140 prices and parlays containing them produce estimated profits. One unit is $15. Win rates exclude pushes.
 
