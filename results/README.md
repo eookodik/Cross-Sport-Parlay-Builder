@@ -78,10 +78,10 @@ Recommendations and published stakes, not confirmed bets. Estimated prices yield
 
 | Category | W-L-P | Win % | Total Wagered | Net Profit | Real ROI |
 |---|---:|---:|---:|---:|---:|
-| All funded recommendations | 5-1-0 | 83.3% | $86.00 | $32.64 | 37.95% |
-| Straights | 3-1-0 | 75.0% | $80.00 | $16.91 | 21.14% |
-| Parlays | 2-0-0 | 100.0% | $6.00 | $15.73 | 262.17% |
-Pending funded recommendations: 2.
+| All funded recommendations | 6-2-0 | 75.0% | $114.00 | $47.50 | 41.67% |
+| Straights | 4-1-0 | 80.0% | $105.00 | $34.77 | 33.11% |
+| Parlays | 2-1-0 | 66.7% | $9.00 | $12.73 | 141.44% |
+Pending funded recommendations: 0.
 
 ### Section B — Full Model Slate (Including $0 LEANs)
 
@@ -90,15 +90,15 @@ Game picks only; parlays are counted in Section A. Each game uses the latest ava
 | Wave | W-L-P | Win % | Pending |
 |---|---:|---:|---:|
 | Wave 1 | 1-0-0 | 100.0% | 0 |
-| Wave 2 | 3-1-0 | 75.0% | 1 |
+| Wave 2 | 4-1-0 | 80.0% | 0 |
 | Wave 3 | 2-0-0 | 100.0% | 0 |
-| Full slate | 6-1-0 | 85.7% | 1 |
+| Full slate | 7-1-0 | 87.5% | 0 |
 
 | Wave | Start ET | Sport | Matchup | Pick | Stake | Result |
 |---|---|---|---|---|---:|---|
 | Wave 1 | 01:00 PM | CBB | Florida State Seminoles vs Houston Cougars | Over 146.5 | $0.00 | WIN |
 | Wave 2 | 03:00 PM | CBB | Virginia Cavaliers vs UConn Huskies | Over 140.5 | $25.00 | LOSS |
-| Wave 2 | 04:25 PM | NFL | DAL @ LA | Over 48.5 | $25.00 | PENDING |
+| Wave 2 | 04:25 PM | NFL | DAL @ LA | Over 48.5 | $25.00 | WIN |
 | Wave 2 | 04:25 PM | NFL | DEN @ LV | Over 41.5 | $15.00 | WIN |
 | Wave 2 | 05:00 PM | NHL | DAL @ WPG | Over 5.5 | $25.00 | WIN |
 | Wave 2 | 06:00 PM | CBB | Florida Atlantic Owls vs Colorado State Rams | Over 154.5 | $0.00 | WIN |

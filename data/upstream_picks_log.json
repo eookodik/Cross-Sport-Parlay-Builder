@@ -5298,9 +5298,9 @@
     "line": "48.5",
     "source": "results/nfl_slate.json@eaa34298704d9466f0f3b8dde1a9aedb4ff116e5",
     "espn_id": "",
-    "result": "",
-    "score": "",
-    "score_source": "",
+    "result": "WIN",
+    "score": "Los Angeles Rams 30 + Dallas Cowboys 23",
+    "score_source": "https://www.espn.com/nfl/game/_/gameId/401873136",
     "side_key": ""
   },
   {
