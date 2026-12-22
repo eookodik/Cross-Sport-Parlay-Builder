@@ -7,6 +7,24 @@ from report_history import reconstruct
 
 
 class WaveSources(unittest.TestCase):
+    def test_wave_four_boundary_and_reconstruction(self):
+        now = datetime(2026, 12, 20, 10, tzinfo=b.ET)
+        rows = [
+            b.leg("Soccer", name, now.replace(hour=hour, minute=minute),
+                  "Over", 2.5, "STRONG LEAN", None, -240, main_total=2.5)
+            for hour, minute, name in [(20, 59, "A @ B"), (21, 0, "C @ D"),
+                                       (22, 30, "E @ F")]
+        ]
+        text = b.report(now, rows, [], b.load_bankroll())
+        wave3 = text.split("## Wave 3", 1)[1].split("## Wave 4", 1)[0]
+        wave4 = text.split("## Wave 4", 1)[1].split("## ", 1)[0]
+        self.assertIn("A @ B", wave3)
+        self.assertNotIn("C @ D", wave3)
+        self.assertIn("C @ D", wave4)
+        self.assertIn("E @ F", wave4)
+        self.assertEqual({row["matchup"] for row in reconstruct([(now, text)])},
+                         {"A @ B", "C @ D", "E @ F"})
+
     def test_missing_artifact(self):
         source = """# NBA daily picks · 2026-12-20
 ## PLAY and STRONG LEAN

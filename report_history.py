@@ -37,11 +37,11 @@ def parse_report(text, published):
     scoring_sports = {"CBB", "NBA", "NHL", "NFL", "CFB", "Soccer"}
     missing = tuple(part.strip() for part in missing_match[1].split(",")
                     if part.strip() in scoring_sports) if missing_match else ()
-    headings = list(re.finditer(r"^## (Wave [123](?:\b[^\n]*)?|Before Wave 1[^\n]*)$", text, re.M))
+    headings = list(re.finditer(r"^## (Wave [1234](?:\b[^\n]*)?|Before Wave 1[^\n]*)$", text, re.M))
     waves = [heading.group(1).split(" ", 2)[1] for heading in headings
              if heading.group(1).startswith("Wave ")]
-    if waves not in (["1", "2"], ["1", "2", "3"]):
-        raise ValueError("Report must contain ordered Wave 1 and Wave 2, with optional Wave 3")
+    if waves not in (["1", "2"], ["1", "2", "3"], ["1", "2", "3", "4"]):
+        raise ValueError("Report must contain ordered Wave 1 and Wave 2, with optional Waves 3 and 4")
     active, allocated, paper = [], {}, set()
     for heading in headings:
         end = re.search(r"^## ", text[heading.end():], re.M)

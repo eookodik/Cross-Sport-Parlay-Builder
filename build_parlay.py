@@ -873,7 +873,8 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
 
     windows = (("Wave 1 — Morning & Early Afternoon (9:00 AM–2:30 PM ET)", time(9), time(14, 31)),
                ("Wave 2 — Mid & Late Afternoon (2:31 PM–6:59 PM ET)", time(14, 31), time(19)),
-               ("Wave 3 — Evening & Prime Time (7:00 PM ET+)", time(19), time.max))
+               ("Wave 3 — Evening & Prime Time (7:00 PM–8:59 PM ET)", time(19), time(21)),
+               ("Wave 4 — Late Evening (9:00 PM ET+)", time(21), time.max))
     soccer_parlay = list(soccer_parlay) if all(row[2] > now for row in soccer_parlay) else []
     visible = active
     for title, begin, end in windows:
