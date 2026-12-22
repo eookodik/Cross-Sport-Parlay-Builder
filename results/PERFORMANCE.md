@@ -1,6 +1,6 @@
 # Performance
 
-**Last grading run** · 2026-12-21 09:23 AM EST
+**Last grading run** · 2026-12-22 09:23 AM EST
 
 Recommendations, not confirmed placed bets. Baseline: December 16, 2026. Recommendations are reconstructed from committed pregame model reports. Estimated -140 prices and parlays containing them produce estimated profits. One unit is $15. Win rates exclude pushes.
 
@@ -10,9 +10,9 @@ A straight freezes at its scheduled start; a ticket freezes at its first leg's s
 
 | Category | W-L-P | Win % |
 |---|---:|---:|
-| All tracked recommendations | 28-10-0 | 73.7% |
-| Straights | 18-4-0 | 81.8% |
-| Parlays | 10-6-0 | 62.5% |
+| All tracked recommendations | 29-13-0 | 69.0% |
+| Straights | 19-5-0 | 79.2% |
+| Parlays | 10-8-0 | 55.6% |
 
 ## Model vs. Parlay Builder
 
@@ -20,9 +20,9 @@ Selected records include only settled straights in the saved log. A leak alert m
 
 | Sport | Upstream Model Record | Upstream Win % | Parlay Builder Selected Record | Selected Win % | Delta (+/- %) |
 |---|---:|---:|---:|---:|---:|
-| CBB | 7-2-0 | 77.8% | 6-2-0 | 75.0% | -2.8 pp |
-| NBA | 5-0-0 | 100.0% | 3-0-0 | 100.0% | +0.0 pp |
-| NHL | 4-2-0 | 66.7% | 4-2-0 | 66.7% | +0.0 pp |
+| CBB | 7-3-0 | 70.0% | 6-3-0 | 66.7% | -3.3 pp **LEAK ALERT** |
+| NBA | 5-1-0 | 83.3% | 3-0-0 | 100.0% | +16.7 pp |
+| NHL | 4-2-0 | 66.7% | 5-2-0 | 71.4% | +4.8 pp |
 | NFL | 3-0-0 | 100.0% | 2-0-0 | 100.0% | +0.0 pp |
 | CFB | Unavailable | — | 3-0-0 | 100.0% | — |
 | Soccer | Unavailable | — | 0-0-0 | — | — |
@@ -35,23 +35,23 @@ Era: **v2_live_rules** (December 16, 2026 onward).
 
 | Category | W-L-P | Win % |
 |---|---:|---:|
-| Overall (straights + parlays) | 28-10-0 | 73.7% |
-| Overall straights | 18-4-0 | 81.8% |
-| CBB | 6-2-0 | 75.0% |
+| Overall (straights + parlays) | 29-13-0 | 69.0% |
+| Overall straights | 19-5-0 | 79.2% |
+| CBB | 6-3-0 | 66.7% |
 | NBA | 3-0-0 | 100.0% |
-| NHL | 4-2-0 | 66.7% |
+| NHL | 5-2-0 | 71.4% |
 | NFL | 2-0-0 | 100.0% |
 | CFB | 3-0-0 | 100.0% |
 | Soccer | 0-0-0 | — |
-| TOP PRIORITY | 5-1-0 | 83.3% |
+| TOP PRIORITY | 6-1-0 | 85.7% |
 | TOP PLAY | 0-1-0 | 0.0% |
-| STRONG LEAN | 9-1-0 | 90.0% |
-| Parlays | 10-6-0 | 62.5% |
+| STRONG LEAN | 9-2-0 | 81.8% |
+| Parlays | 10-8-0 | 55.6% |
 
 | Settled recommendations | Stake | Net profit | ROI |
 |---|---:|---:|---:|
-| All (includes estimates) | $438.00 | $254.96 (+16.9973 units) | 58.21% |
-| Verified prices | $170.00 | $28.24 (+1.8827 units) | 16.61% |
+| All (includes estimates) | $518.00 | $252.57 (+16.8380 units) | 48.76% |
+| Verified prices | $250.00 | $25.85 (+1.7233 units) | 10.34% |
 | Estimated prices | $268.00 | $226.72 (+15.1147 units) | 84.60% |
 
 ## Soccer paper tracking
@@ -61,12 +61,12 @@ Era: **v2_live_rules** (December 16, 2026 onward).
 | Paper recommendations | 0-0-0 | — |
 Paper pending: 0. Paper results are excluded from the funded recommendation and ROI totals.
 
-Pending funded recommendations: 5. Reconstructed rows: 46.
+Pending funded recommendations: 5. Reconstructed rows: 53.
 Rows graded from ESPN final-score pages via search: 0; other grades use ESPN scoreboards.
 Final scores include overtime. Parlay pushes remove that leg; all-push tickets refund. Profits are rounded to cents per ticket. Game IDs are deterministic sport-and-team identifiers; parlay IDs identify daily ticket slots and versions. Pregame snapshots freeze when a game or the first parlay leg starts. Unmatched or unfinished games remain pending.
 
 
-## Daily grading · 2026-12-20
+## Daily grading · 2026-12-21
 
 Recommendations and published stakes, not confirmed bets. Estimated prices yield estimated ROI. Historical soccer paper stakes remain excluded from funded results. Settled amounts exclude pending plays; win rates exclude pushes.
 
@@ -74,9 +74,9 @@ Recommendations and published stakes, not confirmed bets. Estimated prices yield
 
 | Category | W-L-P | Win % | Total Wagered | Net Profit | Real ROI |
 |---|---:|---:|---:|---:|---:|
-| All funded recommendations | 6-2-0 | 75.0% | $114.00 | $47.50 | 41.67% |
-| Straights | 4-1-0 | 80.0% | $105.00 | $34.77 | 33.11% |
-| Parlays | 2-1-0 | 66.7% | $9.00 | $12.73 | 141.44% |
+| All funded recommendations | 1-3-0 | 25.0% | $80.00 | $-2.39 | -2.99% |
+| Straights | 1-1-0 | 50.0% | $70.00 | $7.61 | 10.87% |
+| Parlays | 0-2-0 | 0.0% | $10.00 | $-10.00 | -100.00% |
 Pending funded recommendations: 0.
 
 ### Section B — Full Model Slate (Including $0 LEANs)
@@ -85,18 +85,15 @@ Game picks only; parlays are counted in Section A. Each game uses the latest ava
 
 | Wave | W-L-P | Win % | Pending |
 |---|---:|---:|---:|
-| Wave 1 | 1-0-0 | 100.0% | 0 |
-| Wave 2 | 4-1-0 | 80.0% | 0 |
-| Wave 3 | 2-0-0 | 100.0% | 0 |
-| Full slate | 7-1-0 | 87.5% | 0 |
+| Wave 1 | 0-0-0 | — | 0 |
+| Wave 2 | 0-1-0 | 0.0% | 0 |
+| Wave 3 | 2-2-0 | 50.0% | 0 |
+| Full slate | 2-3-0 | 40.0% | 0 |
 
 | Wave | Start ET | Sport | Matchup | Pick | Stake | Result |
 |---|---|---|---|---|---:|---|
-| Wave 1 | 01:00 PM | CBB | Florida State Seminoles vs Houston Cougars | Over 146.5 | $0.00 | WIN |
-| Wave 2 | 03:00 PM | CBB | Virginia Cavaliers vs UConn Huskies | Over 140.5 | $25.00 | LOSS |
-| Wave 2 | 04:25 PM | NFL | DAL @ LA | Over 48.5 | $25.00 | WIN |
-| Wave 2 | 04:25 PM | NFL | DEN @ LV | Over 41.5 | $15.00 | WIN |
-| Wave 2 | 05:00 PM | NHL | DAL @ WPG | Over 5.5 | $25.00 | WIN |
-| Wave 2 | 06:00 PM | CBB | Florida Atlantic Owls vs Colorado State Rams | Over 154.5 | $0.00 | WIN |
-| Wave 3 | 07:30 PM | CBB | Missouri Tigers vs Illinois Fighting Illini | Over 167.5 | $0.00 | WIN |
-| Wave 3 | 08:00 PM | NBA | Pistons @ Celtics | Over 210.5 | $15.00 | WIN |
+| Wave 2 | 05:30 PM | CBB | Boise State Broncos vs Santa Clara Broncos | Over 164.5 | $0.00 | LOSS |
+| Wave 3 | 07:00 PM | CBB | Iowa Hawkeyes vs Alabama Crimson Tide | Over 151.5 | $25.00 | LOSS |
+| Wave 3 | 07:00 PM | NHL | CBJ @ PHI | Over 5.5 | $45.00 | WIN |
+| Wave 3 | 08:00 PM | CBB | Oregon State Beavers vs New Mexico Lobos | Over 162.5 | $0.00 | LOSS |
+| Wave 3 | 09:00 PM | CBB | Arizona Wildcats vs Northern Illinois Huskies | Over 149.5 | $0.00 | WIN |
