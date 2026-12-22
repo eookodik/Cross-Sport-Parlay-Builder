@@ -14,6 +14,9 @@ on:
       timezone: America/New_York
     - cron: '35 18 * * *'
       timezone: America/New_York
+    # Wave 4 (9:00 PM+ ET) sync; Waves 1-3 stay untouched.
+    - cron: '30 20 * * 0-6'
+      timezone: America/New_York
   workflow_dispatch:
   repository_dispatch:
     types: [model-updated]
