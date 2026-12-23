@@ -330,6 +330,26 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertNotIn("I @ J", wave2)
         self.assertNotIn("**Parlay Stake**", text)
 
+    def test_daily_cap_counts_all_waves_and_funded_parlays(self):
+        now = datetime(2026, 12, 14, 10, tzinfo=ET)
+        picks = [
+            leg("NBA", f"Team {i} @ Opponent {i}",
+                datetime(2026, 12, 14, 13 if i < 3 else 21, tzinfo=ET),
+                "Over", 210.5, "TOP PRIORITY", .7, -110)
+            for i in range(5)
+        ]
+        strong = leg("NBA", "Strong @ Opponent", self.start, "Over", 210.5, "STRONG LEAN", .7, -110)
+        bankroll = dict(self.bankroll, challenge_balance=500)
+        text = report(now, [*picks, strong], [], bankroll)
+        self.assertIn("**Total suggested risk** · $250.00 ($250.00 straights + $0.00 parlays", text)
+        self.assertNotIn("daily cap", text)
+
+        nhl = leg("NHL", "Strong @ Opponent", self.start, "Over", 5.5, "STRONG LEAN", .7, -110)
+        text = report(now, [*picks, nhl], [], bankroll)
+        self.assertIn("**Total suggested risk** · $255.00 ($250.00 straights + $5.00 parlays", text)
+        self.assertIn("**WARNING: suggested risk is over your $250 daily cap.**", text)
+        self.assertNotIn("suggested risk exceeds the challenge balance", text)
+
     def test_earlier_starts_break_rating_ties_before_probability_and_edge(self):
         now = datetime(2026, 12, 14, 13, tzinfo=ET)
         early = leg("CBB", "Early", datetime(2026, 12, 14, 14, 30, tzinfo=ET),

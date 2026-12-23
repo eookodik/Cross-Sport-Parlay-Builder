@@ -24,6 +24,7 @@ TIERS = BASELINE_PROBABILITY.keys()
 ESTIMATED_ODDS = -140
 MAX_JUICE = -145
 ALT_TOTAL_MAX_JUICE = -170
+DAILY_RISK_CAP = 250
 NFL_RANK = {}
 SOURCE_READS = {}
 GAME_ENVIRONMENTS = {}
@@ -894,6 +895,8 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
         lines.append("")
     lines.extend([f"**Total suggested risk** · ${total_risk:.2f} "
                   f"(${straight_total:.2f} straights + ${parlay_total:.2f} parlays; excludes reference tickets)", ""])
+    if total_risk > DAILY_RISK_CAP:
+        lines.extend([f"**WARNING: suggested risk is over your ${DAILY_RISK_CAP} daily cap.**", ""])
     if total_risk > bankroll["challenge_balance"]:
         lines.extend(["**WARNING: suggested risk exceeds the challenge balance; do not treat all stakes as funded.**", ""])
     lines.extend(["", "**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**", "",
