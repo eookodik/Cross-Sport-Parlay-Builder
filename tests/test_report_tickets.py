@@ -195,6 +195,27 @@ class ReportTicketsTest(unittest.TestCase):
             starts = [datetime.strptime(line.split("|")[2].strip(), "%I:%M %p") for line in rows]
             self.assertEqual(starts, sorted(starts))
 
+    def test_every_wave_and_ticket_displays_each_legs_sport(self):
+        now = self.now.replace(hour=8)
+        picks = [
+            leg(sport, f"Game {hour}", now.replace(hour=hour), "Over", 150,
+                tier, .7, -110, 3, 153)
+            for sport, hour, tier in (
+                ("NBA", 10, "TOP PRIORITY"), ("CFB", 15, "TOP PRIORITY"),
+                ("CBB", 19, "STRONG LEAN"), ("NHL", 21, "STRONG LEAN"),
+                ("NFL", 20, "LEAN"), ("CBB", 22, "LEAN"))
+        ]
+        text = report(now, picks, [], self.bankroll)
+        for number, sport in enumerate(("NBA", "CFB", "CBB", "NHL"), 1):
+            section = text.split(f"## Wave {number}", 1)[1].split("\n## ", 1)[0]
+            self.assertIn("| Start ET | Sport | Matchup |", section)
+            self.assertIn(f"| {sport} | Game ", section)
+        for number, sports in ((1, ("NBA", "CFB", "CBB", "NHL")), (2, ("NFL", "CBB"))):
+            section = text.split(f"## Ticket {number}", 1)[1].split("\n## ", 1)[0]
+            self.assertIn("| Leg # | Start ET | Sport | Matchup |", section)
+            for sport in sports:
+                self.assertIn(f"| {sport} | Game ", section)
+
     def test_primary_accepts_more_than_six_and_soccer_follows_tickets(self):
         primary = [
             leg("NBA" if i % 2 else "NHL", f"Game {i}", self.start.replace(hour=19 + i // 2),
@@ -216,9 +237,9 @@ class ReportTicketsTest(unittest.TestCase):
 
     def test_schedule_uses_local_eastern_time_every_day(self):
         workflow = Path(".github/workflows/daily_parlay.yml").read_text(encoding="utf-8")
-        for cron in ("45 10 * * *", "10 11 * * *", "0 14 * * *", "35 18 * * *"):
+        for cron in ("45 10 * * *", "10 11 * * *", "0 14 * * *", "35 18 * * *", "30 20 * * 0-6"):
             self.assertIn(f"- cron: '{cron}'\n      timezone: America/New_York", workflow)
-        self.assertEqual(workflow.count("- cron:"), 4)
+        self.assertEqual(workflow.count("- cron:"), 5)
 
     def test_wave_boundaries_chronology_and_single_board_rows(self):
         now = datetime(2026, 12, 14, 8, tzinfo=ET)

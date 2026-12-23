@@ -789,7 +789,8 @@ def sync_audit(legs, missing, source_reads, cbb_watchlist):
             continue
         files = "; ".join(f"{path} read {when.isoformat(timespec='microseconds')}"
                           for path, when in source_reads.get(sport, ())) or "no file read"
-        status = "WARNING: source read or parse failed" if sport in missing else "read"
+        status = (next((path for path, _ in source_reads.get(sport, ()) if path.startswith("waiting ")),
+                       "WARNING: source read or parse failed") if sport in missing else "read")
         entries.append(f"{sport} ({status}; {files})")
     return "**Sync Audit** (ingested before start/price filters; UTC read times) · " + " | ".join(entries)
 
@@ -932,9 +933,9 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
     if soccer_parlay:
         lines.extend(["## Soccer ranked Over 2.5 parlay · source reference", "",
                       "Unfunded reference; prices may be from different sportsbooks.", "",
-                      "| Start ET | Matchup | Selection | Odds |", "|---|---|---|---:|"])
+                      "| Start ET | Sport | Matchup | Selection | Odds |", "|---|---|---|---|---:|"])
         for row in soccer_parlay:
-            lines.append(f"| {row[2]:%Y-%m-%d %I:%M %p} | {row[1]} | Over 2.5 | {row[7]:+.0f} |")
+            lines.append(f"| {row[2]:%Y-%m-%d %I:%M %p} | {row[0]} | {row[1]} | Over 2.5 | {row[7]:+.0f} |")
         lines.extend(["", f"**Combined Odds** · {odds(soccer_parlay)}", ""])
     for sport in ("NFL", "CBB"):
         sport_picks = [row for row in active if row[0] == sport]
@@ -1050,8 +1051,13 @@ def main():
             data = prop_parlay.fetch(sport, "data/daily_props_log.csv")
             record_source_read(f"{sport} props", "data/daily_props_log.csv")
             prop_tickets[sport] = prop_parlay.select(sport, source, data, now)
+        except prop_parlay.PendingPropReport as error:
+            print(str(error))
+            record_source_read(f"{sport} props", str(error))
+            missing.append(f"{sport} props")
         except (HTTPError, OSError, ValueError, KeyError, IndexError, TypeError, csv.Error) as error:
-            print(f"{sport} props source unavailable ({type(error).__name__}).")
+            detail = str(error) if isinstance(error, ValueError) and str(error).startswith("GitHub API ") else type(error).__name__
+            print(f"{sport} props source unavailable ({detail}).")
             missing.append(f"{sport} props")
     if all(sport in missing for sport in ("NFL", "CFB", "NBA", "CBB", "NHL", "Soccer")):
         raise SystemExit("No current source was readable. Check secret access and source publications.")

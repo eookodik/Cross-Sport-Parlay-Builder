@@ -4,10 +4,11 @@ import json
 import unittest
 from datetime import datetime
 from unittest.mock import patch
+from urllib.error import HTTPError
 
-from build_parlay import ET, cbb, cbb_game, leg, nhl, report
+from build_parlay import ET, cbb, cbb_game, leg, nhl, report, sync_audit
 from picks_tracker import purge_unavailable
-from prop_parlay import select
+from prop_parlay import PendingPropReport, fetch, select
 from report_history import parse_report
 
 
@@ -116,6 +117,45 @@ class SourceFormatTest(unittest.TestCase):
             self.assertEqual(select("NHL", altered, csv_text([nhl_row]), self.now), [])
         self.assertEqual(select("NBA", nba_report.replace("Over 4.5", "Over 5.5"),
                                 csv_text([nba]), self.now), [])
+
+    def test_props_skip_archived_rows_before_parsing_values(self):
+        nba = dict(game_time="2026-12-21T19:30:00-05:00", player="Jrue Holiday",
+                   market="rebounds", line="4.5", odds="128", projection="7.77", minutes="32",
+                   probability=".8", tier="TOP PRIORITY", side="over", locked="false", edge="3.27",
+                   team="POR", opponent="BKN")
+        archived = dict(nba, game_time="2026-12-20T19:30:00-05:00", line="not a number")
+        source = ("# NBA Player Props\n_Generated Dec 21, 2026 11:36 AM ET_\n"
+                  "## Top Individual NBA Player Prop Plays\n"
+                  "| Tip-Off ET | Matchup | Player | Prop | Odds | Tier |\n"
+                  "|---|---|---|---|---|---|\n"
+                  "| Dec 21, 2026 · 7:30 PM ET | POR @ BKN | Jrue Holiday (POR) | Rebounds Over 4.5 | 128 | TOP PRIORITY |\n")
+        self.assertEqual([pick["player"] for pick in select("NBA", source, csv_text([archived, nba]), self.now)],
+                         ["Jrue Holiday"])
+
+    def test_stale_prop_reports_are_pending_even_if_today_appears_elsewhere(self):
+        sources = {
+            "NBA": "# NBA Player Props\n_Generated Dec 20, 2026 11:36 AM ET_\n2026-12-21 Dec 21, 2026",
+            "NHL": "# NHL Player Props — 2026-12-26\n",
+            "NFL": "# NFL Player Props\n\nUpdated: 2026-12-20 06:28 PM EST\n",
+        }
+        for sport, source in sources.items():
+            with self.subTest(sport=sport), self.assertRaisesRegex(
+                    PendingPropReport, f"waiting for {sport} player prop report for 2026-12-21"):
+                select(sport, source, "", self.now)
+
+    def test_pending_props_audit_distinguishes_stale_report_from_read_failure(self):
+        reason = "waiting for NHL player prop report for 2026-12-21 (source date 2026-12-26)"
+        audit = sync_audit([], ["NHL props", "NBA props"],
+                           {"NHL props": [("results/README.md", self.now), (reason, self.now)]}, [])
+        self.assertIn(f"NHL props ({reason};", audit)
+        self.assertIn("NBA props (WARNING: source read or parse failed;", audit)
+
+    def test_prop_missing_file_reports_source_path_and_status(self):
+        error = HTTPError("https://api.github.com/", 404, "Not Found", {}, None)
+        with patch.dict("os.environ", {"GH_PAT": "test-token"}), \
+             patch("prop_parlay.urlopen", side_effect=error):
+            with self.assertRaisesRegex(ValueError, "GitHub API contents/data/daily_props_log.csv returned HTTP 404"):
+                fetch("NBA", "data/daily_props_log.csv")
 
     def test_low_cbb_cached_straights_and_tickets_are_purged_when_source_unavailable(self):
         low = dict(date="2026-12-21", start_et=self.start.isoformat(), sport="CBB",

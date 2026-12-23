@@ -97,6 +97,7 @@ class NewSlateTests(unittest.TestCase):
         self.assertNotIn("See ticket below", wave1)
         self.assertIn("C @ D", wave2)
         self.assertIn("G @ H", text.split("## Soccer ranked Over 2.5 parlay", 1)[1])
+        self.assertIn("| Soccer | G @ H |", text.split("## Soccer ranked Over 2.5 parlay", 1)[1])
         with patch("build_parlay.contents", return_value=source.replace("Over 3.5", "Under 3.5", 1).encode()):
             with self.assertRaises(ValueError):
                 soccer("2026-12-20")

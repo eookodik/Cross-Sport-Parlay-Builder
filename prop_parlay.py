@@ -3,9 +3,14 @@ import csv
 import io
 import re
 from datetime import datetime
+from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 import os
+
+
+class PendingPropReport(ValueError):
+    pass
 
 
 def fetch(sport, path):
@@ -14,8 +19,11 @@ def fetch(sport, path):
         headers={"Accept": "application/vnd.github.raw+json", "User-Agent": "Cross-Sport-Parlay-Builder"},
     )
     request.add_unredirected_header("Authorization", f"Bearer {os.environ['GH_PAT']}")
-    with urlopen(request, timeout=45) as response:
-        return response.read().decode("utf-8-sig")
+    try:
+        with urlopen(request, timeout=45) as response:
+            return response.read().decode("utf-8-sig")
+    except HTTPError as error:
+        raise ValueError(f"GitHub API contents/{path} returned HTTP {error.code}") from None
 
 
 def individual_rows(text):
@@ -75,13 +83,19 @@ def select(sport, report, data, now):
     from build_parlay import instant, numeric
 
     if sport == "NHL":
-        current = now.strftime("%Y-%m-%d") in report.splitlines()[0]
+        date_match = re.search(r"^# NHL Player Props.*?(\d{4}-\d{2}-\d{2})", report, re.M)
+        date_format = "%Y-%m-%d"
     elif sport == "NBA":
-        current = now.strftime("%b %d, %Y").replace(" 0", " ") in report
+        date_match = re.search(r"^_?Generated\s+([A-Za-z]{3} \d{1,2}, \d{4})\b", report, re.M)
+        date_format = "%b %d, %Y"
     else:
-        current = now.strftime("%Y-%m-%d") in report.splitlines()[2]
-    if not current:
-        raise ValueError(f"{sport} player prop report is not current")
+        date_match = re.search(r"^Updated:\s*(\d{4}-\d{2}-\d{2})\b", report, re.M)
+        date_format = "%Y-%m-%d"
+    if not date_match:
+        raise ValueError(f"{sport} player prop report date is missing")
+    report_date = datetime.strptime(date_match[1], date_format).date()
+    if report_date != now.date():
+        raise PendingPropReport(f"waiting for {sport} player prop report for {now.date()} (source date {report_date})")
     published = individual_rows(report)
     reader = csv.DictReader(io.StringIO(data))
     if not reader.fieldnames:
@@ -89,8 +103,10 @@ def select(sport, report, data, now):
     rows = list(reader)
     choices = []
     for row in rows:
+        start = instant(row[{"NBA": "game_time", "NHL": "puck_drop", "NFL": "kickoff"}[sport]])
+        if start.date() != now.date() or start <= now:
+            continue
         if sport == "NBA":
-            start = instant(row["game_time"])
             player, market, line = row["player"], row["market"], numeric(row["line"])
             price, projection = numeric(row["odds"]), numeric(row["projection"])
             minutes, probability = numeric(row["minutes"]), numeric(row["probability"])
@@ -104,7 +120,6 @@ def select(sport, report, data, now):
             edge = numeric(row["edge"])
             matchup = f"{row['team']} vs {row['opponent']}"
         elif sport == "NHL":
-            start = instant(row["puck_drop"])
             player, market, line = row["player"], row["market"], numeric(row["point"])
             price, projection = numeric(row["american_odds"]), numeric(row["model_projection"])
             minutes, probability = numeric(row["average_toi_minutes"]), numeric(row["model_probability"])
@@ -124,7 +139,6 @@ def select(sport, report, data, now):
             edge = numeric(row["edge"])
             matchup = f"{row['team']} vs {row['opponent']}"
         else:
-            start = instant(row["kickoff"])
             player, market, line = row["player"], row["market"], numeric(row["line"])
             price, projection = numeric(row["odds"]), numeric(row["projection"])
             snap, probability = numeric(row["snap_share"]), None
@@ -139,7 +153,7 @@ def select(sport, report, data, now):
                         and ("alternate" not in market or line == 49.5))
             edge = numeric(row["edge_pct"])
             matchup = f"{row['team']} vs {row['opponent']}"
-        if (start.date() != now.date() or start <= now or not matching or not eligible
+        if (not matching or not eligible
                 or tier not in {"TOP PRIORITY", "STRONG LEAN"} or price is None or abs(price) < 100
                 or projection is None or line is None or projection <= line or edge is None
                 or (probability is not None and not 0 <= probability <= 1)):
