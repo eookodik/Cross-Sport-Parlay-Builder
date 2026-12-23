@@ -104,7 +104,7 @@ CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, ST
 | — | No qualifying watchlist games | — | — | — | $0.00 (Watchlist Only) |
 
 <!-- daily-grading:start -->
-## Daily grading · 2026-12-21
+## Daily grading · 2026-12-22
 
 Recommendations and published stakes, not confirmed bets. Estimated prices yield estimated ROI. Historical soccer paper stakes remain excluded from funded results. Settled amounts exclude pending plays; win rates exclude pushes.
 
@@ -112,10 +112,10 @@ Recommendations and published stakes, not confirmed bets. Estimated prices yield
 
 | Category | W-L-P | Win % | Total Wagered | Net Profit | Real ROI |
 |---|---:|---:|---:|---:|---:|
-| All funded recommendations | 1-3-0 | 25.0% | $80.00 | $-2.39 | -2.99% |
-| Straights | 1-1-0 | 50.0% | $70.00 | $7.61 | 10.87% |
-| Parlays | 0-2-0 | 0.0% | $10.00 | $-10.00 | -100.00% |
-Pending funded recommendations: 0.
+| All funded recommendations | 2-1-0 | 66.7% | $95.00 | $29.75 | 31.32% |
+| Straights | 2-1-0 | 66.7% | $95.00 | $29.75 | 31.32% |
+| Parlays | 0-0-0 | — | $0.00 | $0.00 | — |
+Pending funded recommendations: 2.
 
 ### Section B — Full Model Slate (Including $0 LEANs)
 
@@ -124,15 +124,14 @@ Game picks only; parlays are counted in Section A. Each game uses the latest ava
 | Wave | W-L-P | Win % | Pending |
 |---|---:|---:|---:|
 | Wave 1 | 0-0-0 | — | 0 |
-| Wave 2 | 0-1-0 | 0.0% | 0 |
-| Wave 3 | 2-2-0 | 50.0% | 0 |
-| Full slate | 2-3-0 | 40.0% | 0 |
+| Wave 2 | 0-0-0 | — | 0 |
+| Wave 3 | 2-1-0 | 66.7% | 1 |
+| Full slate | 2-1-0 | 66.7% | 1 |
 
 | Wave | Start ET | Sport | Matchup | Pick | Stake | Result |
 |---|---|---|---|---|---:|---|
-| Wave 2 | 05:30 PM | CBB | Boise State Broncos vs Santa Clara Broncos | Over 164.5 | $0.00 | LOSS |
-| Wave 3 | 07:00 PM | CBB | Iowa Hawkeyes vs Alabama Crimson Tide | Over 151.5 | $25.00 | LOSS |
-| Wave 3 | 07:00 PM | NHL | CBJ @ PHI | Over 5.5 | $45.00 | WIN |
-| Wave 3 | 08:00 PM | CBB | Oregon State Beavers vs New Mexico Lobos | Over 162.5 | $0.00 | LOSS |
-| Wave 3 | 09:00 PM | CBB | Arizona Wildcats vs Northern Illinois Huskies | Over 149.5 | $0.00 | WIN |
+| Wave 3 | 07:00 PM | NHL | STL @ TBL | Over 5.5 | $45.00 | PENDING |
+| Wave 3 | 07:00 PM | NHL | TOR @ DET | Over 5.5 | $45.00 | WIN |
+| Wave 3 | 08:00 PM | NBA | Pistons @ Thunder | Over 215.5 | $25.00 | WIN |
+| Wave 3 | 08:30 PM | CBB | Xavier Musketeers vs Creighton Bluejays | Over 156.5 | $25.00 | LOSS |
 <!-- daily-grading:end -->
