@@ -1,8 +1,8 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-23 · Updated 2026-12-23 12:31 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY, 1 STRONG LEAN; artifact 17688509073 (2026-12-23T17:30:56Z)/reports/ppp/daily_slate.md read 2026-12-23T17:31:33.113472+00:00; artifact 17688509073 (2026-12-23T17:30:56Z)/reports/ppp/daily_market_log.csv read 2026-12-23T17:31:33.113590+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-23T17:31:32.343086+00:00; results/README.md read 2026-12-23T17:31:32.481832+00:00) | CFB (2 TOP PRIORITY; data/daily_market_log.csv read 2026-12-23T17:31:32.608764+00:00) | CBB (1 LEAN; results/README.md read 2026-12-23T17:31:33.239396+00:00; results/2026-12-23/51365117001/v16-shadow-predictions/v16_today.csv read 2026-12-23T17:31:33.390540+00:00) | NHL (waiting for NHL main lines; results/README.md read 2026-12-23T17:31:33.663986+00:00; waiting for NHL main lines read 2026-12-23T17:31:33.664156+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-23T17:31:33.781013+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-23T17:31:33.939120+00:00; data/daily_props_log.csv read 2026-12-23T17:31:34.080895+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-23T17:31:34.239165+00:00; data/daily_props_log.csv read 2026-12-23T17:31:34.473450+00:00) | NFL props (WARNING: source read or parse failed; results/README.md read 2026-12-23T17:31:34.602561+00:00; data/daily_props_log.csv read 2026-12-23T17:31:34.744192+00:00)<br>
-<!-- cbb-unavailable: [["arizona state","idaho"],["butler","marquette"],["dayton","se louisiana"],["georgetown hoyas","uconn"],["njit","wagner"],["ohio","robert morris"],["oregon state","santa clara"],["seton hall","st. john's"]] -->
+**Report date** · 2026-12-23 · Updated 2026-12-23 02:22 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY, 1 STRONG LEAN; artifact 17688509073 (2026-12-23T17:30:56Z)/reports/ppp/daily_slate.md read 2026-12-23T19:22:55.051605+00:00; artifact 17688509073 (2026-12-23T17:30:56Z)/reports/ppp/daily_market_log.csv read 2026-12-23T19:22:55.051721+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-23T19:22:53.445511+00:00; results/README.md read 2026-12-23T19:22:53.748243+00:00) | CFB (2 TOP PRIORITY; data/daily_market_log.csv read 2026-12-23T19:22:53.978705+00:00) | CBB (2 LEAN; results/README.md read 2026-12-23T19:22:55.292677+00:00; results/2026-12-23/51416707008/v16-shadow-predictions/v16_today.csv read 2026-12-23T19:22:55.520901+00:00) | NHL (waiting for NHL main lines; results/README.md read 2026-12-23T19:22:56.029217+00:00; waiting for NHL main lines read 2026-12-23T19:22:56.029357+00:00) | Soccer (0 picks; results/README.md read 2026-12-23T19:22:56.303964+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-23T19:22:56.618446+00:00; data/daily_props_log.csv read 2026-12-23T19:22:56.908344+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-23T19:22:57.171907+00:00; data/daily_props_log.csv read 2026-12-23T19:22:57.706385+00:00) | NFL props (WARNING: source read or parse failed; results/README.md read 2026-12-23T19:22:57.953989+00:00; data/daily_props_log.csv read 2026-12-23T19:22:58.303674+00:00)<br>
+<!-- cbb-unavailable: [["arizona state","idaho"],["butler","marquette"],["dayton","se louisiana"],["georgetown hoyas","uconn"],["seton hall","st. john's"]] -->
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -21,7 +21,8 @@
 
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
-| 03:30 PM | CBB | Boise State Broncos vs New Mexico Lobos | Over 160.5 (-3.0 buy) | LEAN | +6.5 pts | -152 | $0.00 (LEAN: parlay only) |
+| 03:30 PM | CBB | Boise State Broncos vs New Mexico Lobos | Over 159.5 (-3.0 buy) | LEAN | +7.3 pts | -152 | $0.00 (LEAN: parlay only) |
+| 06:00 PM | CBB | Oregon State Beavers vs Santa Clara Broncos | Over 164.5 (-3.0 buy) | LEAN | +9.4 pts | -152 | $0.00 (LEAN: parlay only) |
 
 **Wave 2 straight risk** · $0.00
 
@@ -43,7 +44,7 @@
 
 **Wave 4 straight risk** · $70.00
 
-**Total suggested risk** · $145.00 ($140.00 straights + $5.00 parlays; excludes reference tickets)
+**Total suggested risk** · $150.00 ($140.00 straights + $10.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -51,13 +52,14 @@
 Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.
 CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
-**INCOMPLETE BOARD** · Missing current source data for NHL, Soccer.
+**INCOMPLETE BOARD** · Missing current source data for NHL.
 
 ## Cross-sport tickets · 2026-12-23
 
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
 | Primary | 3 | +404 (5.04 decimal)\* | $5.00 | 27.0504%\* |
+| Secondary | 2 | +175 (2.75 decimal) | $5.00 | 40.9600%\* |
 
 ## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (3 legs)
 
@@ -71,6 +73,18 @@ CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_
 **Parlay Stake** · $5.00
 
 **All-Legs Hit Probability** · 27.0504%\*
+
+## Ticket 2 · Secondary Non-Overlapping LEAN Parlay (2 legs)
+
+| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
+|---:|---|---|---|---|---|---:|
+| 1 | 03:30 PM | CBB | Boise State Broncos vs New Mexico Lobos | Over 159.5 (-3.0 buy) | LEAN | -152 |
+| 2 | 06:00 PM | CBB | Oregon State Beavers vs Santa Clara Broncos | Over 164.5 (-3.0 buy) | LEAN | -152 |
+
+**Combined Odds** · +175 (2.75 decimal)
+**Parlay Stake** · $5.00
+
+**All-Legs Hit Probability** · 40.9600%\*
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
