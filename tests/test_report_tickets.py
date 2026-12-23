@@ -237,9 +237,17 @@ class ReportTicketsTest(unittest.TestCase):
 
     def test_schedule_uses_local_eastern_time_every_day(self):
         workflow = Path(".github/workflows/daily_parlay.yml").read_text(encoding="utf-8")
-        for cron in ("45 10 * * *", "10 11 * * *", "0 14 * * *", "35 18 * * *", "30 20 * * 0-6"):
+        for cron in ("37 10 * * *", "17 11 * * *", "57 13 * * *", "17 18 * * *", "27 20 * * 0-6"):
             self.assertIn(f"- cron: '{cron}'\n      timezone: America/New_York", workflow)
         self.assertEqual(workflow.count("- cron:"), 5)
+        self.assertIn("  workflow_dispatch:\n", workflow)
+        self.assertIn("  repository_dispatch:\n    types: [model-updated]\n", workflow)
+
+    def test_grading_schedule_remains_aligned_with_dst_guard(self):
+        workflow = Path(".github/workflows/grade_results.yml").read_text(encoding="utf-8")
+        for cron in ("37 12 * * *", "37 13 * * *"):
+            self.assertIn(f"- cron: '{cron}'", workflow)
+        self.assertIn('expected = "37 12 * * *" if now.dst().total_seconds() else "37 13 * * *"', workflow)
 
     def test_wave_boundaries_chronology_and_single_board_rows(self):
         now = datetime(2026, 12, 14, 8, tzinfo=ET)

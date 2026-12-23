@@ -5,17 +5,17 @@ on:
     branches: [main]
     paths: [build_parlay.py]
   schedule:
-    - cron: '45 10 * * *'
+    - cron: '37 10 * * *'
       timezone: America/New_York
     # Catch morning NBA and NHL releases after the first build.
-    - cron: '10 11 * * *'
+    - cron: '17 11 * * *'
       timezone: America/New_York
-    - cron: '0 14 * * *'
+    - cron: '57 13 * * *'
       timezone: America/New_York
-    - cron: '35 18 * * *'
+    - cron: '17 18 * * *'
       timezone: America/New_York
     # Wave 4 (9:00 PM+ ET) sync; Waves 1-3 stay untouched.
-    - cron: '30 20 * * 0-6'
+    - cron: '27 20 * * 0-6'
       timezone: America/New_York
   workflow_dispatch:
   repository_dispatch:

@@ -2,8 +2,8 @@ name: Grade daily recommendations
 
 on:
   schedule:
-    - cron: '30 12 * * *'
-    - cron: '30 13 * * *'
+    - cron: '37 12 * * *'
+    - cron: '37 13 * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
           from zoneinfo import ZoneInfo
 
           now = datetime.now(ZoneInfo("America/New_York"))
-          expected = "30 12 * * *" if now.dst().total_seconds() else "30 13 * * *"
+          expected = "37 12 * * *" if now.dst().total_seconds() else "37 13 * * *"
           run = os.environ["EVENT_NAME"] == "workflow_dispatch" or os.environ["EVENT_SCHEDULE"] == expected
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"run={'true' if run else 'false'}\n")
