@@ -1,8 +1,8 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-22 · Updated 2026-12-22 03:55 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 STRONG LEAN; artifact 17566029900 (2026-12-22T16:08:40Z)/reports/ppp/daily_slate.md read 2026-12-22T20:55:14.797964+00:00; artifact 17566029900 (2026-12-22T16:08:40Z)/reports/ppp/daily_market_log.csv read 2026-12-22T20:55:14.798029+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-22T20:55:12.964801+00:00; results/README.md read 2026-12-22T20:55:13.283941+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-22T20:55:13.479578+00:00) | CBB (1 STRONG LEAN; 1 watchlist only; results/README.md read 2026-12-22T20:55:15.003705+00:00; results/2026-12-22/51099692459/v16-shadow-predictions/v16_today.csv read 2026-12-22T20:55:15.215216+00:00) | NHL (2 TOP PRIORITY; archive/2026-12-22-51125246123.csv read 2026-12-22T20:55:15.670645+00:00) | Soccer (0 picks; results/README.md read 2026-12-22T20:55:15.858048+00:00) | NBA props (read; results/README.md read 2026-12-22T20:55:16.097381+00:00; data/daily_props_log.csv read 2026-12-22T20:55:16.556741+00:00) | NHL props (read; results/README.md read 2026-12-22T20:55:16.768677+00:00; data/daily_props_log.csv read 2026-12-22T20:55:17.320120+00:00) | NFL props (read; results/README.md read 2026-12-22T20:55:17.595916+00:00; data/daily_props_log.csv read 2026-12-22T20:55:17.996641+00:00)<br>
-<!-- cbb-unavailable: [["alabama a&m","nc state"],["alabama state","hawai'i"],["american university","pennsylvania"],["arkansas razorbacks","central michigan chippewas"],["auburn","lehigh mountain"],["bethune-cookman","florida state"],["binghamton","syracuse"],["boston college","stonehill"],["brown","stony brook seawolves"],["bryant","george mason"],["buffalo","rhode island"],["byu","la salle"],["cal poly","unlv"],["cal state bakersfield","san diego"],["cal state northridge matadors","north dakota state"],["california","northeastern"],["canisius","depaul"],["charleston","south florida"],["charleston southern","iu indianapolis"],["charlotte 49ers","north carolina a&t"],["chattanooga","samford"],["chicago state","missouri"],["cincinnati","marist"],["clemson","colgate"],["coastal carolina","william & mary tribe"],["colorado buffaloes","north dakota"],["coppin state","james madison"],["davidson","ut martin"],["drake","southern illinois"],["drexel","norfolk state"],["east tennessee state","furman"],["eastern washington","washington state"],["elon","radford"],["evansville","valparaiso beacons"],["fairfield","new hampshire"],["fairleigh dickinson","indiana"],["fresno state","uc santa barbara"],["georgia tech","longwood lancers"],["grand canyon lopes","umbc"],["harvard","saint mary's"],["houston christian","tcu"],["indiana state","kansas"],["jackson state","louisiana tech"],["kentucky","sacred heart"],["liberty","maryland eastern shore"],["little rock","memphis"],["long beach state beach","portland pilots"],["long island university","san diego state"],["louisiana ragin' cajuns","lsu"],["loyola marymount","wyoming"],["mercer","tennessee tech"],["miami (oh)","wright state"],["michigan state","oakland golden grizzlies"],["mississippi valley state delta devils","ohio state buckeyes"],["morgan state","vcu"],["north carolina central","south carolina"],["oklahoma","smu"],["ole miss","southern miss"],["pacific","sacramento state"],["penn state","saint joseph's"],["presbyterian","wake forest"],["princeton","temple"],["providence","villanova"],["purdue fort wayne","wisconsin"],["rice","texas southern"],["san jos\u00e9 state","uc san diego tritons"],["seattle u","uc davis"],["southern utah","utah"],["st. thomas tommies","stanford cardinal"],["towson","ucf"],["uc riverside","ucla"],["usc","western michigan"],["western carolina","wofford terriers"]] -->
+**Report date** · 2026-12-22 · Updated 2026-12-22 10:30 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17620669881 (2026-12-23T03:20:59Z)/reports/ppp/daily_slate.md read 2026-12-23T03:30:42.979249+00:00; artifact 17620669881 (2026-12-23T03:20:59Z)/reports/ppp/daily_market_log.csv read 2026-12-23T03:30:42.979322+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-23T03:30:42.148868+00:00; results/README.md read 2026-12-23T03:30:42.284674+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-23T03:30:42.425144+00:00) | CBB (0 picks; results/README.md read 2026-12-23T03:30:43.116602+00:00; results/2026-12-22/51173492675/v16-shadow-predictions/v16_today.csv read 2026-12-23T03:30:43.253463+00:00) | NHL (2 TOP PRIORITY; archive/2026-12-22-51202749738.csv read 2026-12-23T03:30:43.542584+00:00) | Soccer (0 picks; results/README.md read 2026-12-23T03:30:43.710222+00:00) | NBA props (read; results/README.md read 2026-12-23T03:30:43.844612+00:00; data/daily_props_log.csv read 2026-12-23T03:30:44.015452+00:00) | NHL props (read; results/README.md read 2026-12-23T03:30:44.176277+00:00; data/daily_props_log.csv read 2026-12-23T03:30:44.418357+00:00) | NFL props (read; results/README.md read 2026-12-23T03:30:44.651947+00:00; data/daily_props_log.csv read 2026-12-23T03:30:44.850769+00:00)<br>
+<!-- cbb-unavailable: [["alabama state","hawai'i"],["american university","pennsylvania"],["arkansas razorbacks","central michigan chippewas"],["auburn","lehigh mountain"],["bethune-cookman","florida state"],["boston college","stonehill"],["bryant","george mason"],["buffalo","rhode island"],["byu","la salle"],["cal poly","unlv"],["cal state northridge matadors","north dakota state"],["california","northeastern"],["canisius","depaul"],["charleston","south florida"],["charlotte 49ers","north carolina a&t"],["chattanooga","samford"],["chicago state","missouri"],["cincinnati","marist"],["drake","southern illinois"],["drexel","norfolk state"],["east tennessee state","furman"],["eastern washington","washington state"],["elon","radford"],["evansville","valparaiso beacons"],["fairleigh dickinson","indiana"],["fresno state","uc santa barbara"],["georgia tech","longwood lancers"],["grand canyon lopes","umbc"],["harvard","saint mary's"],["houston christian","tcu"],["indiana state","kansas"],["little rock","memphis"],["long beach state beach","portland pilots"],["long island university","san diego state"],["louisiana ragin' cajuns","lsu"],["loyola marymount","wyoming"],["mercer","tennessee tech"],["miami (oh)","wright state"],["michigan state","oakland golden grizzlies"],["morgan state","vcu"],["oklahoma","smu"],["pacific","sacramento state"],["penn state","saint joseph's"],["princeton","temple"],["providence","villanova"],["purdue fort wayne","wisconsin"],["san jos\u00e9 state","uc san diego tritons"],["seattle u","uc davis"],["southern utah","utah"],["st. thomas tommies","stanford cardinal"],["usc","western michigan"],["western carolina","wofford terriers"]] -->
 **Total account** · $540.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $200.00
@@ -28,12 +28,8 @@
 
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
-| 07:00 PM | NHL | STL @ TBL | Over 5.5 (Main) | TOP PRIORITY | +6.7 pp | -130 | $45.00 |
-| 07:00 PM | NHL | TOR @ DET | Over 5.5 (Main) | TOP PRIORITY | -0.1 pp | -122 | $45.00 |
-| 08:00 PM | NBA | Pistons @ Thunder | Over 215.5 (-3.0 buy) | STRONG LEAN | +7.5 pts | -140\* (Verify FanDuel >= -170) | $25.00 |
-| 08:30 PM | CBB | Xavier Musketeers vs Creighton Bluejays | Over 156.5 (-3.0 buy) | STRONG LEAN | +3.2 pts | -156 | $25.00 |
 
-**Wave 3 straight risk** · $140.00
+**Wave 3 straight risk** · $0.00
 
 ## Wave 4 — Late Evening (9:00 PM ET+)
 
@@ -42,7 +38,7 @@
 
 **Wave 4 straight risk** · $0.00
 
-**Total suggested risk** · $145.00 ($140.00 straights + $5.00 parlays; excludes reference tickets)
+**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -50,25 +46,16 @@
 Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.
 CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
+**NO PARLAY TODAY**
+
 ## Cross-sport tickets · 2026-12-22
 
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
-| Primary | 4 | +806 (9.06 decimal)\* | $5.00 | 12.5345%\* |
 
-## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (4 legs)
+## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (0 legs)
 
-| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
-|---:|---|---|---|---|---|---:|
-| 1 | 07:00 PM | NHL | STL @ TBL | Over 5.5 (Main) | TOP PRIORITY | -130 |
-| 2 | 07:00 PM | NHL | TOR @ DET | Over 5.5 (Main) | TOP PRIORITY | -122 |
-| 3 | 08:00 PM | NBA | Pistons @ Thunder | Over 215.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel >= -170) |
-| 4 | 08:30 PM | CBB | Xavier Musketeers vs Creighton Bluejays | Over 156.5 (-3.0 buy) | STRONG LEAN | -156 |
-
-**Combined Odds** · +806 (9.06 decimal)\*
-**Parlay Stake** · $5.00
-
-**All-Legs Hit Probability** · 12.5345%\*
+Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
@@ -83,7 +70,7 @@ CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, ST
 
 | Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |
 |---|---|---|---:|---:|---|
-| 12:00 PM | Tulane Green Wave vs Western Kentucky Hilltoppers | Over 149.5 | 153.85 | +4.35071953111 pts | $0.00 (Watchlist Only) · Started — review pace/defense before betting |
+| — | No qualifying watchlist games | — | — | — | $0.00 (Watchlist Only) |
 
 <!-- daily-grading:start -->
 ## Daily grading · 2026-12-21
