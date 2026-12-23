@@ -1,14 +1,14 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-23 · Updated 2026-12-23 02:24 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY, 1 STRONG LEAN; artifact 17688509073 (2026-12-23T17:30:56Z)/reports/ppp/daily_slate.md read 2026-12-23T19:24:39.935317+00:00; artifact 17688509073 (2026-12-23T17:30:56Z)/reports/ppp/daily_market_log.csv read 2026-12-23T19:24:39.935400+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-23T19:24:38.862684+00:00; results/README.md read 2026-12-23T19:24:38.982178+00:00) | CFB (2 TOP PRIORITY; data/daily_market_log.csv read 2026-12-23T19:24:39.116906+00:00) | CBB (2 LEAN; results/README.md read 2026-12-23T19:24:40.039160+00:00; results/2026-12-23/51416707008/v16-shadow-predictions/v16_today.csv read 2026-12-23T19:24:40.145779+00:00) | NHL (waiting for NHL main lines; results/README.md read 2026-12-23T19:24:40.411692+00:00; waiting for NHL main lines read 2026-12-23T19:24:40.411776+00:00) | Soccer (0 picks; results/README.md read 2026-12-23T19:24:40.525398+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-23T19:24:40.662868+00:00; data/daily_props_log.csv read 2026-12-23T19:24:40.827462+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-23T19:24:40.916402+00:00; data/daily_props_log.csv read 2026-12-23T19:24:41.053840+00:00) | NFL props (WARNING: source read or parse failed; results/README.md read 2026-12-23T19:24:41.214719+00:00; data/daily_props_log.csv read 2026-12-23T19:24:41.298582+00:00)<br>
+**Report date** · 2026-12-23 · Updated 2026-12-23 02:44 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY, 1 STRONG LEAN; artifact 17688509073 (2026-12-23T17:30:56Z)/reports/ppp/daily_slate.md read 2026-12-23T19:44:21.898970+00:00; artifact 17688509073 (2026-12-23T17:30:56Z)/reports/ppp/daily_market_log.csv read 2026-12-23T19:44:21.899101+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-23T19:44:20.962503+00:00; results/README.md read 2026-12-23T19:44:21.118273+00:00) | CFB (2 TOP PRIORITY; data/daily_market_log.csv read 2026-12-23T19:44:21.265235+00:00) | CBB (2 LEAN; results/README.md read 2026-12-23T19:44:22.045063+00:00; results/2026-12-23/51416707008/v16-shadow-predictions/v16_today.csv read 2026-12-23T19:44:22.159323+00:00) | NHL (waiting for NHL main lines; results/README.md read 2026-12-23T19:44:22.453885+00:00; waiting for NHL main lines read 2026-12-23T19:44:22.454046+00:00) | Soccer (0 picks; results/README.md read 2026-12-23T19:44:22.597933+00:00) | NBA props (waiting for NBA player prop report for 2026-12-23 (source date 2026-12-22); results/README.md read 2026-12-23T19:44:22.728165+00:00; data/daily_props_log.csv read 2026-12-23T19:44:22.873533+00:00; waiting for NBA player prop report for 2026-12-23 (source date 2026-12-22) read 2026-12-23T19:44:22.891712+00:00) | NHL props (waiting for NHL player prop report for 2026-12-23 (source date 2026-12-26); results/README.md read 2026-12-23T19:44:23.034083+00:00; data/daily_props_log.csv read 2026-12-23T19:44:23.207498+00:00; waiting for NHL player prop report for 2026-12-23 (source date 2026-12-26) read 2026-12-23T19:44:23.207944+00:00) | NFL props (waiting for NFL player prop report for 2026-12-23 (source date 2026-12-22); results/README.md read 2026-12-23T19:44:23.326080+00:00; data/daily_props_log.csv read 2026-12-23T19:44:23.530147+00:00; waiting for NFL player prop report for 2026-12-23 (source date 2026-12-22) read 2026-12-23T19:44:23.530377+00:00)<br>
 <!-- cbb-unavailable: [["arizona state","idaho"],["butler","marquette"],["dayton","se louisiana"],["georgetown hoyas","uconn"],["seton hall","st. john's"]] -->
-**Total account** · $540.00
+**Total account** · $740.00
 **Safe Reserve** · $340.00
-**Challenge Balance** · $200.00
-**First Goal** · $1000.00 ($800.00 to go)
-**Stretch Goal** · $1500.00 ($1300.00 to go)
-**Active Tier** · < $400
+**Challenge Balance** · $400.00
+**First Goal** · $1000.00 ($600.00 to go)
+**Stretch Goal** · $1500.00 ($1100.00 to go)
+**Active Tier** · $400–$599
 
 ## Wave 1 — Morning & Early Afternoon (9:00 AM–2:30 PM ET)
 
