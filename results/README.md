@@ -88,7 +88,7 @@ CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, ST
 | — | No qualifying watchlist games | — | — | — | $0.00 (Watchlist Only) |
 
 <!-- daily-grading:start -->
-## Daily grading · 2026-12-22
+## Daily grading · 2026-12-23
 
 Recommendations and published stakes, not confirmed bets. Estimated prices yield estimated ROI. Historical soccer paper stakes remain excluded from funded results. Settled amounts exclude pending plays; win rates exclude pushes.
 
@@ -96,10 +96,10 @@ Recommendations and published stakes, not confirmed bets. Estimated prices yield
 
 | Category | W-L-P | Win % | Total Wagered | Net Profit | Real ROI |
 |---|---:|---:|---:|---:|---:|
-| All funded recommendations | 2-1-0 | 66.7% | $95.00 | $29.75 | 31.32% |
-| Straights | 2-1-0 | 66.7% | $95.00 | $29.75 | 31.32% |
+| All funded recommendations | 3-1-0 | 75.0% | $140.00 | $57.14 | 40.81% |
+| Straights | 3-1-0 | 75.0% | $140.00 | $57.14 | 40.81% |
 | Parlays | 0-0-0 | — | $0.00 | $0.00 | — |
-Pending funded recommendations: 2.
+Pending funded recommendations: 0.
 
 ### Section B — Full Model Slate (Including $0 LEANs)
 
@@ -108,14 +108,16 @@ Game picks only; parlays are counted in Section A. Each game uses the latest ava
 | Wave | W-L-P | Win % | Pending |
 |---|---:|---:|---:|
 | Wave 1 | 0-0-0 | — | 0 |
-| Wave 2 | 0-0-0 | — | 0 |
-| Wave 3 | 2-1-0 | 66.7% | 1 |
-| Full slate | 2-1-0 | 66.7% | 1 |
+| Wave 2 | 1-1-0 | 50.0% | 0 |
+| Wave 3 | 3-1-0 | 75.0% | 0 |
+| Full slate | 4-2-0 | 66.7% | 0 |
 
 | Wave | Start ET | Sport | Matchup | Pick | Stake | Result |
 |---|---|---|---|---|---:|---|
-| Wave 3 | 07:00 PM | NHL | STL @ TBL | Over 5.5 | $45.00 | PENDING |
-| Wave 3 | 07:00 PM | NHL | TOR @ DET | Over 5.5 | $45.00 | WIN |
-| Wave 3 | 08:00 PM | NBA | Pistons @ Thunder | Over 215.5 | $25.00 | WIN |
-| Wave 3 | 08:30 PM | CBB | Xavier Musketeers vs Creighton Bluejays | Over 156.5 | $25.00 | LOSS |
+| Wave 2 | 03:30 PM | CBB | Boise State Broncos vs New Mexico Lobos | Over 159.5 | $0.00 | LOSS |
+| Wave 2 | 06:00 PM | CBB | Oregon State Beavers vs Santa Clara Broncos | Over 164.5 | $0.00 | WIN |
+| Wave 3 | 07:00 PM | NBA | Hornets @ Magic | Over 203.5 | $25.00 | WIN |
+| Wave 3 | 07:30 PM | CFB | Stanford @ Oregon State | Over 61.5 | $45.00 | WIN |
+| Wave 3 | 09:00 PM | CFB | Liberty @ New Mexico | Over 41.5 | $45.00 | WIN |
+| Wave 3 | 09:00 PM | NBA | Pacers @ Suns | Over 222.5 | $25.00 | LOSS |
 <!-- daily-grading:end -->
