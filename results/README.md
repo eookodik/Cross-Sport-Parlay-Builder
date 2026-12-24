@@ -1,8 +1,8 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-23 · Updated 2026-12-23 02:44 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY, 1 STRONG LEAN; artifact 17688509073 (2026-12-23T17:30:56Z)/reports/ppp/daily_slate.md read 2026-12-23T19:44:21.898970+00:00; artifact 17688509073 (2026-12-23T17:30:56Z)/reports/ppp/daily_market_log.csv read 2026-12-23T19:44:21.899101+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-23T19:44:20.962503+00:00; results/README.md read 2026-12-23T19:44:21.118273+00:00) | CFB (2 TOP PRIORITY; data/daily_market_log.csv read 2026-12-23T19:44:21.265235+00:00) | CBB (2 LEAN; results/README.md read 2026-12-23T19:44:22.045063+00:00; results/2026-12-23/51416707008/v16-shadow-predictions/v16_today.csv read 2026-12-23T19:44:22.159323+00:00) | NHL (waiting for NHL main lines; results/README.md read 2026-12-23T19:44:22.453885+00:00; waiting for NHL main lines read 2026-12-23T19:44:22.454046+00:00) | Soccer (0 picks; results/README.md read 2026-12-23T19:44:22.597933+00:00) | NBA props (waiting for NBA player prop report for 2026-12-23 (source date 2026-12-22); results/README.md read 2026-12-23T19:44:22.728165+00:00; data/daily_props_log.csv read 2026-12-23T19:44:22.873533+00:00; waiting for NBA player prop report for 2026-12-23 (source date 2026-12-22) read 2026-12-23T19:44:22.891712+00:00) | NHL props (waiting for NHL player prop report for 2026-12-23 (source date 2026-12-26); results/README.md read 2026-12-23T19:44:23.034083+00:00; data/daily_props_log.csv read 2026-12-23T19:44:23.207498+00:00; waiting for NHL player prop report for 2026-12-23 (source date 2026-12-26) read 2026-12-23T19:44:23.207944+00:00) | NFL props (waiting for NFL player prop report for 2026-12-23 (source date 2026-12-22); results/README.md read 2026-12-23T19:44:23.326080+00:00; data/daily_props_log.csv read 2026-12-23T19:44:23.530147+00:00; waiting for NFL player prop report for 2026-12-23 (source date 2026-12-22) read 2026-12-23T19:44:23.530377+00:00)<br>
-<!-- cbb-unavailable: [["arizona state","idaho"],["butler","marquette"],["dayton","se louisiana"],["georgetown hoyas","uconn"],["seton hall","st. john's"]] -->
+**Report date** · 2026-12-23 · Updated 2026-12-23 10:14 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 PLAY; artifact 17705642968 (2026-12-23T20:47:25Z)/reports/ppp/daily_slate.md read 2026-12-24T03:14:11.416381+00:00; artifact 17705642968 (2026-12-23T20:47:25Z)/reports/ppp/daily_market_log.csv read 2026-12-24T03:14:11.416500+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-24T03:14:10.509441+00:00; results/README.md read 2026-12-24T03:14:10.661787+00:00) | CFB (1 TOP PRIORITY, 1 STRONG LEAN; data/daily_market_log.csv read 2026-12-24T03:14:10.813466+00:00) | CBB (0 picks; results/README.md read 2026-12-24T03:14:11.603259+00:00; results/2026-12-23/51481948762/v16-shadow-predictions/v16_today.csv read 2026-12-24T03:14:11.761672+00:00) | NHL (waiting for NHL main lines; results/README.md read 2026-12-24T03:14:12.040009+00:00; waiting for NHL main lines read 2026-12-24T03:14:12.040165+00:00) | Soccer (0 picks; results/README.md read 2026-12-24T03:14:12.188058+00:00) | NBA props (read; results/README.md read 2026-12-24T03:14:12.377669+00:00; data/daily_props_log.csv read 2026-12-24T03:14:12.537179+00:00) | NHL props (waiting for NHL player prop report for 2026-12-23 (source date 2026-12-26); results/README.md read 2026-12-24T03:14:12.700113+00:00; data/daily_props_log.csv read 2026-12-24T03:14:12.895681+00:00; waiting for NHL player prop report for 2026-12-23 (source date 2026-12-26) read 2026-12-24T03:14:12.896084+00:00) | NFL props (waiting for NFL player prop report for 2026-12-23 (source date 2026-12-22); results/README.md read 2026-12-24T03:14:13.089146+00:00; data/daily_props_log.csv read 2026-12-24T03:14:13.308983+00:00; waiting for NFL player prop report for 2026-12-23 (source date 2026-12-22) read 2026-12-24T03:14:13.309165+00:00)<br>
+<!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $400.00
@@ -21,8 +21,6 @@
 
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
-| 03:30 PM | CBB | Boise State Broncos vs New Mexico Lobos | Over 159.5 (-3.0 buy) | LEAN | +7.3 pts | -152 | $0.00 (LEAN: parlay only) |
-| 06:00 PM | CBB | Oregon State Beavers vs Santa Clara Broncos | Over 164.5 (-3.0 buy) | LEAN | +9.4 pts | -152 | $0.00 (LEAN: parlay only) |
 
 **Wave 2 straight risk** · $0.00
 
@@ -30,21 +28,17 @@
 
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
-| 07:00 PM | NBA | Hornets @ Magic | Over 203.5 (-3.0 buy) | PLAY | +11.9 pts | -140\* (Verify FanDuel >= -170) | $25.00 |
-| 07:30 PM | CFB | Stanford @ Oregon State | Over 61.5 (-3.0 buy) | TOP PRIORITY | +4.8 pts | -140\* (Verify sportsbook >= -170) | $45.00 |
 
-**Wave 3 straight risk** · $70.00
+**Wave 3 straight risk** · $0.00
 
 ## Wave 4 — Late Evening (9:00 PM ET+)
 
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
-| 09:00 PM | CFB | Liberty @ New Mexico | Over 41.5 (-3.0 buy) | TOP PRIORITY | +5.1 pts | -140\* (Verify sportsbook >= -170) | $45.00 |
-| 09:00 PM | NBA | Pacers @ Suns | Over 222.5 (-3.0 buy) | STRONG LEAN | +5.3 pts | -140\* (Verify FanDuel >= -170) | $25.00 |
 
-**Wave 4 straight risk** · $70.00
+**Wave 4 straight risk** · $0.00
 
-**Total suggested risk** · $150.00 ($140.00 straights + $10.00 parlays; excludes reference tickets)
+**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -58,39 +52,16 @@ CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_
 
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
-| Primary | 3 | +404 (5.04 decimal)\* | $5.00 | 27.0504%\* |
-| Secondary | 2 | +175 (2.75 decimal) | $5.00 | 40.9600%\* |
 
-## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (3 legs)
+## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (0 legs)
 
-| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
-|---:|---|---|---|---|---|---:|
-| 1 | 07:30 PM | CFB | Stanford @ Oregon State | Over 61.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify sportsbook >= -170) |
-| 2 | 09:00 PM | CFB | Liberty @ New Mexico | Over 41.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify sportsbook >= -170) |
-| 3 | 09:00 PM | NBA | Pacers @ Suns | Over 222.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel >= -170) |
-
-**Combined Odds** · +404 (5.04 decimal)\*
-**Parlay Stake** · $5.00
-
-**All-Legs Hit Probability** · 27.0504%\*
-
-## Ticket 2 · Secondary Non-Overlapping LEAN Parlay (2 legs)
-
-| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
-|---:|---|---|---|---|---|---:|
-| 1 | 03:30 PM | CBB | Boise State Broncos vs New Mexico Lobos | Over 159.5 (-3.0 buy) | LEAN | -152 |
-| 2 | 06:00 PM | CBB | Oregon State Beavers vs Santa Clara Broncos | Over 164.5 (-3.0 buy) | LEAN | -152 |
-
-**Combined Odds** · +175 (2.75 decimal)
-**Parlay Stake** · $5.00
-
-**All-Legs Hit Probability** · 40.9600%\*
+Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
 Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
 
-**Incomplete prop board** · NBA, NHL, NFL data unavailable.
+**Incomplete prop board** · NHL, NFL data unavailable.
 
 No eligible parlay with at least three distinct games.
 
