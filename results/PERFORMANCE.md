@@ -1,6 +1,6 @@
 # Performance
 
-**Last grading run** · 2026-12-25 02:26 PM EST
+**Last grading run** · 2026-12-26 01:19 PM EST
 
 Recommendations, not confirmed placed bets. Baseline: December 16, 2026. Recommendations are reconstructed from committed pregame model reports. Estimated -140 prices and parlays containing them produce estimated profits. One unit is $15. Win rates exclude pushes.
 
@@ -61,12 +61,12 @@ Era: **v2_live_rules** (December 16, 2026 onward).
 | Paper recommendations | 0-0-0 | — |
 Paper pending: 0. Paper results are excluded from the funded recommendation and ROI totals.
 
-Pending funded recommendations: 8. Reconstructed rows: 68.
+Pending funded recommendations: 9. Reconstructed rows: 69.
 Rows graded from ESPN final-score pages via search: 0; other grades use ESPN scoreboards.
 Final scores include overtime. Parlay pushes remove that leg; all-push tickets refund. Profits are rounded to cents per ticket. Game IDs are deterministic sport-and-team identifiers; parlay IDs identify daily ticket slots and versions. Pregame snapshots freeze when a game or the first parlay leg starts. Unmatched or unfinished games remain pending.
 
 
-## Daily grading · 2026-12-24
+## Daily grading · 2026-12-25
 
 Recommendations and published stakes, not confirmed bets. Estimated prices yield estimated ROI. Historical soccer paper stakes remain excluded from funded results. Settled amounts exclude pending plays; win rates exclude pushes.
 
@@ -74,8 +74,8 @@ Recommendations and published stakes, not confirmed bets. Estimated prices yield
 
 | Category | W-L-P | Win % | Total Wagered | Net Profit | Real ROI |
 |---|---:|---:|---:|---:|---:|
-| All funded recommendations | 2-1-0 | 66.7% | $95.00 | $25.00 | 26.32% |
-| Straights | 2-1-0 | 66.7% | $95.00 | $25.00 | 26.32% |
+| All funded recommendations | 0-0-0 | — | $0.00 | $0.00 | — |
+| Straights | 0-0-0 | — | $0.00 | $0.00 | — |
 | Parlays | 0-0-0 | — | $0.00 | $0.00 | — |
 Pending funded recommendations: 0.
 
@@ -85,13 +85,10 @@ Game picks only; parlays are counted in Section A. Each game uses the latest ava
 
 | Wave | W-L-P | Win % | Pending |
 |---|---:|---:|---:|
-| Wave 1 | 1-0-0 | 100.0% | 0 |
+| Wave 1 | 0-0-0 | — | 0 |
 | Wave 2 | 0-0-0 | — | 0 |
-| Wave 3 | 1-1-0 | 50.0% | 0 |
-| Full slate | 2-1-0 | 66.7% | 0 |
+| Wave 3 | 0-0-0 | — | 0 |
+| Full slate | 0-0-0 | — | 0 |
 
 | Wave | Start ET | Sport | Matchup | Pick | Stake | Result |
 |---|---|---|---|---|---:|---|
-| Wave 1 | 02:30 PM | CFB | Wyoming @ Tulane | Over 43.5 | $45.00 | WIN |
-| Wave 3 | 07:00 PM | CFB | San Diego State @ UNLV | Over 48.5 | $25.00 | WIN |
-| Wave 3 | 08:15 PM | NFL | HOU @ PHI | Over 32.5 | $25.00 | LOSS |
