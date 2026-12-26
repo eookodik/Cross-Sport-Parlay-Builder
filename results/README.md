@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-26 · Updated 2026-12-26 03:09 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17931311657 (2026-12-26T19:30:00Z)/reports/ppp/daily_slate.md read 2026-12-26T20:09:32.424050+00:00; artifact 17931311657 (2026-12-26T19:30:00Z)/reports/ppp/daily_market_log.csv read 2026-12-26T20:09:32.424115+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-26T20:09:31.079121+00:00; results/README.md read 2026-12-26T20:09:31.286879+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-26T20:09:31.505044+00:00) | CBB (0 picks; results/README.md read 2026-12-26T20:09:32.626784+00:00; results/2026-12-26/51996543629/v16-shadow-predictions/v16_today.csv read 2026-12-26T20:09:32.837900+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-26-52000147414.csv read 2026-12-26T20:09:33.338708+00:00) | Soccer (0 picks; results/README.md read 2026-12-26T20:09:33.542313+00:00) | NBA props (waiting for NBA player prop report for 2026-12-26 (source date 2026-12-25); results/README.md read 2026-12-26T20:09:33.733473+00:00; data/daily_props_log.csv read 2026-12-26T20:09:33.994104+00:00; waiting for NBA player prop report for 2026-12-26 (source date 2026-12-25) read 2026-12-26T20:09:34.004609+00:00) | NHL props (read; results/README.md read 2026-12-26T20:09:34.234177+00:00; data/daily_props_log.csv read 2026-12-26T20:09:34.692900+00:00) | NFL props (read; results/README.md read 2026-12-26T20:09:34.956331+00:00; data/daily_props_log.csv read 2026-12-26T20:09:35.297994+00:00)<br>
+**Report date** · 2026-12-26 · Updated 2026-12-26 05:34 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17931311657 (2026-12-26T19:30:00Z)/reports/ppp/daily_slate.md read 2026-12-26T22:34:32.120697+00:00; artifact 17931311657 (2026-12-26T19:30:00Z)/reports/ppp/daily_market_log.csv read 2026-12-26T22:34:32.120787+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-26T22:34:30.599394+00:00; results/README.md read 2026-12-26T22:34:30.780683+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-26T22:34:30.970436+00:00) | CBB (0 picks; results/README.md read 2026-12-26T22:34:32.316120+00:00; results/2026-12-26/51996543629/v16-shadow-predictions/v16_today.csv read 2026-12-26T22:34:32.496047+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-26-52006815553.csv read 2026-12-26T22:34:32.956596+00:00) | Soccer (0 picks; results/README.md read 2026-12-26T22:34:33.130538+00:00) | NBA props (read; results/README.md read 2026-12-26T22:34:33.360942+00:00; data/daily_props_log.csv read 2026-12-26T22:34:33.561687+00:00) | NHL props (read; results/README.md read 2026-12-26T22:34:33.766223+00:00; data/daily_props_log.csv read 2026-12-26T22:34:34.201148+00:00) | NFL props (read; results/README.md read 2026-12-26T22:34:34.533875+00:00; data/daily_props_log.csv read 2026-12-26T22:34:34.777905+00:00)<br>
 <!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
@@ -66,9 +66,12 @@ Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL
 
 Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
 
-**Incomplete prop board** · NBA data unavailable.
-
-No eligible parlay with at least three distinct games.
+| Start ET | Sport | Matchup | Player | Market | Over | Projection | Price | Game context |
+|---|---|---|---|---|---:|---:|---:|---|
+| 07:00 PM | NHL | MTL vs TOR | Lane Hutson | player_points_alternate | 0.5 | 1.262 | -166 | Market total 6.5 |
+| 08:00 PM | NBA | DAL vs PHX | Cooper Flagg | assists | 7.5 | 8.77174 | -186 | Market total 220.5 |
+| 08:00 PM | NFL | MIN vs WAS | Kirk Cousins | player_pass_yds | 244.5 | 294.91 | -113 | Market total 42.5 |
+| 10:00 PM | NHL | LAK vs UTA | Alex Laferriere | player_points_alternate | 0.5 | 1.33 | -142 | Market total 6.5 |
 
 CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, STRONG LEAN, or LEAN three-point buy-down overs require a price of -170 or better; soccer requires -240 or better, and all remaining selections require -145 or better. Unpriced NBA, CBB, and CFB selections and qualifying NFL buy-down overs use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes. The secondary ticket contains only unique LEAN games absent from the primary.
 
