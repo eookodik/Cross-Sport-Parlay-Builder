@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-25 · Updated 2026-12-25 09:57 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17871309561 (2026-12-25T20:41:47Z)/reports/ppp/daily_slate.md read 2026-12-26T02:57:37.482107+00:00; artifact 17871309561 (2026-12-25T20:41:47Z)/reports/ppp/daily_market_log.csv read 2026-12-26T02:57:37.482207+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-26T02:57:36.618733+00:00; results/README.md read 2026-12-26T02:57:36.735999+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-26T02:57:36.893470+00:00) | CBB (0 picks; results/README.md read 2026-12-26T02:57:37.621207+00:00; results/2026-12-25/51875121690/v16-shadow-predictions/v16_today.csv read 2026-12-26T02:57:37.743741+00:00) | NHL (waiting for NHL main lines; results/README.md read 2026-12-26T02:57:38.014990+00:00; waiting for NHL main lines read 2026-12-26T02:57:38.015169+00:00) | Soccer (0 picks; results/README.md read 2026-12-26T02:57:38.161323+00:00) | NBA props (read; results/README.md read 2026-12-26T02:57:38.293558+00:00; data/daily_props_log.csv read 2026-12-26T02:57:38.422477+00:00) | NHL props (waiting for NHL player prop report for 2026-12-25 (source date 2026-12-26); results/README.md read 2026-12-26T02:57:38.581928+00:00; data/daily_props_log.csv read 2026-12-26T02:57:38.939613+00:00; waiting for NHL player prop report for 2026-12-25 (source date 2026-12-26) read 2026-12-26T02:57:38.939979+00:00) | NFL props (read; results/README.md read 2026-12-26T02:57:39.073932+00:00; data/daily_props_log.csv read 2026-12-26T02:57:39.233626+00:00)<br>
+**Report date** · 2026-12-26 · Updated 2026-12-26 02:29 AM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 17898981375 (2026-12-26T07:13:47Z)/reports/ppp/daily_slate.md read 2026-12-26T07:29:49.890463+00:00; artifact 17898981375 (2026-12-26T07:13:47Z)/reports/ppp/daily_market_log.csv read 2026-12-26T07:29:49.890575+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-26T07:29:48.489402+00:00; results/README.md read 2026-12-26T07:29:48.650497+00:00) | CFB (1 TOP PRIORITY, 1 STRONG LEAN; data/daily_market_log.csv read 2026-12-26T07:29:48.832503+00:00) | CBB (0 picks; results/README.md read 2026-12-26T07:29:50.091450+00:00; results/2026-12-26/51914310553/v16-shadow-predictions/v16_today.csv read 2026-12-26T07:29:50.271353+00:00) | NHL (pending 2026-12-26 report (latest 2026-12-25); results/README.md read 2026-12-26T07:29:50.661171+00:00; pending 2026-12-26 report (latest 2026-12-25) read 2026-12-26T07:29:50.661316+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-26T07:29:50.861192+00:00) | NBA props (waiting for NBA player prop report for 2026-12-26 (source date 2026-12-25); results/README.md read 2026-12-26T07:29:51.086254+00:00; data/daily_props_log.csv read 2026-12-26T07:29:51.289959+00:00; waiting for NBA player prop report for 2026-12-26 (source date 2026-12-25) read 2026-12-26T07:29:51.307580+00:00) | NHL props (read; results/README.md read 2026-12-26T07:29:51.499000+00:00; data/daily_props_log.csv read 2026-12-26T07:29:51.853840+00:00) | NFL props (waiting for NFL player prop report for 2026-12-26 (source date 2026-12-25); results/README.md read 2026-12-26T07:29:52.114577+00:00; data/daily_props_log.csv read 2026-12-26T07:29:52.369001+00:00; waiting for NFL player prop report for 2026-12-26 (source date 2026-12-25) read 2026-12-26T07:29:52.369250+00:00)<br>
 <!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
@@ -14,8 +14,10 @@
 
 | Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
 |---|---|---|---|---|---:|---:|---:|
+| 12:00 PM | CFB | Virginia @ Northwestern | Over 39.5 (-3.0 buy) | TOP PRIORITY | +6.4 pts | -140\* (Verify sportsbook >= -170) | $45.00 |
+| 02:00 PM | CFB | James Madison @ Pittsburgh | Over 47.5 (-3.0 buy) | STRONG LEAN | +4.5 pts | -140\* (Verify sportsbook >= -170) | $25.00 |
 
-**Wave 1 straight risk** · $0.00
+**Wave 1 straight risk** · $70.00
 
 ## Wave 2 — Mid & Late Afternoon (2:31 PM–6:59 PM ET)
 
@@ -38,7 +40,7 @@
 
 **Wave 4 straight risk** · $0.00
 
-**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
+**Total suggested risk** · $70.00 ($70.00 straights + $0.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -46,22 +48,27 @@
 Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.
 CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
-**INCOMPLETE BOARD** · Missing current source data for NHL.
+**INCOMPLETE BOARD** · Missing current source data for NHL, Soccer.
 
-## Cross-sport tickets · 2026-12-25
+## Cross-sport tickets · 2026-12-26
 
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
 
-## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (0 legs)
+## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (2 legs)
 
 Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.
+
+| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
+|---:|---|---|---|---|---|---:|
+| 1 | 12:00 PM | CFB | Virginia @ Northwestern | Over 39.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify sportsbook >= -170) |
+| 2 | 02:00 PM | CFB | James Madison @ Pittsburgh | Over 47.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify sportsbook >= -170) |
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
 Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
 
-**Incomplete prop board** · NHL data unavailable.
+**Incomplete prop board** · NBA, NFL data unavailable.
 
 No eligible parlay with at least three distinct games.
 
