@@ -128,7 +128,7 @@ class MarketTotalTest(unittest.TestCase):
         self.assertIn("Clippers @ Hornets", wave)
         self.assertIn(r"-140\* (Verify FanDuel >= -170)", wave)
         self.assertIn("Cavaliers @ Magic", wave)
-        self.assertIn(r"| STRONG LEAN | +6.4 pts | -140\* (Verify FanDuel >= -170) | $25.00 |", wave)
+        self.assertIn("| -145 | 60.5% | STRONG LEAN | #1 | $15.00 |", wave)
         self.assertIn("-145", wave)
         self.assertNotIn("Hawks @ Celtics", wave)
         self.assertIn("Pass (Juice > -170)", text)
@@ -166,7 +166,7 @@ class MarketTotalTest(unittest.TestCase):
         text = report(datetime(2026, 12, 14, 17, tzinfo=ET), [picks[1], picks[3]], [], bankroll)
         wave = text.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         self.assertIn("| 08:00 PM | CBB | Troy vs B |", wave)
-        self.assertIn(r"| TOP PRIORITY | +3.8 pts | -140\* (Verify FanDuel >= -170) | $45.00 |", wave)
+        self.assertIn(r"| -140\* (Verify FanDuel >= -170) | 68.0%\* | TOP PRIORITY | #1 | $30.00 |", wave)
 
     def test_nfl_main_and_nhl_main_are_taken_from_source(self):
         slate = {"games": [{"kickoff": "2026-12-14T20:15:00-05:00", "decision": "PLAY",
@@ -234,7 +234,7 @@ class MarketTotalTest(unittest.TestCase):
         self.assertIn("| NFL | Quoted | Over 47 (-3.0 buy) | TOP PRIORITY | — | -171 | Pass (Juice > -170) |", passed)
         self.assertIn("| NFL | Main |", passed)
         self.assertIn("| NFL | Play |", passed)
-        self.assertIn("BAL @ PIT | Over 36.5 (-3.0 buy) | LEAN | Unavailable |", active)
+        self.assertIn("BAL @ PIT | Over 36.5 (-3.0 buy) | -140\* (Verify FanDuel >= -170) | 64.0%\* | LEAN | #4 |", active)
         self.assertIn("$0.00 (LEAN: parlay only)", active)
         slate["games"][4]["buy_down_over_price"] = -50
         with patch("build_parlay.contents", side_effect=[json.dumps(slate).encode(), b""]):
@@ -427,7 +427,7 @@ class MarketTotalTest(unittest.TestCase):
         self.assertIn("| 09:00 PM | Middle vs D | Over 150 | 154.30 | +4.301 pts | $0.00 (Watchlist Only)", section)
         wave = other_sections.split("## Wave 3", 1)[1].split("**HOLD", 1)[0]
         self.assertLess(wave.index("Boundary vs C"), wave.index("Limit vs B"))
-        self.assertRegex(wave, r"Limit vs B \|.*STRONG LEAN.*\$25\.00")
+        self.assertRegex(wave, r"Limit vs B \|.*STRONG LEAN.*\$15\.00")
         ticket_text = report(datetime(2026, 12, 14, 17, tzinfo=ET),
                              [next(row for row in promoted if row[1] == "Limit vs B"), nba_pick], [], bankroll)
         ticket = ticket_text.split("## Ticket 1", 1)[1].split("## Ticket 2", 1)[0]

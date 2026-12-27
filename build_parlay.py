@@ -734,15 +734,15 @@ def load_bankroll(path="bankroll.json"):
 
 def straight_stakes(active):
     result = {}
+    first_top = True
     for row in active:
         if row[5] == "LEAN":
             result[id(row)] = (0, row[5])
-        elif row[0] == "Soccer":
-            result[id(row)] = (15, row[5])
         elif row[5] in {"TOP PRIORITY", "TOP PLAY"}:
-            result[id(row)] = (45, row[5])
+            result[id(row)] = (30 if first_top else 25, row[5])
+            first_top = False
         elif row[5] in {"PLAY", "STRONG LEAN"}:
-            result[id(row)] = (25, row[5])
+            result[id(row)] = (15, row[5])
         else:
             raise ValueError(f"Unrecognized straight-bet rating: {row[5]}")
     return result
@@ -825,12 +825,18 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                     key=ranking)
     tier_name, _ = bankroll_tier(bankroll["challenge_balance"])
     stakes = straight_stakes(active)
-    cross = [row for row in active if row[0] != "Soccer"]
-    primary_candidates = sorted(
-        (row for row in cross if row[5] in {"TOP PRIORITY", "TOP PLAY", "STRONG LEAN"}
-         or (row[0] == "NHL" and row[3] == "Over" and row[4] == 5.5 and row[5] == "PLAY")),
-        key=lambda row: row[2],
-    )
+    cross = active
+    eligible = (row for row in sorted(cross, key=ranking)
+                if row[5] in {"TOP PRIORITY", "TOP PLAY", "STRONG LEAN"}
+                or (row[0] == "NHL" and row[3] == "Over" and row[4] == 5.5 and row[5] == "PLAY"))
+    seen_games = set()
+    primary_candidates = []
+    for row in eligible:
+        game = matchup_key(row[0], row[1])
+        if game not in seen_games:
+            seen_games.add(game)
+            primary_candidates.append(row)
+    primary_candidates.sort(key=lambda row: row[2])
     core = primary_candidates if parlay_stake(primary_candidates) else []
     used_games = {matchup_key(row[0], row[1]) for row in core}
     card = []
@@ -862,38 +868,31 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
              f"**Stretch Goal** · ${bankroll['stretch_goal']:.2f} (${max(0, bankroll['stretch_goal'] - bankroll['challenge_balance']):.2f} to go)",
              f"**Active Tier** · {tier_name}", ""]
 
+    ranks = {id(row): number for number, row in enumerate(active, 1)}
+    header = ["| Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |",
+              "|---|---|---|---|---:|---:|---|---:|---:|"]
+
     def wave_rows(rows):
-        for row in rows:
-            displayed_price = price_text(row)
+        for row in sorted(rows, key=lambda row: row[2]):
             amount = allocated.get(id(row), 0)
-            if amount:
-                stake_text = f"${amount:.2f}"
-            elif row[5] == "LEAN":
+            stake_text = f"${amount:.2f}"
+            if not amount and row[5] == "LEAN":
                 stake_text = "$0.00 (LEAN: parlay only)"
             yield (f"| {row[2].astimezone(ET):%I:%M %p} | {row[0]} | {row[1]} | {selection(row)} | "
-                   f"{row[5]} | {edge_text(row)} | {displayed_price} | {stake_text} |")
+                   f"{price_text(row)} | {percent(probability(row), row[6] is None)} | {row[5]} | "
+                   f"#{ranks[id(row)]} | {stake_text} |")
 
-    windows = (("Wave 1 — Morning & Early Afternoon (9:00 AM–2:30 PM ET)", time(9), time(14, 31)),
-               ("Wave 2 — Mid & Late Afternoon (2:31 PM–6:59 PM ET)", time(14, 31), time(19)),
-               ("Wave 3 — Evening & Prime Time (7:00 PM–8:59 PM ET)", time(19), time(21)),
-               ("Wave 4 — Late Evening (9:00 PM ET+)", time(21), time.max))
+    windows = (("Wave 1 — Morning & Early Afternoon (before 3:00 PM ET)", time.min, time(15)),
+               ("Wave 2 — Late Afternoon (3:00 PM–6:59 PM ET)", time(15), time(19)),
+               ("Wave 3 — Evening (7:00 PM–8:59 PM ET)", time(19), time(21)),
+               ("Wave 4 — Late Night (9:00 PM ET+)", time(21), time.max))
     soccer_parlay = list(soccer_parlay) if all(row[2] > now for row in soccer_parlay) else []
-    visible = active
     for title, begin, end in windows:
-        lines.extend([f"## {title}", "",
-                      "| Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |",
-                      "|---|---|---|---|---|---:|---:|---:|"])
-        window_rows = [row for row in visible if begin <= row[2].astimezone(ET).time() < end]
-        lines.extend(wave_rows(sorted(window_rows, key=lambda row: row[2])))
+        lines.extend([f"## {title}", "", *header])
+        window_rows = [row for row in active if begin <= row[2].astimezone(ET).time() < end]
+        lines.extend(wave_rows(window_rows))
         subtotal = sum(allocated[id(row)] for row in window_rows)
         lines.extend(["", f"**{title[:6]} straight risk** · ${subtotal:.2f}", ""])
-    before_waves = [row for row in visible if row[2].astimezone(ET).time() < time(9)]
-    if before_waves:
-        lines.extend(["## Before Wave 1 (before 9:00 AM ET)", "",
-                      "| Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |",
-                      "|---|---|---|---|---|---:|---:|---:|"])
-        lines.extend(wave_rows(sorted(before_waves, key=lambda row: row[2])))
-        lines.append("")
     lines.extend([f"**Total suggested risk** · ${total_risk:.2f} "
                   f"(${straight_total:.2f} straights + ${parlay_total:.2f} parlays; excludes reference tickets)", ""])
     if total_risk > DAILY_RISK_CAP:
@@ -930,6 +929,10 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
                       *ticket_table(card), "", f"**Combined Odds** · {odds(card)}",
                       f"**Parlay Stake** · ${card_stake:.2f}", "",
                       f"**All-Legs Hit Probability** · {hit_probability(card, len(card))}", ""])
+    soccer_parlay = sorted((row for row in soccer_parlay if matchup_key(row[0], row[1]) not in used_games), key=lambda row: row[2])
+    if 0 < len(soccer_parlay) < 3:
+        soccer_parlay = []
+    used_games.update(matchup_key(row[0], row[1]) for row in soccer_parlay)
     if soccer_parlay:
         lines.extend(["## Soccer ranked Over 2.5 parlay · source reference", "",
                       "Unfunded reference; prices may be from different sportsbooks.", "",
@@ -942,18 +945,19 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
         unique = []
         seen = set()
         for row in sport_picks:
-            game = tuple(sorted(part.strip().casefold() for part in re.split(
-                r"\s+(?:@|vs\.?)\s+", row[1], flags=re.I)))
-            if game not in seen:
+            game = matchup_key(row[0], row[1])
+            if game not in seen and game not in used_games:
                 unique.append(row)
                 seen.add(game)
         if len(unique) >= 3:
             ticket = unique[:3]
+            used_games.update(matchup_key(row[0], row[1]) for row in ticket)
             lines.extend([f"## {sport} 3-Leg Parlay · unfunded reference", "",
                           "Top three eligible distinct games by rating and start time.", "",
                           *ticket_table(ticket), "", f"**Combined Odds** · {odds(ticket)}", ""])
     ticket = prop_parlay.recommend(
-        [pick for picks in prop_tickets.values() for pick in picks if pick["start"] > now],
+        [pick for picks in prop_tickets.values() for pick in picks if pick["start"] > now
+         and matchup_key(pick["sport"], pick["matchup"]) not in used_games],
         [*legs, *game_context])
     lines.extend(["## Recommended Zero-Overlap Player Prop Parlay", "",
                   "Unfunded reference, not a guarantee. Ranked by relative projection cushion and available "

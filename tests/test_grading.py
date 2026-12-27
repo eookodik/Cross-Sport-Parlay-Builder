@@ -136,7 +136,7 @@ class TrackingTest(unittest.TestCase):
         update_snapshot(self.now, state, path=self.path)
         rows = load_log(self.path)
         self.assertEqual(len(rows), 5)
-        self.assertIn("A4 vs B4 | Over 150 (main total unavailable) | TOP PRIORITY | Unavailable | -110 | $45.00", text)
+        self.assertIn("A4 vs B4 | Over 150 (main total unavailable) | -110 | 70.0% | TOP PRIORITY | #5 | $25.00", text)
         self.assertIn("A4 vs B4", {r["matchup"] for r in rows})
 
     def test_committed_report_replay_freezes_and_rejects_started_legs(self):
@@ -180,14 +180,15 @@ class TrackingTest(unittest.TestCase):
         text = report(now, [early, afternoon, evening, paper], [], self.bankroll)
         _, current, _ = parse_report(text, now)
         self.assertEqual([current["allocated"][id(row)] for row in current["active"] if row[0] == "Soccer"], [15])
-        text = text.replace("$15.00 |", "$5.00 paper only |")
+        text = "\n".join(line.replace("$15.00 |", "$5.00 paper only |") if "| Soccer |" in line else line
+                         for line in text.split("\n"))
         text = text.replace("## Straight Bets & Exact Stake Sizing",
                             "## Other reference\n| #99 | 10:00 AM | NBA | Bad @ Row | Over 200 | PLAY | 70% | -110 | $15 |\n"
                             "## Straight Bets & Exact Stake Sizing")
         _, snapshot, missing = parse_report(text, now)
         self.assertEqual(missing, ())
         self.assertEqual([row[1] for row in snapshot["active"]], ["A vs B", "G @ H", "C @ D", "E @ F"])
-        self.assertEqual([snapshot["allocated"][id(row)] for row in snapshot["active"]], [25, 5, 25, 45])
+        self.assertEqual([snapshot["allocated"][id(row)] for row in snapshot["active"]], [15, 5, 15, 30])
         reconstructed = reconstruct([(now, text)])
         self.assertEqual({row["matchup"] for row in reconstructed if row["kind"] == "straight"},
                          {"A vs B", "C @ D", "E @ F"})
@@ -244,7 +245,7 @@ class TrackingTest(unittest.TestCase):
             ]
             text = report(time, picks, [], self.bankroll)
             if overflow:
-                text = text.replace("$25.00 |", "$0.00 (Cap Overflow) |")
+                text = text.replace("$15.00 |", "$0.00 (Cap Overflow) |")
             return text
 
         midday = early.replace(hour=12)
@@ -257,7 +258,7 @@ class TrackingTest(unittest.TestCase):
         selected = {row["matchup"]: row for row in rows if row["kind"] != "parlay"}
         self.assertEqual(selected["Early @ Game"]["line"], "41.0")
         self.assertEqual((selected["Late @ Game"]["line"], selected["Late @ Game"]["stake"]),
-                         ("44.0", "25.00"))
+                         ("44.0", "15.00"))
         self.assertEqual((selected["Lean vs Game"]["kind"], selected["Lean vs Game"]["stake"]),
                          ("model", "0.00"))
 
