@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-27 · Updated 2026-12-27 02:29 AM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (2 STRONG LEAN; artifact 17960209656 (2026-12-27T07:07:49Z)/reports/ppp/daily_slate.md read 2026-12-27T07:29:12.662536+00:00; artifact 17960209656 (2026-12-27T07:07:49Z)/reports/ppp/daily_market_log.csv read 2026-12-27T07:29:12.662624+00:00) | NFL (2 TOP PRIORITY, 1 LEAN; results/nfl_slate.json read 2026-12-27T07:29:11.384412+00:00; results/README.md read 2026-12-27T07:29:11.522962+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-27T07:29:11.668647+00:00) | CBB (0 picks; results/README.md read 2026-12-27T07:29:12.789135+00:00; results/2026-12-27/52073558653/v16-shadow-predictions/v16_today.csv read 2026-12-27T07:29:12.961662+00:00) | NHL (pending 2026-12-27 report (latest 2026-12-26); results/README.md read 2026-12-27T07:29:13.304399+00:00; pending 2026-12-27 report (latest 2026-12-26) read 2026-12-27T07:29:13.304547+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-27T07:29:13.462243+00:00) | NBA props (waiting for NBA player prop report for 2026-12-27 (source date 2026-12-26); results/README.md read 2026-12-27T07:29:13.604336+00:00; data/daily_props_log.csv read 2026-12-27T07:29:13.731670+00:00; waiting for NBA player prop report for 2026-12-27 (source date 2026-12-26) read 2026-12-27T07:29:13.745602+00:00) | NHL props (read; results/README.md read 2026-12-27T07:29:13.921189+00:00; data/daily_props_log.csv read 2026-12-27T07:29:14.228863+00:00) | NFL props (waiting for NFL player prop report for 2026-12-27 (source date 2026-12-26); results/README.md read 2026-12-27T07:29:14.481933+00:00; data/daily_props_log.csv read 2026-12-27T07:29:14.713545+00:00; waiting for NFL player prop report for 2026-12-27 (source date 2026-12-26) read 2026-12-27T07:29:14.713744+00:00)<br>
+**Report date** · 2026-12-27 · Updated 2026-12-27 12:15 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (2 STRONG LEAN; artifact 17960209656 (2026-12-27T07:07:49Z)/reports/ppp/daily_slate.md read 2026-12-27T17:15:51.571139+00:00; artifact 17960209656 (2026-12-27T07:07:49Z)/reports/ppp/daily_market_log.csv read 2026-12-27T17:15:51.571226+00:00) | NFL (2 TOP PRIORITY, 1 LEAN; results/nfl_slate.json read 2026-12-27T17:15:49.766844+00:00; results/README.md read 2026-12-27T17:15:50.045010+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-27T17:15:50.326804+00:00) | CBB (0 picks; results/README.md read 2026-12-27T17:15:51.838246+00:00; results/2026-12-27/52073558653/v16-shadow-predictions/v16_today.csv read 2026-12-27T17:15:52.106043+00:00) | NHL (0 picks; archive/2026-12-27-52140821190.csv read 2026-12-27T17:15:52.874881+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-27T17:15:53.159389+00:00) | NBA props (waiting for NBA player prop report for 2026-12-27 (source date 2026-12-26); results/README.md read 2026-12-27T17:15:53.512898+00:00; data/daily_props_log.csv read 2026-12-27T17:15:53.883757+00:00; waiting for NBA player prop report for 2026-12-27 (source date 2026-12-26) read 2026-12-27T17:15:53.897620+00:00) | NHL props (read; results/README.md read 2026-12-27T17:15:54.181803+00:00; data/daily_props_log.csv read 2026-12-27T17:15:54.919309+00:00) | NFL props (waiting for NFL player prop report for 2026-12-27 (source date 2026-12-26); results/README.md read 2026-12-27T17:15:55.323446+00:00; data/daily_props_log.csv read 2026-12-27T17:15:55.846862+00:00; waiting for NFL player prop report for 2026-12-27 (source date 2026-12-26) read 2026-12-27T17:15:55.847081+00:00)<br>
 <!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
@@ -10,40 +10,40 @@
 **Stretch Goal** · $1500.00 ($1100.00 to go)
 **Active Tier** · $400–$599
 
-## Wave 1 — Morning & Early Afternoon (9:00 AM–2:30 PM ET)
+## Wave 1 — Morning & Early Afternoon (before 3:00 PM ET)
 
-| Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
-|---|---|---|---|---|---:|---:|---:|
-| 01:00 PM | NFL | TB @ ATL | Over 38.5 (-3.0 buy) | LEAN | +2.6 pts | -140\* (Verify FanDuel >= -170) | $0.00 (LEAN: parlay only) |
+| Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
+|---|---|---|---|---:|---:|---|---:|---:|
+| 01:00 PM | NFL | TB @ ATL | Over 38.5 (-3.0 buy) | -140\* (Verify FanDuel >= -170) | 64.0%\* | LEAN | #5 | $0.00 (LEAN: parlay only) |
 
 **Wave 1 straight risk** · $0.00
 
-## Wave 2 — Mid & Late Afternoon (2:31 PM–6:59 PM ET)
+## Wave 2 — Late Afternoon (3:00 PM–6:59 PM ET)
 
-| Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
-|---|---|---|---|---|---:|---:|---:|
-| 04:25 PM | NFL | SF @ KC | Over 44.5 (-3.0 buy) | TOP PRIORITY | +4.9 pts | -140\* (Verify FanDuel >= -170) | $45.00 |
+| Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
+|---|---|---|---|---:|---:|---|---:|---:|
+| 04:25 PM | NFL | SF @ KC | Over 44.5 (-3.0 buy) | -140\* (Verify FanDuel >= -170) | 68.0%\* | TOP PRIORITY | #1 | $30.00 |
 
-**Wave 2 straight risk** · $45.00
+**Wave 2 straight risk** · $30.00
 
-## Wave 3 — Evening & Prime Time (7:00 PM–8:59 PM ET)
+## Wave 3 — Evening (7:00 PM–8:59 PM ET)
 
-| Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
-|---|---|---|---|---|---:|---:|---:|
-| 08:20 PM | NFL | JAX @ DAL | Over 51.5 (-3.0 buy) | TOP PRIORITY | +5.0 pts | -140\* (Verify FanDuel >= -170) | $45.00 |
-| 08:30 PM | NBA | Timberwolves @ Warriors | Over 222.5 (-3.0 buy) | STRONG LEAN | +6.4 pts | -140\* (Verify FanDuel >= -170) | $25.00 |
+| Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
+|---|---|---|---|---:|---:|---|---:|---:|
+| 08:20 PM | NFL | JAX @ DAL | Over 51.5 (-3.0 buy) | -140\* (Verify FanDuel >= -170) | 68.0%\* | TOP PRIORITY | #2 | $25.00 |
+| 08:30 PM | NBA | Timberwolves @ Warriors | Over 222.5 (-3.0 buy) | -140\* (Verify FanDuel >= -170) | 58.5% | STRONG LEAN | #3 | $15.00 |
 
-**Wave 3 straight risk** · $70.00
+**Wave 3 straight risk** · $40.00
 
-## Wave 4 — Late Evening (9:00 PM ET+)
+## Wave 4 — Late Night (9:00 PM ET+)
 
-| Start ET | Sport | Matchup | Selection | Rating | Edge | Odds | Stake |
-|---|---|---|---|---|---:|---:|---:|
-| 09:00 PM | NBA | Grizzlies @ Lakers | Over 217.5 (-3.0 buy) | STRONG LEAN | +6.9 pts | -140\* (Verify FanDuel >= -170) | $25.00 |
+| Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
+|---|---|---|---|---:|---:|---|---:|---:|
+| 09:00 PM | NBA | Grizzlies @ Lakers | Over 217.5 (-3.0 buy) | -140\* (Verify FanDuel >= -170) | 59.4% | STRONG LEAN | #4 | $15.00 |
 
-**Wave 4 straight risk** · $25.00
+**Wave 4 straight risk** · $15.00
 
-**Total suggested risk** · $145.00 ($140.00 straights + $5.00 parlays; excludes reference tickets)
+**Total suggested risk** · $90.00 ($85.00 straights + $5.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -51,7 +51,7 @@
 Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.
 CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
-**INCOMPLETE BOARD** · Missing current source data for NHL, Soccer.
+**INCOMPLETE BOARD** · Missing current source data for Soccer.
 
 ## Cross-sport tickets · 2026-12-27
 
@@ -72,18 +72,6 @@ CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_
 **Parlay Stake** · $5.00
 
 **All-Legs Hit Probability** · 16.0679%\*
-
-## NFL 3-Leg Parlay · unfunded reference
-
-Top three eligible distinct games by rating and start time.
-
-| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
-|---:|---|---|---|---|---|---:|
-| 1 | 01:00 PM | NFL | TB @ ATL | Over 38.5 (-3.0 buy) | LEAN | -140\* (Verify FanDuel >= -170) |
-| 2 | 04:25 PM | NFL | SF @ KC | Over 44.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify FanDuel >= -170) |
-| 3 | 08:20 PM | NFL | JAX @ DAL | Over 51.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify FanDuel >= -170) |
-
-**Combined Odds** · +404 (5.04 decimal)\*
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
