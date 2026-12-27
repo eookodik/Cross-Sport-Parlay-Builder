@@ -93,7 +93,7 @@ CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, ST
 | — | No qualifying watchlist games | — | — | — | $0.00 (Watchlist Only) |
 
 <!-- daily-grading:start -->
-## Daily grading · 2026-12-25
+## Daily grading · 2026-12-26
 
 Recommendations and published stakes, not confirmed bets. Estimated prices yield estimated ROI. Historical soccer paper stakes remain excluded from funded results. Settled amounts exclude pending plays; win rates exclude pushes.
 
@@ -101,10 +101,10 @@ Recommendations and published stakes, not confirmed bets. Estimated prices yield
 
 | Category | W-L-P | Win % | Total Wagered | Net Profit | Real ROI |
 |---|---:|---:|---:|---:|---:|
-| All funded recommendations | 0-0-0 | — | $0.00 | $0.00 | — |
-| Straights | 0-0-0 | — | $0.00 | $0.00 | — |
+| All funded recommendations | 1-1-0 | 50.0% | $70.00 | $-27.14 | -38.77% |
+| Straights | 1-1-0 | 50.0% | $70.00 | $-27.14 | -38.77% |
 | Parlays | 0-0-0 | — | $0.00 | $0.00 | — |
-Pending funded recommendations: 0.
+Pending funded recommendations: 1.
 
 ### Section B — Full Model Slate (Including $0 LEANs)
 
@@ -112,11 +112,14 @@ Game picks only; parlays are counted in Section A. Each game uses the latest ava
 
 | Wave | W-L-P | Win % | Pending |
 |---|---:|---:|---:|
-| Wave 1 | 0-0-0 | — | 0 |
-| Wave 2 | 0-0-0 | — | 0 |
+| Wave 1 | 1-1-0 | 50.0% | 0 |
+| Wave 2 | 0-0-0 | — | 1 |
 | Wave 3 | 0-0-0 | — | 0 |
-| Full slate | 0-0-0 | — | 0 |
+| Full slate | 1-1-0 | 50.0% | 1 |
 
 | Wave | Start ET | Sport | Matchup | Pick | Stake | Result |
 |---|---|---|---|---|---:|---|
+| Wave 1 | 12:00 PM | CFB | Virginia @ Northwestern | Over 39.5 | $45.00 | LOSS |
+| Wave 1 | 02:00 PM | CFB | James Madison @ Pittsburgh | Over 47.5 | $25.00 | WIN |
+| Wave 2 | 06:00 PM | NHL | TBL @ FLA | Over 5.5 | $45.00 | PENDING |
 <!-- daily-grading:end -->
