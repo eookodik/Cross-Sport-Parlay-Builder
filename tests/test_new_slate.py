@@ -91,11 +91,10 @@ class NewSlateTests(unittest.TestCase):
         self.assertEqual([p[1] for p in ticket], ["A @ B", "C @ D", "G @ H"])
         text = report(datetime(2026, 12, 20, 8, tzinfo=ET), plays, [], self.bankroll,
                       soccer_parlay=ticket)
-        wave1, rest = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)
-        wave2 = rest.split("## Wave 3", 1)[0]
+        wave1 = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
         self.assertIn("A @ B", wave1)
         self.assertNotIn("See ticket below", wave1)
-        self.assertIn("C @ D", wave2)
+        self.assertIn("C @ D", wave1)
         self.assertIn("G @ H", text.split("## Soccer ranked Over 2.5 parlay", 1)[1])
         self.assertIn("| Soccer | G @ H |", text.split("## Soccer ranked Over 2.5 parlay", 1)[1])
         with patch("build_parlay.contents", return_value=source.replace("Over 3.5", "Under 3.5", 1).encode()):

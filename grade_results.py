@@ -378,14 +378,12 @@ def money_record(rows):
 
 
 def wave_name(row):
-    start = datetime.fromisoformat(row["start_et"]).astimezone(ET).time()
-    if start.hour < 9:
-        return "Before Wave 1"
-    if (start.hour, start.minute) <= (14, 30):
+    hour = datetime.fromisoformat(row["start_et"]).astimezone(ET).hour
+    if hour < 15:
         return "Wave 1"
-    if start.hour < 19:
+    if hour < 19:
         return "Wave 2"
-    return "Wave 3"
+    return "Wave 3" if hour < 21 else "Wave 4"
 
 
 def daily_summary(rows, day):
@@ -408,9 +406,9 @@ def daily_summary(rows, day):
              "Game picks only; parlays are counted in Section A. Each game uses the latest available "
              "committed pre-kickoff snapshot. Earlier picks remain frozen once started.", "",
              "| Wave | W-L-P | Win % | Pending |", "|---|---:|---:|---:|"]
-    for wave in ("Before Wave 1", "Wave 1", "Wave 2", "Wave 3"):
+    for wave in ("Wave 1", "Wave 2", "Wave 3", "Wave 4"):
         subset = [row for row in slate if wave_name(row) == wave]
-        if subset or wave != "Before Wave 1":
+        if subset or wave != "Wave 4":
             lines.append(f"| {wave} | {record(subset)} | {sum(not row['result'] for row in subset)} |")
     lines.extend([f"| Full slate | {record(slate)} | {sum(not row['result'] for row in slate)} |", "",
                   "| Wave | Start ET | Sport | Matchup | Pick | Stake | Result |",

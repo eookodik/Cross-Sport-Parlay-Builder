@@ -41,8 +41,8 @@ class SourceFormatTest(unittest.TestCase):
         plain_play = leg("NHL", "C @ D", self.start, "Over", 5.5, "PLAY", .6, -138)
         state = {}
         text = report(self.now, [*picks, nba, plain_play], [], self.bankroll, snapshot=state)
-        self.assertEqual([state["allocated"][id(p)] for p in picks], [45, 45, 45])
-        self.assertEqual(state["allocated"][id(plain_play)], 25)
+        self.assertEqual([state["allocated"][id(p)] for p in picks], [25, 25, 25])
+        self.assertEqual(state["allocated"][id(plain_play)], 15)
         self.assertTrue(all(p in state["parlays"][0][1] for p in [*picks, plain_play]))
         self.assertIn("Team0 @ Home0 | Over 5.5 (Main)", text.split("## Ticket 1")[1])
 

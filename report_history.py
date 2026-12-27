@@ -54,6 +54,9 @@ def parse_report(text, published):
                 cells = cells[1:]
             elif not re.match(r"^\d\d:\d\d [AP]M$", cells[0]):
                 continue
+            elif len(cells) == 9:
+                start, sport, matchup, pick, odds, _, rating, _, stake = cells
+                cells = [start, sport, matchup, pick, rating, "", odds, stake]
             elif len(cells) != 8:
                 raise ValueError(f"Unrecognized wave row: {line}")
             if "overflow" in cells[-1].lower():
