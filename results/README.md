@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-27 · Updated 2026-12-27 05:44 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 STRONG LEAN; artifact 17997586123 (2026-12-27T19:53:46Z)/reports/ppp/daily_slate.md read 2026-12-27T22:44:24.379476+00:00; artifact 17997586123 (2026-12-27T19:53:46Z)/reports/ppp/daily_market_log.csv read 2026-12-27T22:44:24.379580+00:00) | NFL (1 TOP PRIORITY; results/nfl_slate.json read 2026-12-27T22:44:22.724168+00:00; results/README.md read 2026-12-27T22:44:22.903344+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-27T22:44:23.088703+00:00) | CBB (0 picks; results/README.md read 2026-12-27T22:44:24.564357+00:00; results/2026-12-27/52161123389/v16-shadow-predictions/v16_today.csv read 2026-12-27T22:44:24.748019+00:00) | NHL (0 picks; archive/2026-12-27-52173885430.csv read 2026-12-27T22:44:25.159260+00:00) | Soccer (0 picks; results/README.md read 2026-12-27T22:44:25.335867+00:00) | NBA props (read; results/README.md read 2026-12-27T22:44:25.543069+00:00; data/daily_props_log.csv read 2026-12-27T22:44:25.772658+00:00) | NHL props (read; results/README.md read 2026-12-27T22:44:25.980553+00:00; data/daily_props_log.csv read 2026-12-27T22:44:26.495168+00:00) | NFL props (read; results/README.md read 2026-12-27T22:44:26.749970+00:00; data/daily_props_log.csv read 2026-12-27T22:44:27.123218+00:00)<br>
+**Report date** · 2026-12-27 · Updated 2026-12-27 09:50 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (1 STRONG LEAN; artifact 17997586123 (2026-12-27T19:53:46Z)/reports/ppp/daily_slate.md read 2026-12-28T02:50:44.381748+00:00; artifact 17997586123 (2026-12-27T19:53:46Z)/reports/ppp/daily_market_log.csv read 2026-12-28T02:50:44.381914+00:00) | NFL (1 TOP PRIORITY; results/nfl_slate.json read 2026-12-28T02:50:43.578545+00:00; results/README.md read 2026-12-28T02:50:43.712212+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-28T02:50:43.869348+00:00) | CBB (0 picks; results/README.md read 2026-12-28T02:50:44.549602+00:00; results/2026-12-27/52198846117/v16-shadow-predictions/v16_today.csv read 2026-12-28T02:50:44.698018+00:00) | NHL (0 picks; archive/2026-12-27-52173885430.csv read 2026-12-28T02:50:45.049172+00:00) | Soccer (0 picks; results/README.md read 2026-12-28T02:50:45.217313+00:00) | NBA props (read; results/README.md read 2026-12-28T02:50:45.432681+00:00; data/daily_props_log.csv read 2026-12-28T02:50:45.604414+00:00) | NHL props (read; results/README.md read 2026-12-28T02:50:45.774789+00:00; data/daily_props_log.csv read 2026-12-28T02:50:46.288335+00:00) | NFL props (read; results/README.md read 2026-12-28T02:50:46.560059+00:00; data/daily_props_log.csv read 2026-12-28T02:50:46.721948+00:00)<br>
 <!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
@@ -28,19 +28,17 @@
 
 | Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
 |---|---|---|---|---:|---:|---|---:|---:|
-| 08:20 PM | NFL | JAX @ DAL | Over 53.5 (-3.0 buy) | -140\* (Verify FanDuel >= -170) | 68.0%\* | TOP PRIORITY | #1 | $30.00 |
 
-**Wave 3 straight risk** · $30.00
+**Wave 3 straight risk** · $0.00
 
 ## Wave 4 — Late Night (9:00 PM ET+)
 
 | Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
 |---|---|---|---|---:|---:|---|---:|---:|
-| 09:00 PM | NBA | Grizzlies @ Lakers | Over 218.5 (-3.0 buy) | -150 | 57.7% | STRONG LEAN | #2 | $15.00 |
 
-**Wave 4 straight risk** · $15.00
+**Wave 4 straight risk** · $0.00
 
-**Total suggested risk** · $45.00 ($45.00 straights + $0.00 parlays; excludes reference tickets)
+**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -55,24 +53,15 @@ CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
 
-## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (2 legs)
+## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (0 legs)
 
 Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.
-
-| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
-|---:|---|---|---|---|---|---:|
-| 1 | 08:20 PM | NFL | JAX @ DAL | Over 53.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify FanDuel >= -170) |
-| 2 | 09:00 PM | NBA | Grizzlies @ Lakers | Over 218.5 (-3.0 buy) | STRONG LEAN | -150 |
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
 Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
 
-| Start ET | Sport | Matchup | Player | Market | Over | Projection | Price | Game context |
-|---|---|---|---|---|---:|---:|---:|---|
-| 06:00 PM | NBA | CHA vs MIA | Naz Reid | rebounds | 7.5 | 9.93943 | -184 | Market total 216.5 |
-| 06:00 PM | NBA | BKN vs NY | Julius Randle | rebounds | 6.5 | 7.95939 | -130 | Market total 212.5 |
-| 08:00 PM | NHL | ANA vs COL | Leo Carlsson | player_points_alternate | 0.5 | 1.038 | -164 | Market total 6.5 |
+No eligible parlay with at least three distinct games.
 
 CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, STRONG LEAN, or LEAN three-point buy-down overs require a price of -170 or better; soccer requires -240 or better, and all remaining selections require -145 or better. Unpriced NBA, CBB, and CFB selections and qualifying NFL buy-down overs use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes. The secondary ticket contains only unique LEAN games absent from the primary.
 
