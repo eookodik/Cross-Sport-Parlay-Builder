@@ -1,8 +1,8 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-28 · Updated 2026-12-28 09:08 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18100842660 (2026-12-29T00:36:13Z)/reports/ppp/daily_slate.md read 2026-12-29T02:07:59.555457+00:00; artifact 18100842660 (2026-12-29T00:36:13Z)/reports/ppp/daily_market_log.csv read 2026-12-29T02:07:59.555537+00:00; results/README.md read 2026-12-29T02:07:59.689099+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-29T02:07:58.743702+00:00; results/README.md read 2026-12-29T02:07:58.902630+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-29T02:07:59.035419+00:00) | CBB (1 LEAN; results/README.md read 2026-12-29T02:07:59.828208+00:00; results/2026-12-28/52414426041/v16-shadow-predictions/v16_today.csv read 2026-12-29T02:07:59.944839+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-28-52405297386.csv read 2026-12-29T02:08:00.215875+00:00) | Soccer (0 picks; results/README.md read 2026-12-29T02:08:00.360220+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-29T02:08:00.490476+00:00; data/daily_props_log.csv read 2026-12-29T02:08:00.620902+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-29T02:08:00.777355+00:00; data/daily_props_log.csv read 2026-12-29T02:08:01.022561+00:00) | NFL props (read; results/README.md read 2026-12-29T02:08:01.303913+00:00; data/daily_props_log.csv read 2026-12-29T02:08:01.443205+00:00)<br>
-<!-- cbb-unavailable: [["arizona","incarnate word"],["campbell","mississippi state"],["central arkansas","stetson hatters"],["cornell big red","washington"],["mississippi valley state delta devils","texas tech"],["oklahoma","ul monroe"],["tarleton state","west florida"]] -->
+**Report date** · 2026-12-28 · Updated 2026-12-28 11:38 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18100842660 (2026-12-29T00:36:13Z)/reports/ppp/daily_slate.md read 2026-12-29T04:38:24.533920+00:00; artifact 18100842660 (2026-12-29T00:36:13Z)/reports/ppp/daily_market_log.csv read 2026-12-29T04:38:24.533996+00:00; results/README.md read 2026-12-29T04:38:24.708365+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-29T04:38:23.098230+00:00; results/README.md read 2026-12-29T04:38:23.266199+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-29T04:38:23.449937+00:00) | CBB (0 picks; results/README.md read 2026-12-29T04:38:24.892640+00:00; results/2026-12-28/52442623801/v16-shadow-predictions/v16_today.csv read 2026-12-29T04:38:25.073965+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-28-52405297386.csv read 2026-12-29T04:38:25.541595+00:00) | Soccer (0 picks; results/README.md read 2026-12-29T04:38:25.731638+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-29T04:38:25.939767+00:00; data/daily_props_log.csv read 2026-12-29T04:38:26.165535+00:00) | NHL props (read; results/README.md read 2026-12-29T04:38:26.383202+00:00; data/daily_props_log.csv read 2026-12-29T04:38:26.833065+00:00) | NFL props (read; results/README.md read 2026-12-29T04:38:27.166594+00:00; data/daily_props_log.csv read 2026-12-29T04:38:27.427211+00:00)<br>
+<!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $400.00
@@ -61,7 +61,7 @@ Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL
 
 Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
 
-**Incomplete prop board** · NBA, NHL data unavailable.
+**Incomplete prop board** · NBA data unavailable.
 
 No eligible parlay with at least three distinct games.
 
