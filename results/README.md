@@ -1,8 +1,8 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-28 · Updated 2026-12-28 03:27 AM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (0 picks; artifact 18033445435 (2026-12-28T08:02:11Z)/reports/ppp/daily_slate.md read 2026-12-28T08:27:47.911168+00:00; artifact 18033445435 (2026-12-28T08:02:11Z)/reports/ppp/daily_market_log.csv read 2026-12-28T08:27:47.911279+00:00) | NFL (1 STRONG LEAN; results/nfl_slate.json read 2026-12-28T08:27:46.708158+00:00; results/README.md read 2026-12-28T08:27:46.927102+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-28T08:27:47.093954+00:00) | CBB (0 picks; results/README.md read 2026-12-28T08:27:48.132758+00:00; results/2026-12-28/52253362563/v16-shadow-predictions/v16_today.csv read 2026-12-28T08:27:48.339094+00:00) | NHL (pending 2026-12-28 report (latest 2026-12-27); results/README.md read 2026-12-28T08:27:48.750828+00:00; pending 2026-12-28 report (latest 2026-12-27) read 2026-12-28T08:27:48.750994+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-28T08:27:48.935014+00:00) | NBA props (waiting for NBA player prop report for 2026-12-28 (source date 2026-12-27); results/README.md read 2026-12-28T08:27:49.210635+00:00; data/daily_props_log.csv read 2026-12-28T08:27:49.518986+00:00; waiting for NBA player prop report for 2026-12-28 (source date 2026-12-27) read 2026-12-28T08:27:49.535898+00:00) | NHL props (read; results/README.md read 2026-12-28T08:27:49.737698+00:00; data/daily_props_log.csv read 2026-12-28T08:27:50.262765+00:00) | NFL props (waiting for NFL player prop report for 2026-12-28 (source date 2026-12-27); results/README.md read 2026-12-28T08:27:50.600553+00:00; data/daily_props_log.csv read 2026-12-28T08:27:50.891044+00:00; waiting for NFL player prop report for 2026-12-28 (source date 2026-12-27) read 2026-12-28T08:27:50.891310+00:00)<br>
-<!-- cbb-unavailable: [["arizona","incarnate word"],["campbell","mississippi state"],["central arkansas","stetson hatters"],["charleston southern","old dominion monarchs"],["cornell big red","washington"],["gardner-webb","kentucky"],["jackson state","ole miss"],["lsu","washington state"],["mississippi valley state delta devils","texas tech"],["oklahoma","ul monroe"],["tarleton state","west florida"]] -->
+**Report date** · 2026-12-28 · Updated 2026-12-28 07:16 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18099527751 (2026-12-29T00:14:31Z)/reports/ppp/daily_slate.md read 2026-12-29T00:16:26.797061+00:00; artifact 18099527751 (2026-12-29T00:14:31Z)/reports/ppp/daily_market_log.csv read 2026-12-29T00:16:26.797125+00:00; results/README.md read 2026-12-29T00:16:26.961072+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-29T00:16:25.949464+00:00; results/README.md read 2026-12-29T00:16:26.105456+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-29T00:16:26.263832+00:00) | CBB (1 LEAN; results/README.md read 2026-12-29T00:16:27.118144+00:00; results/2026-12-28/52414426041/v16-shadow-predictions/v16_today.csv read 2026-12-29T00:16:27.251193+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-28-52405297386.csv read 2026-12-29T00:16:27.562429+00:00) | Soccer (0 picks; results/README.md read 2026-12-29T00:16:27.705751+00:00) | NBA props (waiting for NBA player prop report for 2026-12-28 (source date 2026-12-27); results/README.md read 2026-12-29T00:16:27.882004+00:00; data/daily_props_log.csv read 2026-12-29T00:16:28.040276+00:00; waiting for NBA player prop report for 2026-12-28 (source date 2026-12-27) read 2026-12-29T00:16:28.050722+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-29T00:16:28.218620+00:00; data/daily_props_log.csv read 2026-12-29T00:16:28.861060+00:00) | NFL props (read; results/README.md read 2026-12-29T00:16:29.119391+00:00; data/daily_props_log.csv read 2026-12-29T00:16:29.275535+00:00)<br>
+<!-- cbb-unavailable: [["arizona","incarnate word"],["campbell","mississippi state"],["central arkansas","stetson hatters"],["cornell big red","washington"],["mississippi valley state delta devils","texas tech"],["oklahoma","ul monroe"],["tarleton state","west florida"]] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
 **Challenge Balance** · $400.00
@@ -28,9 +28,9 @@
 
 | Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
 |---|---|---|---|---:|---:|---|---:|---:|
-| 08:15 PM | NFL | NYG @ DET | Over 47.5 (-3.0 buy) | -140\* (Verify FanDuel >= -170) | 64.0%\* | STRONG LEAN | #1 | $15.00 |
+| 08:00 PM | CBB | LSU Tigers vs Washington State Cougars | Over 148.5 (-3.0 buy) | -156 | 64.0%\* | LEAN | #1 | $0.00 (LEAN: parlay only) |
 
-**Wave 3 straight risk** · $15.00
+**Wave 3 straight risk** · $0.00
 
 ## Wave 4 — Late Night (9:00 PM ET+)
 
@@ -39,7 +39,7 @@
 
 **Wave 4 straight risk** · $0.00
 
-**Total suggested risk** · $15.00 ($15.00 straights + $0.00 parlays; excludes reference tickets)
+**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -47,26 +47,22 @@
 Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.
 CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
-**INCOMPLETE BOARD** · Missing current source data for NHL, Soccer.
+**INCOMPLETE BOARD** · Missing current source data for NBA.
 
 ## Cross-sport tickets · 2026-12-28
 
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
 
-## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (1 legs)
+## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (0 legs)
 
 Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.
-
-| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
-|---:|---|---|---|---|---|---:|
-| 1 | 08:15 PM | NFL | NYG @ DET | Over 47.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel >= -170) |
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
 Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
 
-**Incomplete prop board** · NBA, NFL data unavailable.
+**Incomplete prop board** · NBA, NHL data unavailable.
 
 No eligible parlay with at least three distinct games.
 
