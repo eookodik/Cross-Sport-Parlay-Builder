@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-29 · Updated 2026-12-29 07:01 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18192649373 (2026-12-29T23:23:04Z)/reports/ppp/daily_slate.md read 2026-12-30T00:01:56.772548+00:00; artifact 18192649373 (2026-12-29T23:23:04Z)/reports/ppp/daily_market_log.csv read 2026-12-30T00:01:56.772655+00:00; results/README.md read 2026-12-30T00:01:56.967446+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-30T00:01:55.545842+00:00; results/README.md read 2026-12-30T00:01:55.769732+00:00) | CFB (1 TOP PRIORITY; data/daily_market_log.csv read 2026-12-30T00:01:55.944819+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-30T00:01:57.158407+00:00) | NHL (1 TOP PRIORITY; archive/2026-12-29-52640287182.csv read 2026-12-30T00:01:57.646492+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-30T00:01:57.855519+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-30T00:01:58.025794+00:00; data/daily_props_log.csv read 2026-12-30T00:01:58.232578+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-30T00:01:58.515194+00:00; data/daily_props_log.csv read 2026-12-30T00:01:58.955925+00:00) | NFL props (read; results/README.md read 2026-12-30T00:01:59.279758+00:00; data/daily_props_log.csv read 2026-12-30T00:01:59.564692+00:00)<br>
+**Report date** · 2026-12-29 · Updated 2026-12-29 10:30 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18192649373 (2026-12-29T23:23:04Z)/reports/ppp/daily_slate.md read 2026-12-30T03:30:49.209327+00:00; artifact 18192649373 (2026-12-29T23:23:04Z)/reports/ppp/daily_market_log.csv read 2026-12-30T03:30:49.209415+00:00; results/README.md read 2026-12-30T03:30:49.384689+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-30T03:30:48.038647+00:00; results/README.md read 2026-12-30T03:30:48.212985+00:00) | CFB (1 TOP PRIORITY; data/daily_market_log.csv read 2026-12-30T03:30:48.415071+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-30T03:30:49.568597+00:00) | NHL (0 picks; archive/2026-12-29-52659808926.csv read 2026-12-30T03:30:50.019544+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-30T03:30:50.225962+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-30T03:30:50.398316+00:00; data/daily_props_log.csv read 2026-12-30T03:30:50.638796+00:00) | NHL props (read; results/README.md read 2026-12-30T03:30:50.854280+00:00; data/daily_props_log.csv read 2026-12-30T03:30:51.346442+00:00) | NFL props (read; results/README.md read 2026-12-30T03:30:51.666333+00:00; data/daily_props_log.csv read 2026-12-30T03:30:51.933513+00:00)<br>
 <!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
@@ -35,11 +35,10 @@
 
 | Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
 |---|---|---|---|---:|---:|---|---:|---:|
-| 09:00 PM | CFB | Houston @ Oregon | Over 56.5 (-3.0 buy) | -140\* (Verify sportsbook >= -170) | 68.0%\* | TOP PRIORITY | #1 | $30.00 |
 
-**Wave 4 straight risk** · $30.00
+**Wave 4 straight risk** · $0.00
 
-**Total suggested risk** · $30.00 ($30.00 straights + $0.00 parlays; excludes reference tickets)
+**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -54,19 +53,15 @@ CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
 
-## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (1 legs)
+## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (0 legs)
 
 Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.
-
-| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
-|---:|---|---|---|---|---|---:|
-| 1 | 09:00 PM | CFB | Houston @ Oregon | Over 56.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify sportsbook >= -170) |
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
 Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
 
-**Incomplete prop board** · NBA, NHL data unavailable.
+**Incomplete prop board** · NBA data unavailable.
 
 No eligible parlay with at least three distinct games.
 
