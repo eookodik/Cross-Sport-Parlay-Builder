@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-29 · Updated 2026-12-29 10:30 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18192649373 (2026-12-29T23:23:04Z)/reports/ppp/daily_slate.md read 2026-12-30T03:30:49.209327+00:00; artifact 18192649373 (2026-12-29T23:23:04Z)/reports/ppp/daily_market_log.csv read 2026-12-30T03:30:49.209415+00:00; results/README.md read 2026-12-30T03:30:49.384689+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-30T03:30:48.038647+00:00; results/README.md read 2026-12-30T03:30:48.212985+00:00) | CFB (1 TOP PRIORITY; data/daily_market_log.csv read 2026-12-30T03:30:48.415071+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-30T03:30:49.568597+00:00) | NHL (0 picks; archive/2026-12-29-52659808926.csv read 2026-12-30T03:30:50.019544+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-30T03:30:50.225962+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-30T03:30:50.398316+00:00; data/daily_props_log.csv read 2026-12-30T03:30:50.638796+00:00) | NHL props (read; results/README.md read 2026-12-30T03:30:50.854280+00:00; data/daily_props_log.csv read 2026-12-30T03:30:51.346442+00:00) | NFL props (read; results/README.md read 2026-12-30T03:30:51.666333+00:00; data/daily_props_log.csv read 2026-12-30T03:30:51.933513+00:00)<br>
+**Report date** · 2026-12-30 · Updated 2026-12-30 03:08 AM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18222296426 (2026-12-30T07:52:46Z)/reports/ppp/daily_slate.md read 2026-12-30T08:08:32.769588+00:00; artifact 18222296426 (2026-12-30T07:52:46Z)/reports/ppp/daily_market_log.csv read 2026-12-30T08:08:32.769678+00:00; results/README.md read 2026-12-30T08:08:32.909618+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-30T08:08:31.918963+00:00; results/README.md read 2026-12-30T08:08:32.070314+00:00) | CFB (1 TOP PRIORITY; data/daily_market_log.csv read 2026-12-30T08:08:32.227508+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-30T08:08:33.049087+00:00) | NHL (pending 2026-12-30 report (latest 2026-12-29); results/README.md read 2026-12-30T08:08:33.364228+00:00; pending 2026-12-30 report (latest 2026-12-29) read 2026-12-30T08:08:33.364294+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-30T08:08:33.523134+00:00) | NBA props (waiting for NBA player prop report for 2026-12-30 (source date 2026-12-29); results/README.md read 2026-12-30T08:08:33.671660+00:00; data/daily_props_log.csv read 2026-12-30T08:08:33.821126+00:00; waiting for NBA player prop report for 2026-12-30 (source date 2026-12-29) read 2026-12-30T08:08:33.835218+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-30T08:08:33.988971+00:00; data/daily_props_log.csv read 2026-12-30T08:08:34.320610+00:00) | NFL props (waiting for NFL player prop report for 2026-12-30 (source date 2026-12-29); results/README.md read 2026-12-30T08:08:34.636230+00:00; data/daily_props_log.csv read 2026-12-30T08:08:34.805382+00:00; waiting for NFL player prop report for 2026-12-30 (source date 2026-12-29) read 2026-12-30T08:08:34.805574+00:00)<br>
 <!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
@@ -21,8 +21,9 @@
 
 | Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
 |---|---|---|---|---:|---:|---|---:|---:|
+| 03:00 PM | CFB | Penn State @ Kentucky | Over 40.5 (-3.0 buy) | -140\* (Verify sportsbook >= -170) | 68.0%\* | TOP PRIORITY | #1 | $30.00 |
 
-**Wave 2 straight risk** · $0.00
+**Wave 2 straight risk** · $30.00
 
 ## Wave 3 — Evening (7:00 PM–8:59 PM ET)
 
@@ -38,7 +39,7 @@
 
 **Wave 4 straight risk** · $0.00
 
-**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
+**Total suggested risk** · $30.00 ($30.00 straights + $0.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -46,22 +47,26 @@
 Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.
 CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
-**INCOMPLETE BOARD** · Missing current source data for NBA, CBB, Soccer.
+**INCOMPLETE BOARD** · Missing current source data for NBA, CBB, NHL, Soccer.
 
-## Cross-sport tickets · 2026-12-29
+## Cross-sport tickets · 2026-12-30
 
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
 
-## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (0 legs)
+## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (1 legs)
 
 Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.
+
+| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
+|---:|---|---|---|---|---|---:|
+| 1 | 03:00 PM | CFB | Penn State @ Kentucky | Over 40.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify sportsbook >= -170) |
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
 Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
 
-**Incomplete prop board** · NBA data unavailable.
+**Incomplete prop board** · NBA, NHL, NFL data unavailable.
 
 No eligible parlay with at least three distinct games.
 
