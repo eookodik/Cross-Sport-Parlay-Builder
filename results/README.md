@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-30 · Updated 2026-12-30 05:08 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18279751298 (2026-12-30T21:29:26Z)/reports/ppp/daily_slate.md read 2026-12-30T22:08:54.830351+00:00; artifact 18279751298 (2026-12-30T21:29:26Z)/reports/ppp/daily_market_log.csv read 2026-12-30T22:08:54.830431+00:00; results/README.md read 2026-12-30T22:08:54.985619+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-30T22:08:53.554173+00:00; results/README.md read 2026-12-30T22:08:53.680560+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-30T22:08:53.796189+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-30T22:08:55.127836+00:00) | NHL (2 STRONG LEAN; archive/2026-12-30-52841107294.csv read 2026-12-30T22:08:55.540165+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-30T22:08:55.675722+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-30T22:08:55.850595+00:00; data/daily_props_log.csv read 2026-12-30T22:08:56.021733+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-30T22:08:56.164772+00:00; data/daily_props_log.csv read 2026-12-30T22:08:56.557286+00:00) | NFL props (read; results/README.md read 2026-12-30T22:08:56.727991+00:00; data/daily_props_log.csv read 2026-12-30T22:08:56.888737+00:00)<br>
+**Report date** · 2026-12-30 · Updated 2026-12-30 07:15 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18279751298 (2026-12-30T21:29:26Z)/reports/ppp/daily_slate.md read 2026-12-31T00:15:23.467109+00:00; artifact 18279751298 (2026-12-30T21:29:26Z)/reports/ppp/daily_market_log.csv read 2026-12-31T00:15:23.467186+00:00; results/README.md read 2026-12-31T00:15:23.620257+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-31T00:15:22.115647+00:00; results/README.md read 2026-12-31T00:15:22.244628+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-31T00:15:22.382434+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-31T00:15:23.751921+00:00) | NHL (2 STRONG LEAN; archive/2026-12-30-52865616946.csv read 2026-12-31T00:15:24.067426+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-31T00:15:24.229493+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-31T00:15:24.359905+00:00; data/daily_props_log.csv read 2026-12-31T00:15:24.523060+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-31T00:15:24.688328+00:00; data/daily_props_log.csv read 2026-12-31T00:15:25.508885+00:00) | NFL props (read; results/README.md read 2026-12-31T00:15:25.641324+00:00; data/daily_props_log.csv read 2026-12-31T00:15:25.840658+00:00)<br>
 <!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
@@ -28,9 +28,8 @@
 
 | Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
 |---|---|---|---|---:|---:|---|---:|---:|
-| 07:00 PM | NHL | BUF @ FLA | Over 6.5 (Main) | -105 | 52.5% | STRONG LEAN | #1 | $15.00 |
 
-**Wave 3 straight risk** · $15.00
+**Wave 3 straight risk** · $0.00
 
 ## Wave 4 — Late Night (9:00 PM ET+)
 
@@ -39,7 +38,7 @@
 
 **Wave 4 straight risk** · $0.00
 
-**Total suggested risk** · $15.00 ($15.00 straights + $0.00 parlays; excludes reference tickets)
+**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -54,13 +53,9 @@ CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
 
-## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (1 legs)
+## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (0 legs)
 
 Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.
-
-| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
-|---:|---|---|---|---|---|---:|
-| 1 | 07:00 PM | NHL | BUF @ FLA | Over 6.5 (Main) | STRONG LEAN | -105 |
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
@@ -77,7 +72,7 @@ CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, ST
 
 | Sport | Matchup | Selection | Rating | Edge | Odds | Decision |
 |---|---|---|---|---:|---:|---|
-| NHL | EDM @ BOS | Under 6.5 (Main) | STRONG LEAN | +8.13 | -130 | Pass (NHL Under: paper only) |
+| NHL | EDM @ BOS | Under 6.5 (Main) | STRONG LEAN | +8.51 | -128 | Pass (NHL Under: paper only) |
 
 <details>
 <summary>Under direction locks for this report date</summary>
