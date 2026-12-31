@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-30 · Updated 2026-12-30 10:42 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18279751298 (2026-12-30T21:29:26Z)/reports/ppp/daily_slate.md read 2026-12-31T03:42:01.218820+00:00; artifact 18279751298 (2026-12-30T21:29:26Z)/reports/ppp/daily_market_log.csv read 2026-12-31T03:42:01.218928+00:00; results/README.md read 2026-12-31T03:42:01.399753+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-31T03:41:59.940806+00:00; results/README.md read 2026-12-31T03:42:00.125913+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-31T03:42:00.285954+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-31T03:42:01.542584+00:00) | NHL (0 picks; archive/2026-12-30-52881830352.csv read 2026-12-31T03:42:01.989217+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-31T03:42:02.148688+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-31T03:42:02.308076+00:00; data/daily_props_log.csv read 2026-12-31T03:42:02.524054+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-31T03:42:02.726479+00:00; data/daily_props_log.csv read 2026-12-31T03:42:03.311869+00:00) | NFL props (read; results/README.md read 2026-12-31T03:42:03.509895+00:00; data/daily_props_log.csv read 2026-12-31T03:42:03.724142+00:00)<br>
+**Report date** · 2026-12-31 · Updated 2026-12-31 03:10 AM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18313154199 (2026-12-31T07:55:57Z)/reports/ppp/daily_slate.md read 2026-12-31T08:10:24.874851+00:00; artifact 18313154199 (2026-12-31T07:55:57Z)/reports/ppp/daily_market_log.csv read 2026-12-31T08:10:24.874983+00:00; results/README.md read 2026-12-31T08:10:25.150649+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-31T08:10:23.067081+00:00; results/README.md read 2026-12-31T08:10:23.351202+00:00) | CFB (1 TOP PRIORITY; data/daily_market_log.csv read 2026-12-31T08:10:23.636597+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-31T08:10:25.415572+00:00) | NHL (pending 2026-12-31 report (latest 2026-12-30); results/README.md read 2026-12-31T08:10:26.141268+00:00; pending 2026-12-31 report (latest 2026-12-30) read 2026-12-31T08:10:26.141354+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-31T08:10:26.468036+00:00) | NBA props (waiting for NBA player prop report for 2026-12-31 (source date 2026-12-30); results/README.md read 2026-12-31T08:10:26.738640+00:00; data/daily_props_log.csv read 2026-12-31T08:10:27.113248+00:00; waiting for NBA player prop report for 2026-12-31 (source date 2026-12-30) read 2026-12-31T08:10:27.130205+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-31T08:10:27.412549+00:00; data/daily_props_log.csv read 2026-12-31T08:10:28.363106+00:00) | NFL props (waiting for NFL player prop report for 2026-12-31 (source date 2026-12-30); results/README.md read 2026-12-31T08:10:28.666363+00:00; data/daily_props_log.csv read 2026-12-31T08:10:29.140069+00:00; waiting for NFL player prop report for 2026-12-31 (source date 2026-12-30) read 2026-12-31T08:10:29.140271+00:00)<br>
 <!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
@@ -21,8 +21,9 @@
 
 | Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
 |---|---|---|---|---:|---:|---|---:|---:|
+| 03:45 PM | CFB | USC @ Ole Miss | Over 65.5 (-3.0 buy) | -140\* (Verify sportsbook >= -170) | 68.0%\* | TOP PRIORITY | #1 | $30.00 |
 
-**Wave 2 straight risk** · $0.00
+**Wave 2 straight risk** · $30.00
 
 ## Wave 3 — Evening (7:00 PM–8:59 PM ET)
 
@@ -38,7 +39,7 @@
 
 **Wave 4 straight risk** · $0.00
 
-**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
+**Total suggested risk** · $30.00 ($30.00 straights + $0.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -46,36 +47,31 @@
 Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.
 CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
-**INCOMPLETE BOARD** · Missing current source data for NBA, CBB, Soccer.
+**INCOMPLETE BOARD** · Missing current source data for NBA, CBB, NHL, Soccer.
 
-## Cross-sport tickets · 2026-12-30
+## Cross-sport tickets · 2026-12-31
 
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
 
-## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (0 legs)
+## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (1 legs)
 
 Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.
+
+| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
+|---:|---|---|---|---|---|---:|
+| 1 | 03:45 PM | CFB | USC @ Ole Miss | Over 65.5 (-3.0 buy) | TOP PRIORITY | -140\* (Verify sportsbook >= -170) |
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
 Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
 
-**Incomplete prop board** · NBA, NHL data unavailable.
+**Incomplete prop board** · NBA, NHL, NFL data unavailable.
 
 No eligible parlay with at least three distinct games.
 
 CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, STRONG LEAN, or LEAN three-point buy-down overs require a price of -170 or better; soccer requires -240 or better, and all remaining selections require -145 or better. Unpriced NBA, CBB, and CFB selections and qualifying NFL buy-down overs use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes. The secondary ticket contains only unique LEAN games absent from the primary.
 
-
-<details>
-<summary>Under direction locks for this report date</summary>
-
-| Sport | Matchup | Original Under |
-|---|---|---|
-| NHL | EDM @ BOS | Under 6.5 (Main) |
-
-</details>
 
 ## 3. CBB High-Edge Watchlist (4.00 < edge <= 4.50 pts — Manual Review)
 
