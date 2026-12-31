@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-30 · Updated 2026-12-30 07:15 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18279751298 (2026-12-30T21:29:26Z)/reports/ppp/daily_slate.md read 2026-12-31T00:15:23.467109+00:00; artifact 18279751298 (2026-12-30T21:29:26Z)/reports/ppp/daily_market_log.csv read 2026-12-31T00:15:23.467186+00:00; results/README.md read 2026-12-31T00:15:23.620257+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-31T00:15:22.115647+00:00; results/README.md read 2026-12-31T00:15:22.244628+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-31T00:15:22.382434+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-31T00:15:23.751921+00:00) | NHL (2 STRONG LEAN; archive/2026-12-30-52865616946.csv read 2026-12-31T00:15:24.067426+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-31T00:15:24.229493+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-31T00:15:24.359905+00:00; data/daily_props_log.csv read 2026-12-31T00:15:24.523060+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-31T00:15:24.688328+00:00; data/daily_props_log.csv read 2026-12-31T00:15:25.508885+00:00) | NFL props (read; results/README.md read 2026-12-31T00:15:25.641324+00:00; data/daily_props_log.csv read 2026-12-31T00:15:25.840658+00:00)<br>
+**Report date** · 2026-12-30 · Updated 2026-12-30 10:42 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18279751298 (2026-12-30T21:29:26Z)/reports/ppp/daily_slate.md read 2026-12-31T03:42:01.218820+00:00; artifact 18279751298 (2026-12-30T21:29:26Z)/reports/ppp/daily_market_log.csv read 2026-12-31T03:42:01.218928+00:00; results/README.md read 2026-12-31T03:42:01.399753+00:00) | NFL (0 picks; results/nfl_slate.json read 2026-12-31T03:41:59.940806+00:00; results/README.md read 2026-12-31T03:42:00.125913+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-31T03:42:00.285954+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-31T03:42:01.542584+00:00) | NHL (0 picks; archive/2026-12-30-52881830352.csv read 2026-12-31T03:42:01.989217+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-31T03:42:02.148688+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-31T03:42:02.308076+00:00; data/daily_props_log.csv read 2026-12-31T03:42:02.524054+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-31T03:42:02.726479+00:00; data/daily_props_log.csv read 2026-12-31T03:42:03.311869+00:00) | NFL props (read; results/README.md read 2026-12-31T03:42:03.509895+00:00; data/daily_props_log.csv read 2026-12-31T03:42:03.724142+00:00)<br>
 <!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
@@ -67,12 +67,6 @@ No eligible parlay with at least three distinct games.
 
 CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, STRONG LEAN, or LEAN three-point buy-down overs require a price of -170 or better; soccer requires -240 or better, and all remaining selections require -145 or better. Unpriced NBA, CBB, and CFB selections and qualifying NFL buy-down overs use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes. The secondary ticket contains only unique LEAN games absent from the primary.
 
-
-## Passed selections
-
-| Sport | Matchup | Selection | Rating | Edge | Odds | Decision |
-|---|---|---|---|---:|---:|---|
-| NHL | EDM @ BOS | Under 6.5 (Main) | STRONG LEAN | +8.51 | -128 | Pass (NHL Under: paper only) |
 
 <details>
 <summary>Under direction locks for this report date</summary>
