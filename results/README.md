@@ -8,52 +8,57 @@ All selections are unverified source recommendations, not guaranteed bets. Unkno
 
 ## Wave 1 — Early / Morning (Before 2:00 PM ET)
 
-### Game Totals & Soccer Matches
-
-| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |
-|---|---|---|---|---|
-
-### Player Props
-
-| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |
-|---|---|---|---|---|
-
 ## Wave 2 — Mid-Afternoon (2:00 PM – 6:30 PM ET)
 
-### Game Totals & Soccer Matches
+#### TOP PRIORITY — Player Props
 
-| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |
-|---|---|---|---|---|
-| NHL<br>04:00 PM | NJD@ANA | Over 6.5 | -134<br>4.46–2.80 (7.39) | 54%<br>73.2<br>STRONG LEAN |
+| Time | Sport | Player (Team) | Prop | Odds | Proj | Win% | Score |
+|---|---|---|---|---|---|---|---|
+| 2:00 PM | NHL | Matthew Tkachuk (FLA) | O0.5 Pts | -215 | 1.10 / 6/10 | 75.0% | 66.3 |
 
-### Player Props
+#### STRONG LEAN — Games
 
-| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |
-|---|---|---|---|---|
-| NHL<br>02:00 PM | Steven Stamkos (NSH) | O0.5 Pts | -166<br>0.80 / 7/10 | 73.8%<br>66.9<br>STRONG LEAN |
-| NHL<br>02:00 PM | Matthew Tkachuk (FLA) | O0.5 Pts | -215<br>1.10 / 6/10 | 75.0%<br>66.3<br>TOP PRIORITY |
-| NHL<br>02:00 PM | Filip Forsberg (NSH) | O0.5 Pts | -220<br>0.99 / 7/10 | 71.4%<br>63.1<br>STRONG LEAN |
-| NHL<br>02:00 PM | Aleksander Barkov (FLA) | O0.5 Pts | -194<br>0.85 / 10/10 | 70.0%<br>61.8<br>STRONG LEAN |
-| NHL<br>02:00 PM | Brad Marchand (FLA) | O1.5 SOG | -138<br>2.12 / 6/10 | 70.0%<br>60.6<br>STRONG LEAN |
-| NHL<br>04:00 PM | Luke Evangelista (NJD) | O1.5 SOG | -138<br>2.09 / 7/10 | 70.0%<br>64.0<br>STRONG LEAN |
+| Time | Sport | Matchup | Pick | Odds | Proj | Win% | Score |
+|---|---|---|---|---|---|---|---|
+| 4:00 PM | NHL | NJD@ANA | Over 6.5 | -134 | 7.39 (4.46–2.80) | 54% | 73.2 |
+
+#### STRONG LEAN — Player Props
+
+| Time | Sport | Player (Team) | Prop | Odds | Proj | Win% | Score |
+|---|---|---|---|---|---|---|---|
+| 2:00 PM | NHL | Steven Stamkos (NSH) | O0.5 Pts | -166 | 0.80 / 7/10 | 73.8% | 66.9 |
+| 2:00 PM | NHL | Filip Forsberg (NSH) | O0.5 Pts | -220 | 0.99 / 7/10 | 71.4% | 63.1 |
+| 2:00 PM | NHL | Aleksander Barkov (FLA) | O0.5 Pts | -194 | 0.85 / 10/10 | 70.0% | 61.8 |
+| 2:00 PM | NHL | Brad Marchand (FLA) | O1.5 SOG | -138 | 2.12 / 6/10 | 70.0% | 60.6 |
+| 4:00 PM | NHL | Luke Evangelista (NJD) | O1.5 SOG | -138 | 2.09 / 7/10 | 70.0% | 64.0 |
 
 ## Wave 3 — Late Evening (After 6:30 PM ET)
 
-### Game Totals & Soccer Matches
+#### TOP PRIORITY — Games
 
-| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |
-|---|---|---|---|---|
-| NBA<br>07:30 PM | Magic @ Pistons | Over 207.5 | -148<br>213.3 | 62.7%<br>75.3<br>TOP PRIORITY |
-| NBA<br>08:30 PM | Mavericks @ Rockets | Over 216.5 | -150<br>221.3 | 60.5%<br>68.8<br>STRONG LEAN |
-| NBA<br>09:30 PM | Celtics @ Jazz | Over 222.5 | -148<br>229.2 | 64.6%<br>79.8<br>TOP PRIORITY |
+| Time | Sport | Matchup | Pick | Odds | Proj | Win% | Score |
+|---|---|---|---|---|---|---|---|
+| 7:30 PM | NBA | Magic @ Pistons | Over 207.5 | -148 | 213.3 | 62.7% | 75.3 |
+| 9:30 PM | NBA | Celtics @ Jazz | Over 222.5 | -148 | 229.2 | 64.6% | 79.8 |
 
-### Player Props
+#### TOP PRIORITY — Player Props
 
-| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |
-|---|---|---|---|---|
-| NBA<br>09:30 PM | Mitchell Robinson (BOS) | Rebounds Over 5.5 (Alt) | -155<br>7.35 | 75.5%<br>55.7<br>TOP PRIORITY |
-| NBA<br>09:30 PM | Lauri Markkanen (UTAH) | 3PM Over 3.5 (Alt) | +100<br>4.68 | 71.3%<br>54.1<br>STRONG LEAN |
-| NBA<br>09:30 PM | Svi Mykhailiuk (UTAH) | 3PM Over 1.5 (Alt) | -194<br>2.68 | 71.1%<br>41.5<br>STRONG LEAN |
+| Time | Sport | Player (Team) | Prop | Odds | Proj | Win% | Score |
+|---|---|---|---|---|---|---|---|
+| 9:30 PM | NBA | Mitchell Robinson (BOS) | O5.5 Reb | -155 | 7.35 | 75.5% | 55.7 |
+
+#### STRONG LEAN — Games
+
+| Time | Sport | Matchup | Pick | Odds | Proj | Win% | Score |
+|---|---|---|---|---|---|---|---|
+| 8:30 PM | NBA | Mavericks @ Rockets | Over 216.5 | -150 | 221.3 | 60.5% | 68.8 |
+
+#### STRONG LEAN — Player Props
+
+| Time | Sport | Player (Team) | Prop | Odds | Proj | Win% | Score |
+|---|---|---|---|---|---|---|---|
+| 9:30 PM | NBA | Lauri Markkanen (UTAH) | O3.5 3PM | +100 | 4.68 | 71.3% | 54.1 |
+| 9:30 PM | NBA | Svi Mykhailiuk (UTAH) | O1.5 3PM | -194 | 2.68 | 71.1% | 41.5 |
 
 ## Ranked Parlays
 

@@ -251,6 +251,33 @@ def pick_rank(pick):
             sort_key(pick))
 
 
+def display_projection(pick):
+    projection = pick["projection"]
+    if pick["kind"] == "game":
+        split = re.fullmatch(r"(.+?)\s*\(([\d.]+)\)", projection)
+        if split:
+            return f"{split[2]} ({split[1]})"
+    return projection
+
+
+def display_prop(market):
+    stat_names = {
+        "points": "Pts", "rebounds": "Reb", "assists": "Ast",
+        "steals": "Stl", "blocks": "Blk", "turnovers": "TO",
+    }
+    compact = re.fullmatch(r"(3PM|SOG)\s+(Over|Under)\s+([\d.]+)(?:\s+\(Alt\))?", market, re.I)
+    if compact:
+        side = "O" if compact[2].casefold() == "over" else "U"
+        return f"{side}{compact[3]} {compact[1].upper()}"
+    match = re.fullmatch(
+        r"(Points|Rebounds|Assists|Steals|Blocks|Turnovers)\s+(Over|Under)\s+"
+        r"([\d.]+)(?:\s+\(Alt\))?", market, re.I)
+    if match:
+        side = "O" if match[2].casefold() == "over" else "U"
+        return f"{side}{match[3]} {stat_names[match[1].casefold()]}"
+    return market
+
+
 def deduplicate_games(picks):
     selected = []
     best_games = {}
@@ -403,22 +430,30 @@ def render(now, picks, missing, previous="", cbb_unavailable=()):
               "Late Evening (After 6:30 PM ET)")
     for n, title in enumerate(titles, 1):
         lines += [f"## Wave {n} — {title}", ""]
-        for kind, label in (("game", "Game Totals & Soccer Matches"), ("prop", "Player Props")):
-            lines += [f"### {label}", "",
-                      "| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |",
-                      "|---|---|---|---|---|"]
-            for p in upcoming:
-                if wave(p) != n or p["kind"] != kind:
+        for rating in ("TOP PRIORITY", "STRONG LEAN"):
+            for kind, label in (("game", "Games"), ("prop", "Player Props")):
+                section = [p for p in upcoming if wave(p) == n and p["kind"] == kind
+                           and p["tier"] == rating]
+                if not section:
                     continue
-                start = datetime.fromisoformat(p["start"]).astimezone(ET)
-                stamp = start.strftime("%b %d %I:%M %p") if start.date() != now.date() else start.strftime("%I:%M %p")
-                def safe(value):
-                    return escape(str(value)).replace("|", "&#124;") if value is not None and value != "" else "—"
-                lines.append(f'| {safe(p["sport"])}<br>{safe(stamp)} | {safe(p["identity"])} | '
-                             f'{safe(p["market"])} | {safe(p["odds"])}<br>{safe(p["projection"])} | '
-                             f'{safe(p["probability"])}<br>{safe(p["score"] if p["score"] is not None else "")}'
-                             f'<br>{safe(p["tier"])} |')
-            lines.append("")
+                lines += [f"#### {rating} — {label}", ""]
+                columns = (("Time", "Sport", "Matchup", "Pick", "Odds", "Proj", "Win%", "Score")
+                           if kind == "game" else
+                           ("Time", "Sport", "Player (Team)", "Prop", "Odds", "Proj", "Win%", "Score"))
+                lines += ["| " + " | ".join(columns) + " |",
+                          "|" + "|".join("---" for _ in columns) + "|"]
+                for p in section:
+                    start = datetime.fromisoformat(p["start"]).astimezone(ET)
+                    stamp = start.strftime("%I:%M %p").lstrip("0")
+                    identity = p["identity"]
+                    market = display_prop(p["market"]) if kind == "prop" else p["market"]
+                    values = (stamp, p["sport"], identity, market, p["odds"],
+                              display_projection(p), p["probability"],
+                              p["score"] if p["score"] is not None else "")
+                    def safe(value):
+                        return escape(str(value)).replace("|", "&#124;") if value is not None and value != "" else "—"
+                    lines.append("| " + " | ".join(safe(value) for value in values) + " |")
+                lines.append("")
     lines += ["## Ranked Parlays", "",
               "Reference only; one leg per sport is used conservatively when team aliases cannot be verified. "
               "Props without an identifiable game are excluded. Odds and outcomes may change.", ""]
