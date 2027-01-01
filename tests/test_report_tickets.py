@@ -129,7 +129,7 @@ class ReportTicketsTest(unittest.TestCase):
                 main()
             text = output.read_text(encoding="utf-8")
         self.assertIn(cached[1], text.split("## Completed-wave log")[1])
-        self.assertIn("CBB", text.split("**INCOMPLETE BOARD**")[1].splitlines()[0])
+        self.assertNotIn("CBB", text.split("**INCOMPLETE BOARD**")[1].splitlines()[0])
         self.assertEqual(purge.call_args.args[1], {("furman", "western carolina")})
 
     def test_secondary_contains_only_unique_lean_games_not_in_primary(self):

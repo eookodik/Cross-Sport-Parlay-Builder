@@ -1,16 +1,19 @@
 import unittest
+import io
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from daily_slate import ET, parse, render, ticket, wave
+from daily_slate import ET, parse, render, start_time, ticket, wave
 from grade_results import wave_name
 from report_history import parse_report, reconstruct
 from build_parlay import main
 
 
 NOW = datetime(2026, 12, 20, 9, tzinfo=ET)
+PRODUCTION_NOW = datetime(2027, 1, 1, 11, 40, tzinfo=ET)
+FIXTURES = Path(__file__).parent / "fixtures" / "production"
 TOTAL_HEADER = ("| Time (ET) | Matchup | Line/Buy-Down | Odds | Proj | Win% | Edge | Decision | Reason |\n"
                 "|---|---|---|---|---|---|---|---|---|\n")
 PROP_HEADER = ("| Kickoff/Time (ET) | Player (Team) | Matchup | Prop/Market | Odds | Proj | Edge | Hit/Win% | Score | Tier | Reason |\n"
@@ -29,6 +32,116 @@ def prop(sport, player, team, opponent, clock, decision):
 
 
 class DailySlateTests(unittest.TestCase):
+    def test_production_snapshots_preserve_all_qualifying_rows(self):
+        expected = {
+            "NBA-Scoring-Model": 3, "NHL-Scoring-Model": 5, "NFL-Scoring-Model": 6,
+            "CFB-Scoring-Model": 2, "CBB-Scoring-Model": 0, "Soccer-Scoring-Model": 15,
+            "NBA-Player-Props": 3, "NHL-Player-Props": 6, "NFL-Player-Props": 0,
+        }
+        parsed = {}
+        for repo, count in expected.items():
+            with self.subTest(repo=repo):
+                parsed[repo] = parse((FIXTURES / f"{repo}.md").read_text(),
+                                     repo.split("-")[0], PRODUCTION_NOW, props="Player" in repo)
+                self.assertEqual(len(parsed[repo]), count)
+        cfb = parsed["CFB-Scoring-Model"]
+        self.assertEqual([(p["start"], p["market"], p["odds"], p["tier"]) for p in cfb],
+                         [("2027-01-02T15:30:00-05:00", "OVER 51.5", "-161", "TOP PRIORITY"),
+                          ("2027-01-02T16:30:00-05:00", "OVER 41.5", "-151", "STRONG LEAN")])
+        nhl = parsed["NHL-Scoring-Model"]
+        self.assertEqual((nhl[0]["start"], nhl[0]["market"], nhl[0]["odds"]),
+                         ("2027-01-01T16:00:00-05:00", "Over 6.5", "-134"))
+        self.assertTrue(all(p["market"].startswith("Over ") for p in nhl))
+        self.assertEqual((parsed["Soccer-Scoring-Model"][0]["start"],
+                          parsed["Soccer-Scoring-Model"][-1]["start"]),
+                         ("2027-01-02T08:00:00-05:00", "2027-01-04T15:00:00-05:00"))
+        self.assertEqual((parsed["NBA-Player-Props"][0]["player"],
+                          parsed["NBA-Player-Props"][0]["market"]),
+                         ("Mitchell Robinson", "Rebounds Over 5.5 (Alt)"))
+        self.assertEqual((parsed["NHL-Player-Props"][0]["team"],
+                          parsed["NHL-Player-Props"][0]["matchup"],
+                          parsed["NHL-Player-Props"][0]["odds"]),
+                         ("FLA", "FLA @ NSH", "-215"))
+
+    def test_requested_header_aliases_and_play_decision(self):
+        for clock in ("Start ET", "Time (ET)", "Kickoff ET", "Date / Time (ET)", "Time"):
+            for identity in ("Matchup", "Game", "Match", "Player", "Player (Team)"):
+                for market in ("Pick / Odds", "Buy-Down", "Line", "Over Line", "Prop", "Market"):
+                    for decision, label in (("Tier", "TOP PRIORITY"), ("Decision", "STRONG LEAN"),
+                                            ("Tier", "TOP"), ("Decision", "STRONG"), ("Tier", "PLAY")):
+                        with self.subTest(clock=clock, identity=identity, market=market, label=label):
+                            props = identity.startswith("Player")
+                            name = "A Player (BOS)" if props else "A @ B"
+                            source = (f"| {clock} | {identity} | {market} | {decision} |\n"
+                                      "|---|---|---|---|\n"
+                                      f"| 7:00 PM | {name} | Over 2.5 | {label} |\n")
+                            pick, = parse(source, "NBA", NOW, props=props)
+                            self.assertEqual(pick["market"], "Over 2.5")
+
+    def test_empty_slate_notices_and_unrelated_valid_tables(self):
+        for text in ("No qualifying CBB Over plays on today's slate.",
+                     "| Decision | W-L |\n|---|---|\n| PLAY | 0-0 |\n",
+                     "# NFL Props\n" + PROP_HEADER):
+            self.assertEqual(parse(text, "CBB", NOW), [])
+        with self.assertRaisesRegex(ValueError, "no recognizable table"):
+            parse("Not a model report", "NBA", NOW)
+        source = total("NBA", "A @ B", "1:00 PM").replace("Over 5.5", "")
+        with self.assertRaisesRegex(ValueError, "lacks a market"):
+            parse(source, "NBA", NOW)
+        with self.assertRaisesRegex(ValueError, "Malformed"):
+            parse(total("NBA", "A @ B", "1:00 PM") + "| broken | row |\n", "NBA", NOW)
+
+    def test_production_dates_do_not_roll_started_games_into_today(self):
+        self.assertEqual(start_time("Dec 31 8:00 PM", PRODUCTION_NOW.date()),
+                         datetime(2026, 12, 31, 20, tzinfo=ET))
+        self.assertEqual(start_time("01/02 19:00", PRODUCTION_NOW.date()),
+                         datetime(2027, 1, 2, 19, tzinfo=ET))
+        nba = (FIXTURES / "NBA-Player-Props.md").read_text()
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            parse(nba, "NBA", PRODUCTION_NOW.replace(day=2), props=True)
+        soccer = (FIXTURES / "Soccer-Scoring-Model.md").read_text()
+        remaining = parse(soccer, "Soccer", PRODUCTION_NOW.replace(day=3, hour=0))
+        self.assertEqual(len(remaining), 7)
+        self.assertTrue(all(p["start"][:10] >= "2027-01-03" for p in remaining))
+
+    def test_main_still_fails_when_every_source_is_unreadable(self):
+        with patch.dict("os.environ", {"GH_PAT": "fixture"}), \
+             patch("build_parlay.contents", side_effect=OSError("unavailable")), \
+             patch("build_parlay.prop_parlay.fetch", side_effect=OSError("unavailable")), \
+             patch("sys.stdout", io.StringIO()):
+            with self.assertRaisesRegex(SystemExit, "No current source was readable"):
+                main()
+
+    def test_main_production_snapshots_and_all_empty_sources_exit_successfully(self):
+        for empty in (False, True):
+            with self.subTest(empty=empty), TemporaryDirectory() as directory:
+                output = Path(directory) / "README.md"
+                def source(sport, props):
+                    if empty:
+                        return f"No qualifying {sport} plays today."
+                    repo = f"{sport}-{'Player-Props' if props else 'Scoring-Model'}"
+                    return (FIXTURES / f"{repo}.md").read_text()
+                stdout = io.StringIO()
+                with patch.dict("os.environ", {"GH_PAT": "fixture"}), \
+                     patch("build_parlay.datetime", wraps=datetime) as clock, \
+                     patch("build_parlay.Path", return_value=output), \
+                     patch("build_parlay.purge_cached_files"), \
+                     patch("build_parlay.contents", side_effect=lambda sport, *_a, **_kw: source(sport, False).encode()), \
+                     patch("build_parlay.prop_parlay.fetch", side_effect=lambda sport, *_a: source(sport, True)), \
+                     patch("build_parlay.urlopen", side_effect=AssertionError("HTTP forbidden")), \
+                     patch("prop_parlay.urlopen", side_effect=AssertionError("HTTP forbidden")), \
+                     patch("sys.stdout", stdout):
+                    clock.now.return_value = PRODUCTION_NOW
+                    main()
+                text = output.read_text()
+                self.assertNotIn("INCOMPLETE BOARD", text)
+                self.assertIn("CBB: 0 active plays", stdout.getvalue())
+                if empty:
+                    self.assertEqual(stdout.getvalue().count(": 0 active plays"), 9)
+                else:
+                    self.assertIn("Magic @ Pistons", text)
+                    self.assertIn("Mitchell Robinson", text)
+
     def test_nine_source_schemas_and_tier_variants(self):
         picks = []
         for sport in ("NBA", "NHL", "NFL", "CFB", "CBB"):
