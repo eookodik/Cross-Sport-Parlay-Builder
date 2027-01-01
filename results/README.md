@@ -1,78 +1,66 @@
-# Daily Challenge Bet Slip
+# Daily Cross-Sport Slate
 
-**Report date** · 2027-01-01 · Updated 2027-01-01 03:39 AM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18389688676 (2027-01-01T08:10:47Z)/reports/ppp/daily_slate.md read 2027-01-01T08:39:35.995833+00:00; artifact 18389688676 (2027-01-01T08:10:47Z)/reports/ppp/daily_market_log.csv read 2027-01-01T08:39:35.995952+00:00; results/README.md read 2027-01-01T08:39:36.271102+00:00) | NFL (0 picks; results/nfl_slate.json read 2027-01-01T08:39:34.162468+00:00; results/README.md read 2027-01-01T08:39:34.451678+00:00) | CFB (0 picks; data/daily_market_log.csv read 2027-01-01T08:39:34.734059+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2027-01-01T08:39:36.558345+00:00) | NHL (pending 2027-01-01 report (latest 2026-12-31); results/README.md read 2027-01-01T08:39:37.237671+00:00; pending 2027-01-01 report (latest 2026-12-31) read 2027-01-01T08:39:37.237737+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2027-01-01T08:39:37.592223+00:00) | NBA props (waiting for NBA player prop report for 2027-01-01 (source date 2026-12-31); results/README.md read 2027-01-01T08:39:37.903790+00:00; data/daily_props_log.csv read 2027-01-01T08:39:38.279547+00:00; waiting for NBA player prop report for 2027-01-01 (source date 2026-12-31) read 2027-01-01T08:39:38.296962+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2027-01-01T08:39:38.569972+00:00; data/daily_props_log.csv read 2027-01-01T08:39:39.374712+00:00) | NFL props (waiting for NFL player prop report for 2027-01-01 (source date 2026-12-31); results/README.md read 2027-01-01T08:39:39.659072+00:00; data/daily_props_log.csv read 2027-01-01T08:39:40.172159+00:00; waiting for NFL player prop report for 2027-01-01 (source date 2026-12-31) read 2027-01-01T08:39:40.172389+00:00)<br>
+**Report date** · 2027-01-01 · Updated 2027-01-01 11:11 AM EST
+<!-- daily-slate:[] -->
 <!-- cbb-unavailable: [] -->
-**Total account** · $740.00
-**Safe Reserve** · $340.00
-**Challenge Balance** · $400.00
-**First Goal** · $1000.00 ($600.00 to go)
-**Stretch Goal** · $1500.00 ($1100.00 to go)
-**Active Tier** · $400–$599
 
-## Wave 1 — Morning & Early Afternoon (before 3:00 PM ET)
+**INCOMPLETE BOARD** · Unavailable sources: NBA, NHL, NFL, CFB, CBB, Soccer, NBA props, NHL props, NFL props.
 
-| Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
-|---|---|---|---|---:|---:|---|---:|---:|
+**Offline preview** · Sources were not fetched; no live plays are shown.
 
-**Wave 1 straight risk** · $0.00
+All selections are unverified source recommendations, not guaranteed bets. Unknown odds, projections, probabilities and scores are shown as —. The historical grader tracks only uniquely identifiable, priced game totals for the report date; props and reference parlays are not graded.
 
-## Wave 2 — Late Afternoon (3:00 PM–6:59 PM ET)
+## Wave 1 — Early / Morning (Before 2:00 PM ET)
 
-| Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
-|---|---|---|---|---:|---:|---|---:|---:|
+### Game Totals & Soccer Matches
 
-**Wave 2 straight risk** · $0.00
+| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |
+|---|---|---|---|---|
 
-## Wave 3 — Evening (7:00 PM–8:59 PM ET)
+### Player Props
 
-| Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
-|---|---|---|---|---:|---:|---|---:|---:|
+| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |
+|---|---|---|---|---|
 
-**Wave 3 straight risk** · $0.00
+## Wave 2 — Mid-Afternoon (2:00 PM – 6:30 PM ET)
 
-## Wave 4 — Late Night (9:00 PM ET+)
+### Game Totals & Soccer Matches
 
-| Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
-|---|---|---|---|---:|---:|---|---:|---:|
+| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |
+|---|---|---|---|---|
 
-**Wave 4 straight risk** · $0.00
+### Player Props
 
-**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
+| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |
+|---|---|---|---|---|
 
+## Wave 3 — Late Evening (After 6:30 PM ET)
 
-**HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
+### Game Totals & Soccer Matches
 
-Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.
-CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
+| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |
+|---|---|---|---|---|
 
-**INCOMPLETE BOARD** · Missing current source data for NBA, CBB, NHL, Soccer.
+### Player Props
 
-## Cross-sport tickets · 2027-01-01
+| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |
+|---|---|---|---|---|
 
-| Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
-|---|---:|---:|---:|---:|
+## Ranked Parlays
 
-## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (0 legs)
+Reference only; one leg per sport is used conservatively when team aliases cannot be verified. Props without an identifiable game are excluded. Odds and outcomes may change.
 
-Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.
+### Parlay 1: Cross-Sport TOP PRIORITY Core
 
-## Recommended Zero-Overlap Player Prop Parlay
+Not enough identifiable, non-overlapping legs.
 
-Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
+### Parlay 2: Multi-Sport Prop & Total Mix
 
-**Incomplete prop board** · NBA, NHL, NFL data unavailable.
+Not enough identifiable, non-overlapping legs.
 
-No eligible parlay with at least three distinct games.
+### Parlay 3: Evening Wave Parlay
 
-CBB, NBA, and CFB three-point buy-down alternate totals and NFL TOP PRIORITY, STRONG LEAN, or LEAN three-point buy-down overs require a price of -170 or better; soccer requires -240 or better, and all remaining selections require -145 or better. Unpriced NBA, CBB, and CFB selections and qualifying NFL buy-down overs use an assumed -140, not an actual quote: verify the exact line and its applicable price limit before placing any straight or parlay. CFB includes qualifying games on the report date; bowl/playoff status is not supplied by the source. Asterisks mark estimated prices or fallback probabilities (68% for TOP PRIORITY, TOP PLAY, or PLAY; 64% for STRONG LEAN or LEAN). Combined odds are arithmetic estimates. Hit probabilities assume independent outcomes. The secondary ticket contains only unique LEAN games absent from the primary.
-
-
-## 3. CBB High-Edge Watchlist (4.00 < edge <= 4.50 pts — Manual Review)
-
-| Start ET | Matchup | Buy-Down Selection | Projected Total | Edge | Note |
-|---|---|---|---:|---:|---|
-| — | Today's CBB feed unavailable | — | — | — | $0.00 (Watchlist Only) |
+Not enough identifiable, non-overlapping legs.
 
 <!-- daily-grading:start -->
 ## Daily grading · 2026-12-26

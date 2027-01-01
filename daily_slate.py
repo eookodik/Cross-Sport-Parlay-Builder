@@ -1,0 +1,341 @@
+"""Parse published model tables and render an uncapped daily slate."""
+import json
+import math
+import re
+from datetime import datetime, time, timedelta
+from html import escape, unescape
+from zoneinfo import ZoneInfo
+
+from picks_tracker import normalize, teams
+
+ET = ZoneInfo("America/New_York")
+SOURCES = ("NBA", "NHL", "NFL", "CFB", "CBB", "Soccer")
+PROP_SOURCES = ("NBA", "NHL", "NFL")
+BIG_FIVE = {
+    "epl", "premierleague", "englishpremierleague", "laliga", "spanishlaliga",
+    "seriea", "italianseriea", "bundesliga", "germanbundesliga",
+    "ligue1", "frenchligue1",
+}
+
+
+def clean(value):
+    return unescape(re.sub(r"<[^>]*>", "", value).replace("**", "").strip())
+
+
+def key(value):
+    return re.sub(r"[^a-z0-9]+", "", value.casefold())
+
+
+def field(row, *names):
+    for name in names:
+        value = row.get(key(name), "").strip()
+        if value and value not in {"—", "-", "N/A"}:
+            return clean(value)
+    return ""
+
+
+def tier(value):
+    match = re.search(r"\b(TOP PRIORITY|STRONG LEAN|TOP|STRONG)\b(?:\s*\((\d+(?:\.\d+)?)\))?",
+                      value.upper())
+    if not match:
+        return "", None
+    return ("TOP PRIORITY" if match[1] in {"TOP", "TOP PRIORITY"} else "STRONG LEAN",
+            float(match[2]) if match[2] else None)
+
+
+def start_time(value, day):
+    value = clean(value).replace("·", " ").strip()
+    value = re.sub(r"\s+(?:ET|EST|EDT)$", "", value, flags=re.I)
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed.replace(tzinfo=ET) if parsed.tzinfo is None else parsed.astimezone(ET)
+    except ValueError:
+        pass
+    weekday = re.match(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+", value, flags=re.I)
+    if weekday:
+        day += timedelta(days=(("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+                                .index(weekday[1].casefold()) - day.weekday()) % 7)
+        value = value[weekday.end():]
+    for fmt in ("%b %d, %Y %I:%M %p", "%Y-%m-%d %I:%M %p", "%Y-%m-%d %H:%M",
+                "%I:%M %p", "%H:%M"):
+        try:
+            parsed = datetime.strptime(value, fmt)
+            if "%Y" not in fmt:
+                parsed = datetime.combine(day, parsed.time())
+            return parsed.replace(tzinfo=ET)
+        except ValueError:
+            continue
+    raise ValueError(f"Unrecognized ET start time: {value!r}")
+
+
+def tables(text):
+    headings = {}
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        heading = re.match(r"^(#{1,6})\s+(.+)$", lines[i])
+        if heading:
+            level = len(heading[1])
+            headings = {n: title for n, title in headings.items() if n < level}
+            headings[level] = clean(heading[2])
+        if i + 1 >= len(lines) or "|" not in lines[i]:
+            i += 1
+            continue
+        columns = [clean(cell) for cell in lines[i].strip().strip("|").split("|")]
+        divider = [cell.strip() for cell in lines[i + 1].strip().strip("|").split("|")]
+        if len(columns) != len(divider) or not all(re.fullmatch(r":?-{3,}:?", c) for c in divider):
+            i += 1
+            continue
+        yield " / ".join(headings.values()), dict.fromkeys(map(key, columns), "")
+        i += 2
+        while i < len(lines) and "|" in lines[i] and not lines[i].lstrip().startswith("#"):
+            cells = [clean(cell) for cell in lines[i].strip().strip("|").split("|")]
+            if len(cells) != len(columns):
+                raise ValueError("Malformed published table row")
+            yield " / ".join(headings.values()), dict(zip(map(key, columns), cells))
+            i += 1
+
+
+def parse(text, sport, now, *, props=False):
+    choices = []
+    recognized = False
+    title = re.search(r"^# .*?(\d{4}-\d\d-\d\d)\b", text, re.M)
+    if not title:
+        title = re.search(r"^(?:Updated:|_?Generated)\s*(\d{4}-\d\d-\d\d)\b", text, re.M | re.I)
+    source_day = datetime.fromisoformat(title[1]).date() if title else None
+    for heading, row in tables(text):
+        if re.search(r"\bparlays?\b", heading, re.I):
+            continue
+        if sport == "NHL" and not props and not re.search(r"\bovers?\b", heading, re.I):
+            continue
+        time_columns = {key(name) for name in ("Time (ET)", "Kickoff (ET)", "Kickoff/Time (ET)",
+                                                "Start ET", "Tip-Off ET", "Puck Drop ET")}
+        identity_columns = {"playerteam", "player"} if props else {"matchup"}
+        market_columns = {key(name) for name in ("Prop/Market", "Prop", "Market", "Line/Buy-Down",
+                                                  "Buy-Down", "Line", "Selection / Pick")}
+        if (time_columns.intersection(row) and identity_columns.intersection(row)
+                and market_columns.intersection(row)
+                and ({"decision", "tier", "decisiontier", "verdict"}.intersection(row) or tier(heading)[0])):
+            recognized = True
+        else:
+            continue
+        clock = field(row, "Time (ET)", "Kickoff (ET)", "Kickoff/Time (ET)", "Start ET",
+                      "Tip-Off ET", "Puck Drop ET")
+        identity = field(row, "Player (Team)", "Player") if props else field(row, "Matchup")
+        decision = field(row, "Decision", "Tier", "Decision/Tier", "Verdict") or heading
+        if not clock or not identity:
+            if any(row.values()) and tier(decision)[0]:
+                raise ValueError(f"{sport} qualifying row lacks time or identity")
+            continue
+        rating, score = tier(decision)
+        if not rating:
+            continue
+        if sport == "Soccer":
+            league = field(row, "League")
+            if not league:
+                heading_key = key(heading)
+                league = next((name for name in sorted(BIG_FIVE, key=len, reverse=True)
+                               if name in heading_key), "")
+            if not league:
+                raise ValueError("Soccer qualifying row lacks league")
+            if key(league) not in BIG_FIVE:
+                continue
+        if source_day and source_day < now.date() and not re.search(r"\b\d{4}\b", clock):
+            raise ValueError(f"Stale {sport} report dated {source_day}")
+        start = start_time(clock, source_day or now.date())
+        if start <= now:
+            continue
+        market = field(row, "Prop/Market", "Prop", "Market")
+        line = field(row, "Line/Buy-Down", "Buy-Down", "Line", "Selection / Pick")
+        if line and market and line.casefold() not in market.casefold():
+            market += " " + line
+        else:
+            market = market or line
+        if not market:
+            raise ValueError(f"{sport} qualifying row lacks a market/line")
+        if sport == "NHL" and not props and re.search(r"\bunder\b", market, re.I):
+            continue
+        explicit_score = field(row, "Score", "Composite Score")
+        if explicit_score:
+            try:
+                score = float(explicit_score)
+            except ValueError:
+                raise ValueError(f"Invalid composite score: {explicit_score}") from None
+            if not math.isfinite(score):
+                raise ValueError(f"Invalid composite score: {explicit_score}")
+        player, team = "", ""
+        if props:
+            match = re.fullmatch(r"(.+?)\s*\(([^()]+)\)", identity)
+            if not match:
+                raise ValueError(f"Player/team missing: {identity}")
+            player, team = match.groups()
+        choices.append({
+            "sport": sport, "kind": "prop" if props else "game",
+            "start": start.isoformat(), "identity": identity,
+            "matchup": field(row, "Matchup", "Game"), "player": player, "team": team,
+            "market": market, "odds": field(row, "Odds", "Price", "Market Price"),
+            "projection": field(row, "Proj", "Projection", "Proj xG"),
+            "probability": field(row, "Win%", "Win %", "Hit%", "Hit %", "Hit/Win%", "Hit Estimate"),
+            "score": score, "tier": rating,
+        })
+    if not recognized:
+        raise ValueError(f"{sport} {'props' if props else 'scoring'} report has no recognizable table")
+    return choices
+
+
+def sort_key(pick):
+    return (datetime.fromisoformat(pick["start"]),
+            -(pick["score"] if pick["score"] is not None else float("-inf")),
+            pick["sport"], pick["identity"], pick["market"])
+
+
+def wave(pick):
+    clock = datetime.fromisoformat(pick["start"]).astimezone(ET).time()
+    return 1 if clock < time(14) else 2 if clock <= time(18, 30) else 3
+
+
+def game_teams(pick, games):
+    matchup = pick["matchup"] or (pick["identity"] if pick["kind"] == "game" else "")
+    if not matchup and pick["team"]:
+        matches = []
+        for game in games:
+            if game["sport"] != pick["sport"] or game["start"] != pick["start"]:
+                continue
+            try:
+                sides = teams(game["identity"])
+            except ValueError:
+                continue
+            if normalize(pick["team"]) in {normalize(side) for side in sides}:
+                matches.append(sides)
+        if len(matches) == 1:
+            return matches[0]
+        return None
+    try:
+        sides = teams(matchup)
+        if pick["kind"] == "prop" and normalize(pick["team"]) not in {normalize(side) for side in sides}:
+            return None
+        return sides
+    except ValueError:
+        return None
+
+
+def ticket(candidates, games, *, require_mix=False, require_cross=False):
+    if require_mix:
+        for game in candidates:
+            if game["kind"] != "game":
+                continue
+            for prop in candidates:
+                if prop["kind"] != "prop" or prop["sport"] == game["sport"]:
+                    continue
+                result = ticket([game, prop] + [p for p in candidates if p is not game and p is not prop],
+                                games, require_cross=require_cross)
+                if game in result and prop in result:
+                    return result
+        return []
+    selected, sports, used_teams, used_players = [], set(), set(), set()
+    for pick in candidates:
+        sides = game_teams(pick, games)
+        if not sides or pick["sport"] in sports:
+            continue
+        side_ids = {normalize(side) for side in sides}
+        player = normalize(pick["player"])
+        if len(side_ids) != 2 or side_ids & used_teams or player and player in used_players:
+            continue
+        selected.append(pick)
+        sports.add(pick["sport"])
+        used_teams.update(side_ids)
+        if player:
+            used_players.add(player)
+    if len(selected) < 2 or (require_cross and len(sports) < 2):
+        return []
+    return selected
+
+
+def render(now, picks, missing, previous="", cbb_unavailable=()):
+    marker = re.search(r"<!-- daily-slate:(.*?) -->", previous)
+    old = json.loads(marker[1]) if marker else []
+    if not marker:
+        updated = re.search(r"\*\*Report date\*\* · (\d{4}-\d\d-\d\d) · Updated "
+                            r"(\d{4}-\d\d-\d\d \d\d:\d\d [AP]M)", previous)
+        if updated and updated[1] == now.date().isoformat():
+            from report_history import parse_report
+            published = datetime.strptime(updated[2], "%Y-%m-%d %I:%M %p").replace(tzinfo=ET)
+            parsed = parse_report(previous, published)
+            if parsed:
+                for row in parsed[1]["active"]:
+                    old.append({"sport": row[0], "kind": "game", "start": row[2].isoformat(),
+                                "identity": row[1], "matchup": row[1], "player": "", "team": "",
+                                "market": f"{row[3]} {row[4]:g}", "odds": "",
+                                "projection": "", "probability": "", "score": None, "tier": row[5]})
+    started = [p for p in old if datetime.fromisoformat(p["start"]).astimezone(ET).date() == now.date()
+               and datetime.fromisoformat(p["start"]) <= now]
+    upcoming = sorted((p for p in picks if datetime.fromisoformat(p["start"]) > now), key=sort_key)
+    archive = sorted(started, key=sort_key)
+    games = [p for p in upcoming if p["kind"] == "game"]
+    rank = lambda p: (0 if p["tier"] == "TOP PRIORITY" else 1,
+                      -(p["score"] if p["score"] is not None else float("-inf")), sort_key(p))
+    tickets = [
+        ("Cross-Sport TOP PRIORITY Core", ticket(sorted(
+            (p for p in upcoming if p["tier"] == "TOP PRIORITY"), key=rank), games, require_cross=True)),
+        ("Multi-Sport Prop & Total Mix", ticket(sorted(upcoming, key=rank), games,
+                                               require_cross=True, require_mix=True)),
+        ("Evening Wave Parlay", ticket(sorted((p for p in upcoming if wave(p) == 3), key=rank), games)),
+    ]
+    state = json.dumps(archive + upcoming, ensure_ascii=True, separators=(",", ":")).replace("--", "\\u002d\\u002d")
+    unavailable_state = json.dumps(sorted(cbb_unavailable), separators=(",", ":")).replace("--", "\\u002d\\u002d")
+    lines = ["# Daily Cross-Sport Slate", "",
+             f"**Report date** · {now.date()} · Updated {now:%Y-%m-%d %I:%M %p %Z}",
+             f"<!-- daily-slate:{state} -->",
+             f"<!-- cbb-unavailable: {unavailable_state} -->", ""]
+    if missing:
+        lines += ["**INCOMPLETE BOARD** · Unavailable sources: " + ", ".join(missing) + ".", ""]
+    lines += ["All selections are unverified source recommendations, not guaranteed bets. "
+              "Unknown odds, projections, probabilities and scores are shown as —. "
+              "The historical grader tracks only uniquely identifiable, priced game totals for the report date; "
+              "props and reference parlays are not graded.", ""]
+    titles = ("Early / Morning (Before 2:00 PM ET)",
+              "Mid-Afternoon (2:00 PM – 6:30 PM ET)",
+              "Late Evening (After 6:30 PM ET)")
+    for n, title in enumerate(titles, 1):
+        lines += [f"## Wave {n} — {title}", ""]
+        for kind, label in (("game", "Game Totals & Soccer Matches"), ("prop", "Player Props")):
+            lines += [f"### {label}", "",
+                      "| Sport<br>Time ET | Matchup / Player (Team) | Market / Line | Odds<br>Proj | Win% / Hit%<br>Score<br>Tier |",
+                      "|---|---|---|---|---|"]
+            for p in upcoming:
+                if wave(p) != n or p["kind"] != kind:
+                    continue
+                start = datetime.fromisoformat(p["start"]).astimezone(ET)
+                stamp = start.strftime("%b %d %I:%M %p") if start.date() != now.date() else start.strftime("%I:%M %p")
+                def safe(value):
+                    return escape(str(value)).replace("|", "&#124;") if value is not None and value != "" else "—"
+                lines.append(f'| {safe(p["sport"])}<br>{safe(stamp)} | {safe(p["identity"])} | '
+                             f'{safe(p["market"])} | {safe(p["odds"])}<br>{safe(p["projection"])} | '
+                             f'{safe(p["probability"])}<br>{safe(p["score"] if p["score"] is not None else "")}'
+                             f'<br>{safe(p["tier"])} |')
+            lines.append("")
+    lines += ["## Ranked Parlays", "",
+              "Reference only; one leg per sport is used conservatively when team aliases cannot be verified. "
+              "Props without an identifiable game are excluded. Odds and outcomes may change.", ""]
+    for index, (title, selected) in enumerate(tickets, 1):
+        lines += [f"### Parlay {index}: {title}", ""]
+        if not selected:
+            lines += ["Not enough identifiable, non-overlapping legs.", ""]
+            continue
+        for p in sorted(selected, key=sort_key):
+            start = datetime.fromisoformat(p["start"]).astimezone(ET)
+            lines.append(f'- {start:%b %d %I:%M %p ET} · {escape(p["sport"])} · '
+                         f'{escape(p["identity"])} · {escape(p["market"])} · {escape(p["odds"] or "—")}')
+        lines.append("")
+    if archive:
+        lines += ["## Completed-wave log", "",
+                  "Previously published plays whose games have started; not current recommendations.", ""]
+        for p in archive:
+            start = datetime.fromisoformat(p["start"]).astimezone(ET)
+            lines.append(f'- Wave {wave(p)} · {start:%I:%M %p ET} · {escape(p["sport"])} · '
+                         f'{escape(p["identity"])} · {escape(p["market"])} · {escape(p["tier"])}')
+        lines.append("")
+    grading = re.search(r"<!-- daily-grading:start -->.*?<!-- daily-grading:end -->", previous, re.S)
+    if grading:
+        lines += [grading.group(), ""]
+    return "\n".join(lines)

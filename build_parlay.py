@@ -1016,63 +1016,32 @@ def report(now, legs, missing, bankroll, previous_report="", cbb_watchlist=(), s
 
 
 def main():
+    import daily_slate
+
     if not os.environ.get("GH_PAT"):
         raise SystemExit("Add the GH_PAT repository Actions secret before running.")
-    try:
-        bankroll = load_bankroll()
-    except (OSError, json.JSONDecodeError, ValueError) as error:
-        raise SystemExit(f"Could not load bankroll.json: {error}") from None
     now = datetime.now(ET)
-    day = now.date().isoformat()
-    legs, missing, cbb_watchlist, soccer_parlay = [], [], [], []
-    cbb_unavailable = set()
-    SOURCE_READS.clear()
-    GAME_ENVIRONMENTS.clear()
-    for sport, loader in (("NFL", nfl), ("CFB", cfb), ("NBA", nba), ("CBB", cbb), ("NHL", nhl), ("Soccer", soccer)):
+    picks, missing, cbb_unavailable = [], [], set()
+    sources = [(sport, False) for sport in daily_slate.SOURCES]
+    sources += [(sport, True) for sport in daily_slate.PROP_SOURCES]
+    for sport, props in sources:
+        name = f"{sport} props" if props else sport
         try:
-            loaded = loader(day, excluded_games=cbb_unavailable) if sport == "CBB" else loader(day)
-            if sport == "CBB":
-                picks, cbb_watchlist = loaded
-                legs.extend(picks)
-            elif sport == "Soccer":
-                picks, soccer_parlay = loaded
-                legs.extend(picks)
-            else:
-                legs.extend(loaded)
-        except PendingReport as error:
-            record_source_read(sport, str(error))
-            missing.append(sport)
-        except (HTTPError, OSError, ValueError, KeyError, IndexError, StopIteration, TypeError,
-                BadZipFile, csv.Error) as error:
-            detail = str(error) if isinstance(error, ValueError) and str(error).startswith("GitHub API ") else type(error).__name__
-            print(f"{sport} source unavailable ({detail}).")
-            missing.append(sport)
-    prop_tickets = {}
-    for sport in ("NBA", "NHL", "NFL"):
-        try:
-            source = prop_parlay.fetch(sport, "results/README.md")
-            record_source_read(f"{sport} props", "results/README.md")
-            data = prop_parlay.fetch(sport, "data/daily_props_log.csv")
-            record_source_read(f"{sport} props", "data/daily_props_log.csv")
-            prop_tickets[sport] = prop_parlay.select(sport, source, data, now)
-        except prop_parlay.PendingPropReport as error:
-            print(str(error))
-            record_source_read(f"{sport} props", str(error))
-            missing.append(f"{sport} props")
-        except (HTTPError, OSError, ValueError, KeyError, IndexError, TypeError, csv.Error) as error:
-            detail = str(error) if isinstance(error, ValueError) and str(error).startswith("GitHub API ") else type(error).__name__
-            print(f"{sport} props source unavailable ({detail}).")
-            missing.append(f"{sport} props")
-    if all(sport in missing for sport in ("NFL", "CFB", "NBA", "CBB", "NHL", "Soccer")):
+            text = (prop_parlay.fetch(sport, "results/README.md") if props
+                    else contents(sport, "results/README.md", raw=True).decode("utf-8-sig"))
+            if sport == "CBB" and not props:
+                cbb_unavailable.update(cbb_unavailable_in_report(text))
+            picks.extend(daily_slate.parse(text, sport, now, props=props))
+        except (HTTPError, OSError, ValueError, KeyError, TypeError) as error:
+            print(f"{name} source unavailable: {error}")
+            missing.append(name)
+    if len(missing) == len(sources):
         raise SystemExit("No current source was readable. Check secret access and source publications.")
     output = Path("results/README.md")
     output.parent.mkdir(exist_ok=True)
     previous_report = output.read_text(encoding="utf-8") if output.exists() else ""
     now = datetime.now(ET)
-    text = report(now, legs, missing, bankroll, previous_report, cbb_watchlist,
-                  SOURCE_READS, cbb_unavailable=cbb_unavailable, soccer_parlay=soccer_parlay,
-                  prop_tickets=prop_tickets,
-                  game_context=[row for games in GAME_ENVIRONMENTS.values() for row in games])
+    text = daily_slate.render(now, picks, missing, previous_report, cbb_unavailable)
     purge_cached_files(now, cbb_unavailable)
     output.write_text(text, encoding="utf-8")
 
