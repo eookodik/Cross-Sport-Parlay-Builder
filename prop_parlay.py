@@ -199,6 +199,4 @@ def recommend(choices, game_legs):
         selected.append({**pick, "game_context": context})
         used_games.add(game)
         used_players.add(player)
-        if len(selected) == 5:
-            break
     return selected if len(selected) >= 3 else []
