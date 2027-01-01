@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-31 · Updated 2026-12-31 06:57 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18360589549 (2026-12-31T21:27:40Z)/reports/ppp/daily_slate.md read 2026-12-31T23:57:26.944476+00:00; artifact 18360589549 (2026-12-31T21:27:40Z)/reports/ppp/daily_market_log.csv read 2026-12-31T23:57:26.944568+00:00; results/README.md read 2026-12-31T23:57:27.199748+00:00) | NFL (1 STRONG LEAN; results/nfl_slate.json read 2026-12-31T23:57:25.267811+00:00; results/README.md read 2026-12-31T23:57:25.529971+00:00) | CFB (0 picks; data/daily_market_log.csv read 2026-12-31T23:57:25.815154+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-31T23:57:27.457910+00:00) | NHL (1 TOP PRIORITY, 1 STRONG LEAN; archive/2026-12-31-53057727280.csv read 2026-12-31T23:57:28.177725+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2026-12-31T23:57:28.472015+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2026-12-31T23:57:28.728835+00:00; data/daily_props_log.csv read 2026-12-31T23:57:29.065433+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2026-12-31T23:57:29.333645+00:00; data/daily_props_log.csv read 2026-12-31T23:57:30.174921+00:00) | NFL props (WARNING: source read or parse failed; results/README.md read 2026-12-31T23:57:30.431769+00:00; data/daily_props_log.csv read 2026-12-31T23:57:30.868360+00:00)<br>
+**Report date** · 2026-12-31 · Updated 2026-12-31 10:47 PM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18360589549 (2026-12-31T21:27:40Z)/reports/ppp/daily_slate.md read 2027-01-01T03:47:14.470599+00:00; artifact 18360589549 (2026-12-31T21:27:40Z)/reports/ppp/daily_market_log.csv read 2027-01-01T03:47:14.470658+00:00; results/README.md read 2027-01-01T03:47:14.578387+00:00) | NFL (1 STRONG LEAN; results/nfl_slate.json read 2027-01-01T03:47:13.542436+00:00; results/README.md read 2027-01-01T03:47:13.673818+00:00) | CFB (0 picks; data/daily_market_log.csv read 2027-01-01T03:47:13.823101+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2027-01-01T03:47:14.713539+00:00) | NHL (0 picks; archive/2026-12-31-53072770645.csv read 2027-01-01T03:47:15.106178+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2027-01-01T03:47:15.234890+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2027-01-01T03:47:15.362515+00:00; data/daily_props_log.csv read 2027-01-01T03:47:15.479722+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2027-01-01T03:47:15.622407+00:00; data/daily_props_log.csv read 2027-01-01T03:47:15.928793+00:00) | NFL props (read; results/README.md read 2027-01-01T03:47:16.100267+00:00; data/daily_props_log.csv read 2027-01-01T03:47:16.259029+00:00)<br>
 <!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
@@ -28,20 +28,17 @@
 
 | Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
 |---|---|---|---|---:|---:|---|---:|---:|
-| 08:00 PM | NHL | WPG @ CGY | Over 6.5 (Main) | +104 | 51.7% | STRONG LEAN | #2 | $15.00 |
-| 08:15 PM | NFL | BAL @ CIN | Over 48.5 (-3.0 buy) | -140\* (Verify FanDuel >= -170) | 64.0%\* | STRONG LEAN | #3 | $15.00 |
 
-**Wave 3 straight risk** · $30.00
+**Wave 3 straight risk** · $0.00
 
 ## Wave 4 — Late Night (9:00 PM ET+)
 
 | Start ET | Sport | Matchup | Pick | Odds | Win % | Rating | Rank | Stake |
 |---|---|---|---|---:|---:|---|---:|---:|
-| 09:00 PM | NHL | NYR @ DAL | Over 5.5 (Main) | -140 | 55.2% | TOP PRIORITY | #1 | $30.00 |
 
-**Wave 4 straight risk** · $30.00
+**Wave 4 straight risk** · $0.00
 
-**Total suggested risk** · $65.00 ($60.00 straights + $5.00 parlays; excludes reference tickets)
+**Total suggested risk** · $0.00 ($0.00 straights + $0.00 parlays; excludes reference tickets)
 
 
 **HOLD ALL STRAIGHTS TO FINAL — NO EARLY CASH-OUTS.**
@@ -55,26 +52,16 @@ CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_
 
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
-| Primary | 3 | +500 (6.00 decimal)\* | $5.00 | 18.2721%\* |
 
-## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (3 legs)
+## Ticket 1 · Primary Cross-Sport Multi-Leg Parlay (0 legs)
 
-| Leg # | Start ET | Sport | Matchup | Selection | Rating | Odds |
-|---:|---|---|---|---|---|---:|
-| 1 | 08:00 PM | NHL | WPG @ CGY | Over 6.5 (Main) | STRONG LEAN | +104 |
-| 2 | 08:15 PM | NFL | BAL @ CIN | Over 48.5 (-3.0 buy) | STRONG LEAN | -140\* (Verify FanDuel >= -170) |
-| 3 | 09:00 PM | NHL | NYR @ DAL | Over 5.5 (Main) | TOP PRIORITY | -140 |
-
-**Combined Odds** · +500 (6.00 decimal)\*
-**Parlay Stake** · $5.00
-
-**All-Legs Hit Probability** · 18.2721%\*
+Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL Over 5.5 PLAY legs from two sports.
 
 ## Recommended Zero-Overlap Player Prop Parlay
 
 Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
 
-**Incomplete prop board** · NBA, NHL, NFL data unavailable.
+**Incomplete prop board** · NBA, NHL data unavailable.
 
 No eligible parlay with at least three distinct games.
 
