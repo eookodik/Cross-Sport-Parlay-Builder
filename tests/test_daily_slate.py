@@ -209,6 +209,52 @@ class DailySlateTests(unittest.TestCase):
         self.assertLess(early.index("A99 @ B99"), early.index("A0 @ B0"))
         self.assertEqual([wave(p) for p in picks[-3:]], [2, 2, 3])
 
+    def test_render_uses_compact_tables_and_separates_tiers(self):
+        picks = [
+            {"sport": "NBA", "kind": "game", "start": "2026-12-20T19:30:00-05:00",
+             "identity": "Magic @ Pistons", "matchup": "Magic @ Pistons", "player": "", "team": "",
+             "market": "Over 207.5", "odds": "-148",
+             "projection": "213.3", "probability": "62.7%", "score": 75.3,
+             "tier": "TOP PRIORITY"},
+            {"sport": "NBA", "kind": "game", "start": "2026-12-20T20:30:00-05:00",
+             "identity": "Mavericks @ Rockets", "matchup": "Mavericks @ Rockets", "player": "", "team": "",
+             "market": "Over 216.5", "odds": "-150",
+             "projection": "221.3", "probability": "60.5%", "score": 68.8,
+             "tier": "STRONG LEAN"},
+            {"sport": "NHL", "kind": "game", "start": "2026-12-20T21:30:00-05:00",
+             "identity": "Celtics @ Jazz", "matchup": "Celtics @ Jazz", "player": "", "team": "",
+             "market": "Over 222.5", "odds": "-148",
+             "projection": "4.46–2.80 (7.39)", "probability": "64.6%", "score": 79.8,
+             "tier": "TOP PRIORITY"},
+            {"sport": "NBA", "kind": "prop", "start": "2026-12-20T21:30:00-05:00",
+             "identity": "Mitchell Robinson (BOS)", "matchup": "", "player": "Mitchell Robinson",
+             "team": "BOS", "market": "Rebounds Over 5.5 (Alt)",
+             "odds": "-155", "projection": "7.35", "probability": "75.5%", "score": 55.7,
+             "tier": "TOP PRIORITY"},
+            {"sport": "NBA", "kind": "prop", "start": "2026-12-20T21:30:00-05:00",
+             "identity": "Lauri Markkanen (UTAH)", "matchup": "", "player": "Lauri Markkanen",
+             "team": "UTAH", "market": "3PM Over 3.5 (Alt)",
+             "odds": "+100", "projection": "4.68", "probability": "71.3%", "score": 54.1,
+             "tier": "STRONG LEAN"},
+        ]
+        text = render(NOW, picks, [])
+        wave_text = text.split("## Wave 3", 1)[1].split("## Ranked Parlays", 1)[0]
+        wave_one = text.split("## Wave 1", 1)[1].split("## Wave 2", 1)[0]
+        self.assertNotIn("<br", wave_text)
+        self.assertNotIn("####", wave_one)
+        self.assertIn("| Time | Sport | Matchup | Pick | Odds | Proj | Win% | Score |", wave_text)
+        self.assertIn("| Time | Sport | Player (Team) | Prop | Odds | Proj | Win% | Score |", wave_text)
+        self.assertIn("| 9:30 PM | NHL | Celtics @ Jazz | Over 222.5 | -148 | 7.39 (4.46–2.80) | 64.6% | 79.8 |",
+                      wave_text)
+        self.assertIn("| 9:30 PM | NBA | Mitchell Robinson (BOS) | O5.5 Reb | -155 | 7.35 | 75.5% | 55.7 |",
+                      wave_text)
+        self.assertIn("| 9:30 PM | NBA | Lauri Markkanen (UTAH) | O3.5 3PM | +100 | 4.68 | 71.3% | 54.1 |",
+                      wave_text)
+        self.assertLess(wave_text.index("#### TOP PRIORITY — Games"),
+                        wave_text.index("#### TOP PRIORITY — Player Props"))
+        self.assertLess(wave_text.index("#### TOP PRIORITY — Player Props"),
+                        wave_text.index("#### STRONG LEAN — Games"))
+
     def test_nhl_overs_only_and_uncertain_game_excluded_from_ticket(self):
         source = total("NHL", "A @ B", "1:00 PM")
         source += "## Unders\n" + TOTAL_HEADER + "| 2:00 PM | C @ D | Under 5.5 | -110 | 5 | 70% | 1 | TOP | |\n"
@@ -226,7 +272,7 @@ class DailySlateTests(unittest.TestCase):
         game = parse(total("NFL", "C @ D", "7:00 PM"), "NFL", NOW)
         self.assertEqual(len(props), 35)
         text = render(NOW, props + game, [])
-        self.assertIn("Player34 (A)", text.split("### Player Props")[-1])
+        self.assertIn("Player34 (A)", text.split("#### TOP PRIORITY — Player Props")[-1])
         selected = ticket(game + props, game, require_mix=True, require_cross=True)
         self.assertEqual({p["kind"] for p in selected}, {"game", "prop"})
         self.assertEqual(len(selected), 2)
