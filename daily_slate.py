@@ -16,9 +16,19 @@ BIG_FIVE = {
     "seriea", "italianseriea", "bundesliga", "germanbundesliga",
     "ligue1", "frenchligue1",
 }
+TIME_COLUMNS = ("Start ET", "Time (ET)", "Kickoff ET", "Kickoff (ET)",
+                "Date / Time (ET)", "Time", "ET", "Kickoff", "Kickoff/Time (ET)",
+                "Tip-Off ET", "Puck Drop ET")
+GAME_COLUMNS = ("Matchup", "Game", "Match")
+PLAYER_COLUMNS = ("Player (Team)", "Player / Team", "Player")
+LINE_COLUMNS = ("Pick / Odds", "Line / Odds", "Line/Buy-Down", "Buy-Down",
+                "Buy-3", "Line", "Over Line", "Selection / Pick", "Pick")
+MARKET_COLUMNS = ("Prop/Market", "Prop", "Market")
+DECISION_COLUMNS = ("Tier", "Decision", "Decision/Tier", "Verdict")
 
 
 def clean(value):
+    value = re.sub(r"<br\s*/?>", " ", value, flags=re.I)
     return unescape(re.sub(r"<[^>]*>", "", value).replace("**", "").strip())
 
 
@@ -35,11 +45,11 @@ def field(row, *names):
 
 
 def tier(value):
-    match = re.search(r"\b(TOP PRIORITY|STRONG LEAN|TOP|STRONG)\b(?:\s*\((\d+(?:\.\d+)?)\))?",
+    match = re.search(r"\b(TOP PRIORITY|STRONG LEAN|TOP|STRONG|PLAY)\b(?:\s*\((\d+(?:\.\d+)?)\))?",
                       value.upper())
     if not match:
         return "", None
-    return ("TOP PRIORITY" if match[1] in {"TOP", "TOP PRIORITY"} else "STRONG LEAN",
+    return ("TOP PRIORITY" if match[1] in {"TOP", "TOP PRIORITY", "PLAY"} else "STRONG LEAN",
             float(match[2]) if match[2] else None)
 
 
@@ -56,12 +66,18 @@ def start_time(value, day):
         day += timedelta(days=(("mon", "tue", "wed", "thu", "fri", "sat", "sun")
                                 .index(weekday[1].casefold()) - day.weekday()) % 7)
         value = value[weekday.end():]
-    for fmt in ("%b %d, %Y %I:%M %p", "%Y-%m-%d %I:%M %p", "%Y-%m-%d %H:%M",
+    for fmt in ("%a %b %d %I:%M %p", "%b %d, %Y %I:%M %p", "%Y-%m-%d %I:%M %p",
+                "%Y-%m-%d %H:%M", "%b %d %I:%M %p", "%m/%d %H:%M",
                 "%I:%M %p", "%H:%M"):
         try:
             parsed = datetime.strptime(value, fmt)
             if "%Y" not in fmt:
-                parsed = datetime.combine(day, parsed.time())
+                if "%d" in fmt:
+                    candidates = [parsed.replace(year=year) for year in
+                                  (day.year - 1, day.year, day.year + 1)]
+                    parsed = min(candidates, key=lambda candidate: abs((candidate.date() - day).days))
+                else:
+                    parsed = datetime.combine(day, parsed.time())
             return parsed.replace(tzinfo=ET)
         except ValueError:
             continue
@@ -98,31 +114,35 @@ def tables(text):
 
 def parse(text, sport, now, *, props=False):
     choices = []
-    recognized = False
+    has_table = False
     title = re.search(r"^# .*?(\d{4}-\d\d-\d\d)\b", text, re.M)
     if not title:
         title = re.search(r"^(?:Updated:|_?Generated)\s*(\d{4}-\d\d-\d\d)\b", text, re.M | re.I)
     source_day = datetime.fromisoformat(title[1]).date() if title else None
+    if source_day is None:
+        generated = re.search(r"Generated\s+([A-Za-z]{3} \d{1,2}, \d{4})", text)
+        if generated:
+            source_day = datetime.strptime(generated[1], "%b %d, %Y").date()
     for heading, row in tables(text):
+        has_table = True
         if re.search(r"\bparlays?\b", heading, re.I):
             continue
-        if sport == "NHL" and not props and not re.search(r"\bovers?\b", heading, re.I):
+        if sport == "NHL" and not props and re.search(r"\bunders?\b", heading, re.I):
             continue
-        time_columns = {key(name) for name in ("Time (ET)", "Kickoff (ET)", "Kickoff/Time (ET)",
-                                                "Start ET", "Tip-Off ET", "Puck Drop ET")}
-        identity_columns = {"playerteam", "player"} if props else {"matchup"}
-        market_columns = {key(name) for name in ("Prop/Market", "Prop", "Market", "Line/Buy-Down",
-                                                  "Buy-Down", "Line", "Selection / Pick")}
-        if (time_columns.intersection(row) and identity_columns.intersection(row)
+        time_columns = {key(name) for name in TIME_COLUMNS}
+        identity_columns = {key(name) for name in (PLAYER_COLUMNS if props else GAME_COLUMNS)}
+        market_columns = {key(name) for name in MARKET_COLUMNS + LINE_COLUMNS}
+        if not (time_columns.intersection(row) and identity_columns.intersection(row)
                 and market_columns.intersection(row)
-                and ({"decision", "tier", "decisiontier", "verdict"}.intersection(row) or tier(heading)[0])):
-            recognized = True
-        else:
+                and ({key(name) for name in DECISION_COLUMNS}.intersection(row) or tier(heading)[0])):
             continue
-        clock = field(row, "Time (ET)", "Kickoff (ET)", "Kickoff/Time (ET)", "Start ET",
-                      "Tip-Off ET", "Puck Drop ET")
-        identity = field(row, "Player (Team)", "Player") if props else field(row, "Matchup")
-        decision = field(row, "Decision", "Tier", "Decision/Tier", "Verdict") or heading
+        clock = field(row, *TIME_COLUMNS)
+        identity = field(row, *(PLAYER_COLUMNS if props else GAME_COLUMNS))
+        decision = field(row, *DECISION_COLUMNS)
+        if not any(row.values()) or not identity:
+            if clock in {"", "None"}:
+                continue
+        decision = decision or heading
         if not clock or not identity:
             if any(row.values()) and tier(decision)[0]:
                 raise ValueError(f"{sport} qualifying row lacks time or identity")
@@ -140,13 +160,28 @@ def parse(text, sport, now, *, props=False):
                 raise ValueError("Soccer qualifying row lacks league")
             if key(league) not in BIG_FIVE:
                 continue
+        table_day = source_day
+        heading_date = re.search(r"\b([A-Za-z]{3} \d{1,2}, \d{4})\b", heading)
+        if heading_date:
+            table_day = datetime.strptime(heading_date[1], "%b %d, %Y").date()
         if source_day and source_day < now.date() and not re.search(r"\b\d{4}\b", clock):
             raise ValueError(f"Stale {sport} report dated {source_day}")
-        start = start_time(clock, source_day or now.date())
+        start = start_time(clock, table_day or now.date())
         if start <= now:
             continue
-        market = field(row, "Prop/Market", "Prop", "Market")
-        line = field(row, "Line/Buy-Down", "Buy-Down", "Line", "Selection / Pick")
+        market = field(row, *MARKET_COLUMNS)
+        line = field(row, *LINE_COLUMNS)
+        odds = field(row, "Odds", "Price", "Market Price")
+        if key("Pick / Odds") in row or key("Line / Odds") in row:
+            quote = re.search(r"(?:/\s*|\()([+-]\d{3,})", line)
+            if quote:
+                odds = odds or quote[1]
+            line = re.split(r"\s*/\s*|\s*\([+-]\d{3,}\)", line, maxsplit=1)[0].strip()
+        if not props:
+            line = re.sub(r"^O(?=\d)", "Over ", line)
+            line = re.sub(r"^U(?=\d)", "Under ", line)
+            if line and re.fullmatch(r"\d+(?:\.\d+)?", line):
+                line = "Over " + line
         if line and market and line.casefold() not in market.casefold():
             market += " " + line
         else:
@@ -164,21 +199,32 @@ def parse(text, sport, now, *, props=False):
             if not math.isfinite(score):
                 raise ValueError(f"Invalid composite score: {explicit_score}")
         player, team = "", ""
+        matchup = field(row, *GAME_COLUMNS)
         if props:
-            match = re.fullmatch(r"(.+?)\s*\(([^()]+)\)", identity)
-            if not match:
-                raise ValueError(f"Player/team missing: {identity}")
-            player, team = match.groups()
-        choices.append({
+            match = re.fullmatch(r"(.+?)\s*(?:\(([^()]+)\)|/\s*([^/]+))", identity)
+            if match:
+                player, team = match[1].strip(), (match[2] or match[3]).strip()
+            else:
+                game = re.fullmatch(r"([^()]+)\s*\((.+)\)", field(row, "Team (Game)"))
+                if game:
+                    player, team, matchup = identity, game[1].strip(), game[2].strip()
+                elif field(row, "Player") == identity:
+                    player, team = identity, field(row, "Team")
+                else:
+                    raise ValueError(f"Player/team missing: {identity}")
+            identity = f"{player} ({team})" if team else player
+        pick = {
             "sport": sport, "kind": "prop" if props else "game",
             "start": start.isoformat(), "identity": identity,
-            "matchup": field(row, "Matchup", "Game"), "player": player, "team": team,
-            "market": market, "odds": field(row, "Odds", "Price", "Market Price"),
-            "projection": field(row, "Proj", "Projection", "Proj xG"),
-            "probability": field(row, "Win%", "Win %", "Hit%", "Hit %", "Hit/Win%", "Hit Estimate"),
+            "matchup": matchup, "player": player, "team": team,
+            "market": market, "odds": odds,
+            "projection": field(row, "Proj", "Projection", "Proj xG", "Proj / L10", "Proj (A-H)", "Proj A-H"),
+            "probability": field(row, "Win%", "Win %", "Hit%", "Hit %", "Hit/Win%", "Hit Estimate", "Hit"),
             "score": score, "tier": rating,
-        })
-    if not recognized:
+        }
+        if pick not in choices:
+            choices.append(pick)
+    if not has_table and not re.search(r"\bNo qualifying\b[^\n]*\bplays\b", text, re.I):
         raise ValueError(f"{sport} {'props' if props else 'scoring'} report has no recognizable table")
     return choices
 

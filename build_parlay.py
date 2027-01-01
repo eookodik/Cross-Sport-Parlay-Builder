@@ -1031,7 +1031,9 @@ def main():
                     else contents(sport, "results/README.md", raw=True).decode("utf-8-sig"))
             if sport == "CBB" and not props:
                 cbb_unavailable.update(cbb_unavailable_in_report(text))
-            picks.extend(daily_slate.parse(text, sport, now, props=props))
+            active = daily_slate.parse(text, sport, now, props=props)
+            picks.extend(active)
+            print(f"{name}: {len(active)} active plays")
         except (HTTPError, OSError, ValueError, KeyError, TypeError) as error:
             print(f"{name} source unavailable: {error}")
             missing.append(name)
