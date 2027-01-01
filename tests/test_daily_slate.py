@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from daily_slate import ET, parse, render, start_time, ticket, wave
+from daily_slate import ET, game_teams, parse, render, start_time, ticket, wave
 from grade_results import wave_name
 from report_history import parse_report, reconstruct
 from build_parlay import main
@@ -32,10 +32,10 @@ def prop(sport, player, team, opponent, clock, decision):
 
 
 class DailySlateTests(unittest.TestCase):
-    def test_production_snapshots_preserve_all_qualifying_rows(self):
+    def test_production_snapshots_keep_only_report_date_rows(self):
         expected = {
-            "NBA-Scoring-Model": 3, "NHL-Scoring-Model": 5, "NFL-Scoring-Model": 6,
-            "CFB-Scoring-Model": 2, "CBB-Scoring-Model": 0, "Soccer-Scoring-Model": 15,
+            "NBA-Scoring-Model": 3, "NHL-Scoring-Model": 1, "NFL-Scoring-Model": 0,
+            "CFB-Scoring-Model": 0, "CBB-Scoring-Model": 0, "Soccer-Scoring-Model": 0,
             "NBA-Player-Props": 3, "NHL-Player-Props": 6, "NFL-Player-Props": 0,
         }
         parsed = {}
@@ -45,19 +45,20 @@ class DailySlateTests(unittest.TestCase):
                                      repo.split("-")[0], PRODUCTION_NOW, props="Player" in repo)
                 self.assertEqual(len(parsed[repo]), count)
         cfb = parsed["CFB-Scoring-Model"]
-        self.assertEqual([(p["start"], p["market"], p["odds"], p["tier"]) for p in cfb],
-                         [("2027-01-02T15:30:00-05:00", "OVER 51.5", "-161", "TOP PRIORITY"),
-                          ("2027-01-02T16:30:00-05:00", "OVER 41.5", "-151", "STRONG LEAN")])
+        self.assertEqual(cfb, [])
         nhl = parsed["NHL-Scoring-Model"]
         self.assertEqual((nhl[0]["start"], nhl[0]["market"], nhl[0]["odds"]),
                          ("2027-01-01T16:00:00-05:00", "Over 6.5", "-134"))
         self.assertTrue(all(p["market"].startswith("Over ") for p in nhl))
-        self.assertEqual((parsed["Soccer-Scoring-Model"][0]["start"],
-                          parsed["Soccer-Scoring-Model"][-1]["start"]),
-                         ("2027-01-02T08:00:00-05:00", "2027-01-04T15:00:00-05:00"))
+        self.assertEqual(parsed["Soccer-Scoring-Model"], [])
         self.assertEqual((parsed["NBA-Player-Props"][0]["player"],
                           parsed["NBA-Player-Props"][0]["market"]),
                          ("Mitchell Robinson", "Rebounds Over 5.5 (Alt)"))
+        nba_game = parse(total("NBA", "Celtics @ Jazz", "9:30 PM").replace("2026-12-20", "2027-01-01"),
+                         "NBA", PRODUCTION_NOW)
+        nba_prop = parsed["NBA-Player-Props"][0]
+        self.assertEqual(nba_prop["matchup"], "")
+        self.assertEqual(game_teams(nba_prop, nba_game), ["Celtics", "Jazz"])
         self.assertEqual((parsed["NHL-Player-Props"][0]["team"],
                           parsed["NHL-Player-Props"][0]["matchup"],
                           parsed["NHL-Player-Props"][0]["odds"]),
@@ -101,8 +102,38 @@ class DailySlateTests(unittest.TestCase):
             parse(nba, "NBA", PRODUCTION_NOW.replace(day=2), props=True)
         soccer = (FIXTURES / "Soccer-Scoring-Model.md").read_text()
         remaining = parse(soccer, "Soccer", PRODUCTION_NOW.replace(day=3, hour=0))
-        self.assertEqual(len(remaining), 7)
-        self.assertTrue(all(p["start"][:10] >= "2027-01-03" for p in remaining))
+        self.assertEqual(len(remaining), 5)
+        self.assertTrue(all(p["start"][:10] == "2027-01-03" for p in remaining))
+
+    def test_parse_keeps_only_report_date_and_prices_at_or_better_than_minus_220(self):
+        source = ("# NBA — 2026-12-20\n## Plays\n" + TOTAL_HEADER
+                  + "| 1:00 PM | A @ B | Over 5.5 | -200 | 220 | 70% | 20 | STRONG LEAN (99) | |\n"
+                  + "| 1:00 PM | B vs A | Over 6.5 | -150 | 220 | 70% | 20 | TOP PRIORITY (70) | |\n"
+                  + "| 1:00 PM | A @ B | Over 7.5 | -160 | 220 | 70% | 20 | TOP PRIORITY (75) | |\n"
+                  + "| 2:00 PM | C @ D | Over 5.5 | -220 | 220 | 70% | 20 | STRONG LEAN | |\n"
+                  + "| 3:00 PM | E @ F | Over 5.5 | DraftKings -221 | 220 | 70% | 20 | TOP PRIORITY | |\n"
+                  + "| 2026-12-21T13:00:00-05:00 | G @ H | Over 5.5 | -110 | 220 | 70% | 20 | TOP PRIORITY | |\n")
+        picks = parse(source, "NBA", NOW)
+        self.assertEqual([(pick["identity"], pick["market"], pick["tier"]) for pick in picks],
+                         [("A @ B", "Over 7.5", "TOP PRIORITY"),
+                          ("C @ D", "Over 5.5", "STRONG LEAN")])
+        rendered = render(NOW, picks + [
+            {**picks[0], "identity": "Tomorrow @ Team", "matchup": "Tomorrow @ Team",
+             "start": "2026-12-21T13:00:00-05:00"},
+            {**picks[0], "identity": "Expensive @ Team", "matchup": "Expensive @ Team",
+             "odds": "DraftKings -221"},
+        ], [])
+        self.assertNotIn("Tomorrow @ Team", rendered)
+        self.assertNotIn("Expensive @ Team", rendered)
+        self.assertLess(rendered.index("## Wave 1 — Early / Morning"), rendered.index("## Wave 2"))
+        self.assertLess(rendered.index("## Wave 3"), rendered.index("## Ranked Parlays"))
+
+        props = ("# NBA Props — 2026-12-20\n## TOP PRIORITY\n" + PROP_HEADER
+                 + "| 7:00 PM | Player One (A) | A @ B | Points Over 1.5 | -220 | 2 | 0.5 | 70% | 82 | TOP PRIORITY | |\n"
+                 + "| 7:00 PM | Player Two (A) | A @ B | Points Over 1.5 | -221 | 2 | 0.5 | 70% | 82 | TOP PRIORITY | |\n"
+                 + "| 2026-12-21T19:00:00-05:00 | Player Three (A) | A @ B | Points Over 1.5 | -110 | 2 | 0.5 | 70% | 82 | TOP PRIORITY | |\n")
+        self.assertEqual([pick["player"] for pick in parse(props, "NBA", NOW, props=True)],
+                         ["Player One"])
 
     def test_main_still_fails_when_every_source_is_unreadable(self):
         with patch.dict("os.environ", {"GH_PAT": "fixture"}), \

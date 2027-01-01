@@ -44,6 +44,11 @@ def field(row, *names):
     return ""
 
 
+def eligible_odds(value):
+    match = re.search(r"(?<!\d)([+-]\d{3,})(?!\d)", value.replace(",", ""))
+    return not match or int(match[1]) >= -220
+
+
 def tier(value):
     match = re.search(r"\b(TOP PRIORITY|STRONG LEAN|TOP|STRONG|PLAY)\b(?:\s*\((\d+(?:\.\d+)?)\))?",
                       value.upper())
@@ -114,6 +119,7 @@ def tables(text):
 
 def parse(text, sport, now, *, props=False):
     choices = []
+    report_date = now.astimezone(ET).date()
     has_table = False
     title = re.search(r"^# .*?(\d{4}-\d\d-\d\d)\b", text, re.M)
     if not title:
@@ -164,10 +170,10 @@ def parse(text, sport, now, *, props=False):
         heading_date = re.search(r"\b([A-Za-z]{3} \d{1,2}, \d{4})\b", heading)
         if heading_date:
             table_day = datetime.strptime(heading_date[1], "%b %d, %Y").date()
-        if source_day and source_day < now.date() and not re.search(r"\b\d{4}\b", clock):
+        if source_day and source_day < report_date and not re.search(r"\b\d{4}\b", clock):
             raise ValueError(f"Stale {sport} report dated {source_day}")
-        start = start_time(clock, table_day or now.date())
-        if start <= now:
+        start = start_time(clock, table_day or report_date)
+        if start.astimezone(ET).date() != report_date or start <= now:
             continue
         market = field(row, *MARKET_COLUMNS)
         line = field(row, *LINE_COLUMNS)
@@ -177,6 +183,8 @@ def parse(text, sport, now, *, props=False):
             if quote:
                 odds = odds or quote[1]
             line = re.split(r"\s*/\s*|\s*\([+-]\d{3,}\)", line, maxsplit=1)[0].strip()
+        if not eligible_odds(odds):
+            continue
         if not props:
             line = re.sub(r"^O(?=\d)", "Over ", line)
             line = re.sub(r"^U(?=\d)", "Under ", line)
@@ -200,6 +208,8 @@ def parse(text, sport, now, *, props=False):
                 raise ValueError(f"Invalid composite score: {explicit_score}")
         player, team = "", ""
         matchup = field(row, *GAME_COLUMNS)
+        if re.fullmatch(r"[+-]?\d+(?:\.\d+)?%", matchup):
+            matchup = ""
         if props:
             match = re.fullmatch(r"(.+?)\s*(?:\(([^()]+)\)|/\s*([^/]+))", identity)
             if match:
@@ -226,7 +236,7 @@ def parse(text, sport, now, *, props=False):
             choices.append(pick)
     if not has_table and not re.search(r"\bNo qualifying\b[^\n]*\bplays\b", text, re.I):
         raise ValueError(f"{sport} {'props' if props else 'scoring'} report has no recognizable table")
-    return choices
+    return deduplicate_games(choices)
 
 
 def sort_key(pick):
@@ -235,13 +245,56 @@ def sort_key(pick):
             pick["sport"], pick["identity"], pick["market"])
 
 
+def pick_rank(pick):
+    return (0 if pick["tier"] == "TOP PRIORITY" else 1,
+            -(pick["score"] if pick["score"] is not None else float("-inf")),
+            sort_key(pick))
+
+
+def deduplicate_games(picks):
+    selected = []
+    best_games = {}
+    for pick in picks:
+        if pick["kind"] != "game":
+            selected.append(pick)
+            continue
+        matchup = pick["matchup"] or pick["identity"]
+        try:
+            sides = teams(matchup)
+        except ValueError:
+            sides = (matchup,)
+        game = (pick["sport"], tuple(sorted(normalize(side) for side in sides)))
+        previous = best_games.get(game)
+        if previous is None:
+            best_games[game] = pick
+        elif pick_rank(pick) < pick_rank(previous):
+            best_games[game] = pick
+    selected.extend(best_games.values())
+    return selected
+
+
 def wave(pick):
     clock = datetime.fromisoformat(pick["start"]).astimezone(ET).time()
     return 1 if clock < time(14) else 2 if clock <= time(18, 30) else 3
 
 
+def team_key(sport, name):
+    normalized = normalize(name)
+    if sport != "NBA":
+        return normalized
+    from build_parlay import TEAM_NAMES
+
+    aliases = {normalize(team): normalize(code) for code, team in TEAM_NAMES.items()}
+    return aliases.get(normalized, normalized)
+
+
 def game_teams(pick, games):
     matchup = pick["matchup"] or (pick["identity"] if pick["kind"] == "game" else "")
+    if matchup:
+        try:
+            teams(matchup)
+        except ValueError:
+            matchup = ""
     if not matchup and pick["team"]:
         matches = []
         for game in games:
@@ -251,15 +304,18 @@ def game_teams(pick, games):
                 sides = teams(game["identity"])
             except ValueError:
                 continue
-            if normalize(pick["team"]) in {normalize(side) for side in sides}:
+            if team_key(pick["sport"], pick["team"]) in {
+                    team_key(pick["sport"], side) for side in sides}:
                 matches.append(sides)
         if len(matches) == 1:
             return matches[0]
         return None
     try:
         sides = teams(matchup)
-        if pick["kind"] == "prop" and normalize(pick["team"]) not in {normalize(side) for side in sides}:
-            return None
+        if pick["kind"] == "prop":
+            if team_key(pick["sport"], pick["team"]) not in {
+                    team_key(pick["sport"], side) for side in sides}:
+                return None
         return sides
     except ValueError:
         return None
@@ -298,6 +354,7 @@ def ticket(candidates, games, *, require_mix=False, require_cross=False):
 
 
 def render(now, picks, missing, previous="", cbb_unavailable=()):
+    report_date = now.astimezone(ET).date()
     marker = re.search(r"<!-- daily-slate:(.*?) -->", previous)
     old = json.loads(marker[1]) if marker else []
     if not marker:
@@ -313,19 +370,21 @@ def render(now, picks, missing, previous="", cbb_unavailable=()):
                                 "identity": row[1], "matchup": row[1], "player": "", "team": "",
                                 "market": f"{row[3]} {row[4]:g}", "odds": "",
                                 "projection": "", "probability": "", "score": None, "tier": row[5]})
-    started = [p for p in old if datetime.fromisoformat(p["start"]).astimezone(ET).date() == now.date()
+    started = [p for p in old if datetime.fromisoformat(p["start"]).astimezone(ET).date() == report_date
                and datetime.fromisoformat(p["start"]) <= now]
-    upcoming = sorted((p for p in picks if datetime.fromisoformat(p["start"]) > now), key=sort_key)
+    eligible = (p for p in picks
+                if datetime.fromisoformat(p["start"]).astimezone(ET).date() == report_date
+                and datetime.fromisoformat(p["start"]) > now
+                and eligible_odds(p["odds"]))
+    upcoming = sorted(deduplicate_games(eligible), key=sort_key)
     archive = sorted(started, key=sort_key)
     games = [p for p in upcoming if p["kind"] == "game"]
-    rank = lambda p: (0 if p["tier"] == "TOP PRIORITY" else 1,
-                      -(p["score"] if p["score"] is not None else float("-inf")), sort_key(p))
     tickets = [
         ("Cross-Sport TOP PRIORITY Core", ticket(sorted(
-            (p for p in upcoming if p["tier"] == "TOP PRIORITY"), key=rank), games, require_cross=True)),
-        ("Multi-Sport Prop & Total Mix", ticket(sorted(upcoming, key=rank), games,
+            (p for p in upcoming if p["tier"] == "TOP PRIORITY"), key=pick_rank), games, require_cross=True)),
+        ("Multi-Sport Prop & Total Mix", ticket(sorted(upcoming, key=pick_rank), games,
                                                require_cross=True, require_mix=True)),
-        ("Evening Wave Parlay", ticket(sorted((p for p in upcoming if wave(p) == 3), key=rank), games)),
+        ("Evening Wave Parlay", ticket(sorted((p for p in upcoming if wave(p) == 3), key=pick_rank), games)),
     ]
     state = json.dumps(archive + upcoming, ensure_ascii=True, separators=(",", ":")).replace("--", "\\u002d\\u002d")
     unavailable_state = json.dumps(sorted(cbb_unavailable), separators=(",", ":")).replace("--", "\\u002d\\u002d")

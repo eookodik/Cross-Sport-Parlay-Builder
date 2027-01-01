@@ -188,11 +188,11 @@ class NewSlateTests(unittest.TestCase):
             leg("NHL", "DAL @ WPG", start, "Over", 5.5, "TOP PRIORITY", .7, -110, main_total=6.5),
         ]
         ticket = recommend(picks, games)
-        self.assertEqual(len(ticket), 5)
+        self.assertEqual(len(ticket), 6)
         players = [pick["player"] for pick in ticket]
         self.assertIn("High", players)
         self.assertNotIn("Same game", players)
-        self.assertNotIn("Grinder", players)
+        self.assertIn("Grinder", players)
         self.assertIn("Market total 225; Over signal",
                       next(pick["game_context"] for pick in ticket if pick["player"] == "Basketball"))
         self.assertEqual(next(pick["game_context"] for pick in ticket if pick["player"] == "No context"),
