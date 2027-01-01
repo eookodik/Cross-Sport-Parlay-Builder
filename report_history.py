@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from picks_tracker import load_log, update_snapshot
+from picks_tracker import game_id, load_log, update_snapshot
 
 ET = ZoneInfo("America/New_York")
 BASELINE = "2026-12-16"
@@ -33,6 +33,35 @@ def parse_report(text, published):
     day = date_match[1]
     if day < BASELINE or published.astimezone(ET).date().isoformat() != day:
         return None
+    slate = re.search(r"<!-- daily-slate:(.*?) -->", text)
+    if slate:
+        rows = json.loads(slate[1])
+        choices = {}
+        for pick in rows:
+            if pick["kind"] != "game":
+                continue
+            start = datetime.fromisoformat(pick["start"])
+            if start.date().isoformat() != day or start <= published:
+                continue
+            selection = re.match(r"^(Over|Under)\s+(\d+(?:\.\d+)?)", pick["market"], re.I)
+            quote = re.search(r"(?<!\d)([+-]\d{3,})(?!\d)", pick["odds"])
+            if not selection or not quote:
+                continue
+            try:
+                identifier = game_id(pick["sport"], pick["identity"])
+            except ValueError:
+                continue
+            row = (pick["sport"], pick["identity"], start, selection[1].title(),
+                   float(selection[2]), pick["tier"], None, float(quote[1]), None, None)
+            choices.setdefault(identifier, []).append(row)
+        active = [group[0] for group in choices.values() if len(group) == 1]
+        # Sources marked unavailable cannot safely invalidate earlier snapshots.
+        missing_match = re.search(r"\*\*INCOMPLETE BOARD\*\* · Unavailable sources: ([^.]+)\.", text)
+        missing = tuple(part.strip() for part in missing_match[1].split(",")
+                        if part.strip() in {"NBA", "NHL", "NFL", "CFB", "CBB", "Soccer"}) if missing_match else ()
+        return day, {"active": active, "allocated": {id(row): 0 for row in active},
+                     "paper": set(), "parlays": [(1, [], 0), (2, [], 0)],
+                     "era": "v3_daily_waves"}, missing
     missing_match = re.search(r"\*\*INCOMPLETE BOARD\*\* · Missing current source data for ([^.]+)\.", text)
     scoring_sports = {"CBB", "NBA", "NHL", "NFL", "CFB", "Soccer"}
     missing = tuple(part.strip() for part in missing_match[1].split(",")

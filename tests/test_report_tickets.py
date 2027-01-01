@@ -88,28 +88,27 @@ class ReportTicketsTest(unittest.TestCase):
         self.assertLessEqual(before, timestamp)
         self.assertLessEqual(timestamp, after)
 
-    def test_main_warns_when_source_artifact_cannot_be_parsed(self):
+    def test_main_reports_unavailable_readme_sources(self):
+        source = (b"# NFL\n| Time (ET) | Matchup | Line | Decision |\n"
+                  b"|---|---|---|---|\n")
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "README.md"
             with patch.dict("os.environ", {"GH_PAT": "test"}), \
-                 patch("build_parlay.load_bankroll", return_value=self.bankroll), \
                  patch("build_parlay.Path", return_value=output), \
-                 patch("build_parlay.nfl", return_value=[]), \
-                 patch("build_parlay.cfb", return_value=[]), \
-                 patch("build_parlay.nba", side_effect=BadZipFile("invalid artifact")), \
-                 patch("build_parlay.cbb", return_value=([], [])), \
-                 patch("build_parlay.nhl", return_value=[]), \
-                 patch("build_parlay.soccer", return_value=([], [])), \
+                 patch("build_parlay.purge_cached_files"), \
+                 patch("build_parlay.contents", side_effect=lambda sport, *_a, **_kw:
+                       source if sport == "NFL" else b"unrecognized report"), \
                  patch("build_parlay.prop_parlay.fetch", side_effect=OSError("unavailable")):
                 main()
-            audit = output.read_text(encoding="utf-8").splitlines()[3]
-        self.assertIn("NBA (WARNING: source read or parse failed; count unavailable", audit)
-        self.assertIn("NFL (0 picks;", audit)
+            text = output.read_text(encoding="utf-8")
+        self.assertIn("**INCOMPLETE BOARD** · Unavailable sources: NBA", text)
+        self.assertNotIn("sources: NBA, NHL, NFL,", text)
 
-    def test_main_removes_cached_cbb_game_even_when_csv_read_fails(self):
+    def test_main_preserves_started_games_and_purges_unavailable_cbb_cache(self):
+        now = datetime(2026, 12, 20, 17, tzinfo=ET)
         cached = leg("CBB", "Furman Paladins vs Western Carolina Catamounts",
-                     self.start, "Over", 150, "PLAY", .7, -110)
-        previous = report(self.now, [cached, self.nhl1], [], self.bankroll)
+                     now.replace(hour=19), "Over", 150, "PLAY", .7, -110)
+        previous = report(now, [cached], [], self.bankroll)
         readme = (
             b"[today](2026-12-14/123/README.md)\n"
             b"| Matchup | Alt Offered |\n|---|---|\n"
@@ -119,22 +118,19 @@ class ReportTicketsTest(unittest.TestCase):
             output = Path(directory) / "README.md"
             output.write_text(previous, encoding="utf-8")
             with patch.dict("os.environ", {"GH_PAT": "test"}), \
-                 patch("build_parlay.load_bankroll", return_value=self.bankroll), \
                  patch("build_parlay.Path", return_value=output), \
                  patch("build_parlay.datetime", wraps=datetime) as clock, \
-                 patch("build_parlay.nfl", return_value=[]), \
-                 patch("build_parlay.cfb", return_value=[]), \
-                 patch("build_parlay.nba", return_value=[]), \
-                 patch("build_parlay.nhl", return_value=[]), \
-                 patch("build_parlay.soccer", return_value=([], [])), \
+                 patch("build_parlay.purge_cached_files") as purge, \
                  patch("build_parlay.prop_parlay.fetch", side_effect=OSError("unavailable")), \
-                 patch("build_parlay.contents", side_effect=[readme, OSError("CSV unavailable")]):
-                clock.now.return_value = datetime(2026, 12, 14, 20, tzinfo=ET)
+                 patch("build_parlay.contents", side_effect=lambda sport, *_a, **_kw:
+                       readme if sport == "CBB" else
+                       b"| Time (ET) | Matchup | Line | Decision |\n|---|---|---|---|\n"):
+                clock.now.return_value = now.replace(hour=20)
                 main()
             text = output.read_text(encoding="utf-8")
-        self.assertNotIn(cached[1], text)
-        self.assertNotIn("E @ F", text)
-        self.assertIn("CBB (WARNING:", text)
+        self.assertIn(cached[1], text.split("## Completed-wave log")[1])
+        self.assertIn("CBB", text.split("**INCOMPLETE BOARD**")[1].splitlines()[0])
+        self.assertEqual(purge.call_args.args[1], {("furman", "western carolina")})
 
     def test_secondary_contains_only_unique_lean_games_not_in_primary(self):
         primary = [
@@ -240,9 +236,9 @@ class ReportTicketsTest(unittest.TestCase):
 
     def test_schedule_uses_local_eastern_time_every_day(self):
         workflow = Path(".github/workflows/daily_parlay.yml").read_text(encoding="utf-8")
-        for cron in ("37 10 * * *", "17 11 * * *", "57 13 * * *", "17 18 * * *", "27 20 * * 0-6"):
+        for cron in ("37 10 * * *", "17 11 * * *", "57 13 * * *", "17 18 * * *", "27 18 * * *", "27 20 * * 0-6"):
             self.assertIn(f"- cron: '{cron}'\n      timezone: America/New_York", workflow)
-        self.assertEqual(workflow.count("- cron:"), 5)
+        self.assertEqual(workflow.count("- cron:"), 6)
         self.assertIn("  workflow_dispatch:\n", workflow)
         self.assertIn("  repository_dispatch:\n    types: [model-updated]\n", workflow)
 

@@ -5,7 +5,7 @@ import json
 import os
 import re
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from urllib.parse import quote, urlencode
@@ -378,7 +378,12 @@ def money_record(rows):
 
 
 def wave_name(row):
-    hour = datetime.fromisoformat(row["start_et"]).astimezone(ET).hour
+    start = datetime.fromisoformat(row["start_et"]).astimezone(ET)
+    if row.get("era") == "v3_daily_waves":
+        if start.time() < time(14):
+            return "Wave 1"
+        return "Wave 2" if start.time() <= time(18, 30) else "Wave 3"
+    hour = start.hour
     if hour < 15:
         return "Wave 1"
     if hour < 19:
@@ -435,7 +440,7 @@ def update_daily_report(text, rows, day):
 
 
 def performance(rows, run_at=None, upstream_rows=None):
-    current = [row for row in rows if row["era"] == "v2_live_rules" and row["date"] >= BASELINE]
+    current = [row for row in rows if row["era"] in {"v2_live_rules", "v3_daily_waves"} and row["date"] >= BASELINE]
     paper = [row for row in current if row["kind"] == "paper"]
     settled = [row for row in current if row["kind"] in {"straight", "parlay"}
                and Decimal(row["stake"]) > 0 and row["result"] in {"WIN", "LOSS", "PUSH"}]
@@ -488,7 +493,7 @@ def performance(rows, run_at=None, upstream_rows=None):
                       "Comparison uses the last available pregame upstream decision per game "
                       "(per direction for NHL). Missing or unmatched games are excluded."])
     lines.extend(["", "## Era 2 detail", "",
-             "Era: **v2_live_rules** (December 16, 2026 onward).", "",
+             "Eras: **v2_live_rules** and **v3_daily_waves** (December 16, 2026 onward).", "",
              "| Category | W-L-P | Win % |", "|---|---:|---:|",
              f"| Overall (straights + parlays) | {record(settled)} |",
              f"| Overall straights | {record(straight)} |"])

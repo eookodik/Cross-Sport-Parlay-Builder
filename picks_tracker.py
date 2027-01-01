@@ -147,6 +147,7 @@ def snapshot_leg(row):
 def update_snapshot(now, snapshot, missing=(), path=LOG, *, cbb_unavailable=()):
     """Replace unstarted recommendations; retain snapshots once a game starts."""
     day = now.date().isoformat()
+    snapshot_era = snapshot.get("era", era(day))
     rows = purge_unavailable(load_log(path), now, cbb_unavailable)
     by_key = {(row["date"], row["game_id"]): row for row in rows}
     current = {}
@@ -160,7 +161,7 @@ def update_snapshot(now, snapshot, missing=(), path=LOG, *, cbb_unavailable=()):
             raise ValueError(f"Multiple selections for {leg['matchup']}")
         kind = ("model" if not stake else
                 "paper" if id(row) in snapshot.get("paper", ()) else "straight")
-        current[key] = blank_row(date=day, kind=kind, stake=f"{stake:.2f}", era=era(day),
+        current[key] = blank_row(date=day, kind=kind, stake=f"{stake:.2f}", era=snapshot_era,
                                  provenance="live_snapshot", legs="", **leg)
     for key, old in list(by_key.items()):
         if (key[0] == day and old["kind"] in {"straight", "paper", "model"} and not old["result"] and old["sport"] not in missing
@@ -196,7 +197,7 @@ def update_snapshot(now, snapshot, missing=(), path=LOG, *, cbb_unavailable=()):
             start = min(datetime.fromisoformat(leg["start_et"]) for leg in legs)
             by_key[(day, identifier)] = blank_row(
                 date=day, game_id=identifier, kind="parlay", start_et=start.isoformat(),
-                stake=f"{stake:.2f}", era=era(day), provenance="live_snapshot",
+                stake=f"{stake:.2f}", era=snapshot_era, provenance="live_snapshot",
                 odds_source="estimated" if any(leg["odds_source"] == "estimated" for leg in legs) else "verified",
                 legs=json.dumps(legs, separators=(",", ":"), sort_keys=True))
     save_log(list(by_key.values()), path)
