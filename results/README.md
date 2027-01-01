@@ -1,8 +1,10 @@
 # Daily Cross-Sport Slate
 
-**Report date** · 2027-01-01 · Updated 2027-01-01 12:40 PM EST
-<!-- daily-slate:[{"sport":"NHL","kind":"prop","start":"2027-01-01T14:00:00-05:00","identity":"Steven Stamkos (NSH)","matchup":"FLA @ NSH","player":"Steven Stamkos","team":"NSH","market":"O0.5 Pts","odds":"-166","projection":"0.80 / 7/10","probability":"73.8%","score":66.9,"tier":"STRONG LEAN"},{"sport":"NHL","kind":"prop","start":"2027-01-01T14:00:00-05:00","identity":"Matthew Tkachuk (FLA)","matchup":"FLA @ NSH","player":"Matthew Tkachuk","team":"FLA","market":"O0.5 Pts","odds":"-215","projection":"1.10 / 6/10","probability":"75.0%","score":66.3,"tier":"TOP PRIORITY"},{"sport":"NHL","kind":"prop","start":"2027-01-01T14:00:00-05:00","identity":"Filip Forsberg (NSH)","matchup":"FLA @ NSH","player":"Filip Forsberg","team":"NSH","market":"O0.5 Pts","odds":"-220","projection":"0.99 / 7/10","probability":"71.4%","score":63.1,"tier":"STRONG LEAN"},{"sport":"NHL","kind":"prop","start":"2027-01-01T14:00:00-05:00","identity":"Aleksander Barkov (FLA)","matchup":"FLA @ NSH","player":"Aleksander Barkov","team":"FLA","market":"O0.5 Pts","odds":"-194","projection":"0.85 / 10/10","probability":"70.0%","score":61.8,"tier":"STRONG LEAN"},{"sport":"NHL","kind":"prop","start":"2027-01-01T14:00:00-05:00","identity":"Brad Marchand (FLA)","matchup":"FLA @ NSH","player":"Brad Marchand","team":"FLA","market":"O1.5 SOG","odds":"-138","projection":"2.12 / 6/10","probability":"70.0%","score":60.6,"tier":"STRONG LEAN"},{"sport":"NHL","kind":"game","start":"2027-01-01T16:00:00-05:00","identity":"NJD@ANA","matchup":"NJD@ANA","player":"","team":"","market":"Over 6.5","odds":"-134","projection":"4.46\u20132.80 (7.39)","probability":"54%","score":73.2,"tier":"STRONG LEAN"},{"sport":"NHL","kind":"prop","start":"2027-01-01T16:00:00-05:00","identity":"Luke Evangelista (NJD)","matchup":"NJD @ ANA","player":"Luke Evangelista","team":"NJD","market":"O1.5 SOG","odds":"-138","projection":"2.09 / 7/10","probability":"70.0%","score":64.0,"tier":"STRONG LEAN"},{"sport":"NBA","kind":"game","start":"2027-01-01T19:30:00-05:00","identity":"Magic @ Pistons","matchup":"Magic @ Pistons","player":"","team":"","market":"Over 207.5","odds":"-148","projection":"213.3","probability":"62.7%","score":75.3,"tier":"TOP PRIORITY"},{"sport":"NBA","kind":"game","start":"2027-01-01T20:30:00-05:00","identity":"Mavericks @ Rockets","matchup":"Mavericks @ Rockets","player":"","team":"","market":"Over 216.5","odds":"-150","projection":"221.3","probability":"60.5%","score":68.8,"tier":"STRONG LEAN"},{"sport":"NBA","kind":"game","start":"2027-01-01T21:30:00-05:00","identity":"Celtics @ Jazz","matchup":"Celtics @ Jazz","player":"","team":"","market":"Over 222.5","odds":"-148","projection":"229.2","probability":"64.6%","score":79.8,"tier":"TOP PRIORITY"},{"sport":"NBA","kind":"prop","start":"2027-01-01T21:30:00-05:00","identity":"Mitchell Robinson (BOS)","matchup":"","player":"Mitchell Robinson","team":"BOS","market":"Rebounds Over 5.5 (Alt)","odds":"-155","projection":"7.35","probability":"75.5%","score":55.7,"tier":"TOP PRIORITY"},{"sport":"NBA","kind":"prop","start":"2027-01-01T21:30:00-05:00","identity":"Lauri Markkanen (UTAH)","matchup":"","player":"Lauri Markkanen","team":"UTAH","market":"3PM Over 3.5 (Alt)","odds":"+100","projection":"4.68","probability":"71.3%","score":54.1,"tier":"STRONG LEAN"},{"sport":"NBA","kind":"prop","start":"2027-01-01T21:30:00-05:00","identity":"Svi Mykhailiuk (UTAH)","matchup":"","player":"Svi Mykhailiuk","team":"UTAH","market":"3PM Over 1.5 (Alt)","odds":"-194","projection":"2.68","probability":"71.1%","score":41.5,"tier":"STRONG LEAN"}] -->
-<!-- cbb-unavailable: [["alabama","mississippi state"],["arizona","iowa state"],["arizona state","byu"],["arkansas","missouri"],["auburn","texas a&m"],["baylor","kansas state"],["belmont","uic"],["canisius","marist"],["charleston southern","longwood"],["cincinnati","texas tech"],["colorado","oklahoma state"],["drake","murray state"],["fairfield","rider"],["florida","texas"],["georgia","ole miss"],["houston","tcu"],["indiana","usc"],["iona","siena"],["kansas","west virginia"],["kentucky","oklahoma"],["loyola marymount","seattle u"],["lsu","south carolina"],["manhattan","merrimack"],["michigan state","nebraska"],["niagara","sacred heart"],["presbyterian","radford"],["quinnipiac","saint peter's"],["south carolina upstate","unc asheville"],["tennessee","vanderbilt"],["ucf","utah"]] -->
+**Report date** · 2027-01-01 · Updated 2027-01-01 04:47 PM EST
+<!-- daily-slate:[{"sport":"NHL","kind":"prop","start":"2027-01-01T14:00:00-05:00","identity":"Steven Stamkos (NSH)","matchup":"FLA @ NSH","player":"Steven Stamkos","team":"NSH","market":"O0.5 Pts","odds":"-166","projection":"0.80 / 7/10","probability":"73.8%","score":66.9,"tier":"STRONG LEAN"},{"sport":"NHL","kind":"prop","start":"2027-01-01T14:00:00-05:00","identity":"Matthew Tkachuk (FLA)","matchup":"FLA @ NSH","player":"Matthew Tkachuk","team":"FLA","market":"O0.5 Pts","odds":"-215","projection":"1.10 / 6/10","probability":"75.0%","score":66.3,"tier":"TOP PRIORITY"},{"sport":"NHL","kind":"prop","start":"2027-01-01T14:00:00-05:00","identity":"Filip Forsberg (NSH)","matchup":"FLA @ NSH","player":"Filip Forsberg","team":"NSH","market":"O0.5 Pts","odds":"-220","projection":"0.99 / 7/10","probability":"71.4%","score":63.1,"tier":"STRONG LEAN"},{"sport":"NHL","kind":"prop","start":"2027-01-01T14:00:00-05:00","identity":"Aleksander Barkov (FLA)","matchup":"FLA @ NSH","player":"Aleksander Barkov","team":"FLA","market":"O0.5 Pts","odds":"-194","projection":"0.85 / 10/10","probability":"70.0%","score":61.8,"tier":"STRONG LEAN"},{"sport":"NHL","kind":"prop","start":"2027-01-01T14:00:00-05:00","identity":"Brad Marchand (FLA)","matchup":"FLA @ NSH","player":"Brad Marchand","team":"FLA","market":"O1.5 SOG","odds":"-138","projection":"2.12 / 6/10","probability":"70.0%","score":60.6,"tier":"STRONG LEAN"},{"sport":"NHL","kind":"game","start":"2027-01-01T16:00:00-05:00","identity":"NJD@ANA","matchup":"NJD@ANA","player":"","team":"","market":"Over 6.5","odds":"-134","projection":"4.46\u20132.80 (7.39)","probability":"54%","score":73.2,"tier":"STRONG LEAN"},{"sport":"NHL","kind":"prop","start":"2027-01-01T16:00:00-05:00","identity":"Luke Evangelista (NJD)","matchup":"NJD @ ANA","player":"Luke Evangelista","team":"NJD","market":"O1.5 SOG","odds":"-138","projection":"2.09 / 7/10","probability":"70.0%","score":64.0,"tier":"STRONG LEAN"},{"sport":"NBA","kind":"game","start":"2027-01-01T17:00:00-05:00","identity":"Spurs @ Wizards","matchup":"Spurs @ Wizards","player":"","team":"","market":"Over 213.5","odds":"-148","projection":"219.2","probability":"62.5%","score":75.1,"tier":"TOP PRIORITY"},{"sport":"NBA","kind":"game","start":"2027-01-01T19:30:00-05:00","identity":"Magic @ Pistons","matchup":"Magic @ Pistons","player":"","team":"","market":"Over 208.5","odds":"-158","projection":"214.1","probability":"62.2%","score":73.4,"tier":"STRONG LEAN"},{"sport":"NBA","kind":"game","start":"2027-01-01T20:30:00-05:00","identity":"Mavericks @ Rockets","matchup":"Mavericks @ Rockets","player":"","team":"","market":"Over 216.5","odds":"-150","projection":"221.3","probability":"60.5%","score":68.8,"tier":"STRONG LEAN"},{"sport":"NBA","kind":"game","start":"2027-01-01T21:30:00-05:00","identity":"Celtics @ Jazz","matchup":"Celtics @ Jazz","player":"","team":"","market":"Over 220.5","odds":"-156","projection":"227.3","probability":"64.7%","score":79.7,"tier":"TOP PRIORITY"},{"sport":"NBA","kind":"prop","start":"2027-01-01T21:30:00-05:00","identity":"Mitchell Robinson (BOS)","matchup":"","player":"Mitchell Robinson","team":"BOS","market":"Rebounds Over 5.5 (Alt)","odds":"-155","projection":"7.35","probability":"75.5%","score":55.7,"tier":"TOP PRIORITY"},{"sport":"NBA","kind":"prop","start":"2027-01-01T21:30:00-05:00","identity":"Lauri Markkanen (UTAH)","matchup":"","player":"Lauri Markkanen","team":"UTAH","market":"3PM Over 3.5 (Alt)","odds":"+100","projection":"4.68","probability":"71.3%","score":54.1,"tier":"STRONG LEAN"},{"sport":"NBA","kind":"prop","start":"2027-01-01T21:30:00-05:00","identity":"Svi Mykhailiuk (UTAH)","matchup":"","player":"Svi Mykhailiuk","team":"UTAH","market":"3PM Over 1.5 (Alt)","odds":"-194","projection":"2.68","probability":"71.1%","score":41.5,"tier":"STRONG LEAN"}] -->
+<!-- cbb-unavailable: [["belmont","uic"],["charleston southern","longwood"],["fairfield","rider"]] -->
+
+**INCOMPLETE BOARD** · Unavailable sources: CFB, NFL props.
 
 All selections are unverified source recommendations, not guaranteed bets. Unknown odds, projections, probabilities and scores are shown as —. The historical grader tracks only uniquely identifiable, priced game totals for the report date; props and reference parlays are not graded.
 
@@ -10,27 +12,11 @@ All selections are unverified source recommendations, not guaranteed bets. Unkno
 
 ## Wave 2 — Mid-Afternoon (2:00 PM – 6:30 PM ET)
 
-#### TOP PRIORITY — Player Props
-
-| Time | Sport | Player (Team) | Prop | Odds | Proj | Win% | Score |
-|---|---|---|---|---|---|---|---|
-| 2:00 PM | NHL | Matthew Tkachuk (FLA) | O0.5 Pts | -215 | 1.10 / 6/10 | 75.0% | 66.3 |
-
-#### STRONG LEAN — Games
+#### TOP PRIORITY — Games
 
 | Time | Sport | Matchup | Pick | Odds | Proj | Win% | Score |
 |---|---|---|---|---|---|---|---|
-| 4:00 PM | NHL | NJD@ANA | Over 6.5 | -134 | 7.39 (4.46–2.80) | 54% | 73.2 |
-
-#### STRONG LEAN — Player Props
-
-| Time | Sport | Player (Team) | Prop | Odds | Proj | Win% | Score |
-|---|---|---|---|---|---|---|---|
-| 2:00 PM | NHL | Steven Stamkos (NSH) | O0.5 Pts | -166 | 0.80 / 7/10 | 73.8% | 66.9 |
-| 2:00 PM | NHL | Filip Forsberg (NSH) | O0.5 Pts | -220 | 0.99 / 7/10 | 71.4% | 63.1 |
-| 2:00 PM | NHL | Aleksander Barkov (FLA) | O0.5 Pts | -194 | 0.85 / 10/10 | 70.0% | 61.8 |
-| 2:00 PM | NHL | Brad Marchand (FLA) | O1.5 SOG | -138 | 2.12 / 6/10 | 70.0% | 60.6 |
-| 4:00 PM | NHL | Luke Evangelista (NJD) | O1.5 SOG | -138 | 2.09 / 7/10 | 70.0% | 64.0 |
+| 5:00 PM | NBA | Spurs @ Wizards | Over 213.5 | -148 | 219.2 | 62.5% | 75.1 |
 
 ## Wave 3 — Late Evening (After 6:30 PM ET)
 
@@ -38,8 +24,7 @@ All selections are unverified source recommendations, not guaranteed bets. Unkno
 
 | Time | Sport | Matchup | Pick | Odds | Proj | Win% | Score |
 |---|---|---|---|---|---|---|---|
-| 7:30 PM | NBA | Magic @ Pistons | Over 207.5 | -148 | 213.3 | 62.7% | 75.3 |
-| 9:30 PM | NBA | Celtics @ Jazz | Over 222.5 | -148 | 229.2 | 64.6% | 79.8 |
+| 9:30 PM | NBA | Celtics @ Jazz | Over 220.5 | -156 | 227.3 | 64.7% | 79.7 |
 
 #### TOP PRIORITY — Player Props
 
@@ -51,6 +36,7 @@ All selections are unverified source recommendations, not guaranteed bets. Unkno
 
 | Time | Sport | Matchup | Pick | Odds | Proj | Win% | Score |
 |---|---|---|---|---|---|---|---|
+| 7:30 PM | NBA | Magic @ Pistons | Over 208.5 | -158 | 214.1 | 62.2% | 73.4 |
 | 8:30 PM | NBA | Mavericks @ Rockets | Over 216.5 | -150 | 221.3 | 60.5% | 68.8 |
 
 #### STRONG LEAN — Player Props
@@ -66,17 +52,27 @@ Reference only; one leg per sport is used conservatively when team aliases canno
 
 ### Parlay 1: Cross-Sport TOP PRIORITY Core
 
-- Jan 01 02:00 PM ET · NHL · Matthew Tkachuk (FLA) · O0.5 Pts · -215
-- Jan 01 09:30 PM ET · NBA · Celtics @ Jazz · Over 222.5 · -148
+Not enough identifiable, non-overlapping legs.
 
 ### Parlay 2: Multi-Sport Prop & Total Mix
 
-- Jan 01 02:00 PM ET · NHL · Matthew Tkachuk (FLA) · O0.5 Pts · -215
-- Jan 01 09:30 PM ET · NBA · Celtics @ Jazz · Over 222.5 · -148
+Not enough identifiable, non-overlapping legs.
 
 ### Parlay 3: Evening Wave Parlay
 
 Not enough identifiable, non-overlapping legs.
+
+## Completed-wave log
+
+Previously published plays whose games have started; not current recommendations.
+
+- Wave 2 · 02:00 PM ET · NHL · Steven Stamkos (NSH) · O0.5 Pts · STRONG LEAN
+- Wave 2 · 02:00 PM ET · NHL · Matthew Tkachuk (FLA) · O0.5 Pts · TOP PRIORITY
+- Wave 2 · 02:00 PM ET · NHL · Filip Forsberg (NSH) · O0.5 Pts · STRONG LEAN
+- Wave 2 · 02:00 PM ET · NHL · Aleksander Barkov (FLA) · O0.5 Pts · STRONG LEAN
+- Wave 2 · 02:00 PM ET · NHL · Brad Marchand (FLA) · O1.5 SOG · STRONG LEAN
+- Wave 2 · 04:00 PM ET · NHL · NJD@ANA · Over 6.5 · STRONG LEAN
+- Wave 2 · 04:00 PM ET · NHL · Luke Evangelista (NJD) · O1.5 SOG · STRONG LEAN
 
 <!-- daily-grading:start -->
 ## Daily grading · 2026-12-26
