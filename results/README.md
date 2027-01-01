@@ -1,7 +1,7 @@
 # Daily Challenge Bet Slip
 
-**Report date** · 2026-12-31 · Updated 2026-12-31 10:47 PM EST<br>
-**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18360589549 (2026-12-31T21:27:40Z)/reports/ppp/daily_slate.md read 2027-01-01T03:47:14.470599+00:00; artifact 18360589549 (2026-12-31T21:27:40Z)/reports/ppp/daily_market_log.csv read 2027-01-01T03:47:14.470658+00:00; results/README.md read 2027-01-01T03:47:14.578387+00:00) | NFL (1 STRONG LEAN; results/nfl_slate.json read 2027-01-01T03:47:13.542436+00:00; results/README.md read 2027-01-01T03:47:13.673818+00:00) | CFB (0 picks; data/daily_market_log.csv read 2027-01-01T03:47:13.823101+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2027-01-01T03:47:14.713539+00:00) | NHL (0 picks; archive/2026-12-31-53072770645.csv read 2027-01-01T03:47:15.106178+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2027-01-01T03:47:15.234890+00:00) | NBA props (WARNING: source read or parse failed; results/README.md read 2027-01-01T03:47:15.362515+00:00; data/daily_props_log.csv read 2027-01-01T03:47:15.479722+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2027-01-01T03:47:15.622407+00:00; data/daily_props_log.csv read 2027-01-01T03:47:15.928793+00:00) | NFL props (read; results/README.md read 2027-01-01T03:47:16.100267+00:00; data/daily_props_log.csv read 2027-01-01T03:47:16.259029+00:00)<br>
+**Report date** · 2027-01-01 · Updated 2027-01-01 03:39 AM EST<br>
+**Sync Audit** (ingested before start/price filters; UTC read times) · NBA (WARNING: source read or parse failed; count unavailable; artifact 18389688676 (2027-01-01T08:10:47Z)/reports/ppp/daily_slate.md read 2027-01-01T08:39:35.995833+00:00; artifact 18389688676 (2027-01-01T08:10:47Z)/reports/ppp/daily_market_log.csv read 2027-01-01T08:39:35.995952+00:00; results/README.md read 2027-01-01T08:39:36.271102+00:00) | NFL (0 picks; results/nfl_slate.json read 2027-01-01T08:39:34.162468+00:00; results/README.md read 2027-01-01T08:39:34.451678+00:00) | CFB (0 picks; data/daily_market_log.csv read 2027-01-01T08:39:34.734059+00:00) | CBB (WARNING: source read or parse failed; count unavailable; results/README.md read 2027-01-01T08:39:36.558345+00:00) | NHL (pending 2027-01-01 report (latest 2026-12-31); results/README.md read 2027-01-01T08:39:37.237671+00:00; pending 2027-01-01 report (latest 2026-12-31) read 2027-01-01T08:39:37.237737+00:00) | Soccer (WARNING: source read or parse failed; count unavailable; results/README.md read 2027-01-01T08:39:37.592223+00:00) | NBA props (waiting for NBA player prop report for 2027-01-01 (source date 2026-12-31); results/README.md read 2027-01-01T08:39:37.903790+00:00; data/daily_props_log.csv read 2027-01-01T08:39:38.279547+00:00; waiting for NBA player prop report for 2027-01-01 (source date 2026-12-31) read 2027-01-01T08:39:38.296962+00:00) | NHL props (WARNING: source read or parse failed; results/README.md read 2027-01-01T08:39:38.569972+00:00; data/daily_props_log.csv read 2027-01-01T08:39:39.374712+00:00) | NFL props (waiting for NFL player prop report for 2027-01-01 (source date 2026-12-31); results/README.md read 2027-01-01T08:39:39.659072+00:00; data/daily_props_log.csv read 2027-01-01T08:39:40.172159+00:00; waiting for NFL player prop report for 2027-01-01 (source date 2026-12-31) read 2027-01-01T08:39:40.172389+00:00)<br>
 <!-- cbb-unavailable: [] -->
 **Total account** · $740.00
 **Safe Reserve** · $340.00
@@ -46,9 +46,9 @@
 Soccer straights qualify at -240 or better. These are suggested stakes, not records of bets placed; account for existing exposure before wagering.
 CBB paper-only games, buy-down lines below 146.5, and games marked PASS, NO_ALT_LINE, or Alt Offered: no are excluded using mascot-normalized, order-independent matchups. Unstarted cached picks and tickets containing them are invalidated even if the remaining CBB feed is unavailable. NHL edge is the source model's push-adjusted win probability minus the odds-implied break-even, in percentage points (pp). Other edges are model points versus the selected total; NBA edge is shown only when the report and artifact projections and main totals agree.
 
-**INCOMPLETE BOARD** · Missing current source data for NBA, CBB, Soccer.
+**INCOMPLETE BOARD** · Missing current source data for NBA, CBB, NHL, Soccer.
 
-## Cross-sport tickets · 2026-12-31
+## Cross-sport tickets · 2027-01-01
 
 | Parlay | Legs | Combined Odds | Stake | All-Legs Hit Probability |
 |---|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Unfunded preview. Requires at least three qualifying priority/strong-lean or NHL
 
 Unfunded reference, not a guarantee. Ranked by relative projection cushion and available game-total/Over signals, with at most one player per game. Missing game context is neutral. Eligible source plays must meet playing-time or snap-share floors; NHL props also require a 20-game sample and established scoring or shot averages. These are role proxies, not confirmed starter status.
 
-**Incomplete prop board** · NBA, NHL data unavailable.
+**Incomplete prop board** · NBA, NHL, NFL data unavailable.
 
 No eligible parlay with at least three distinct games.
 
